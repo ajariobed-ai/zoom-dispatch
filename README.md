@@ -1,18 +1,19 @@
 # Zoom Dispatch
 
-A mobile-first website and dispatch app for Zoom Dispatch in Ring Road, Benin City. The November 30, 2026 demo will use sample orders with manual status updates by the owner.
+A mobile-first website and dispatch app for Zoom Dispatch in Ring Road, Benin City. Monday, November 30, 2026 is a non-commercial demo with sample orders and at most five people signing in. The owner will update the sample order statuses manually during the demo.
 
 ## Phase 0
 
-- The project owner approved the build plan and division of work.
-- The current workspace root is the Zoom Dispatch project folder. The site, external accounts, and hosting are pending setup.
-- Confirm Mr Humphrey's approval of the client brief. Confirm whether the November 30 link will be a non-commercial demo or a commercial launch, then choose an eligible host. Vercel Hobby is limited to personal and non-commercial use.
+- The project owner approved the build plan and division of work and confirmed that Mr Humphrey approved the client brief.
+- Neon Free project `zoom-dispatch` is provisioned in AWS Europe West 2 (London). The workspace reads the connection from the Git-ignored `.env.local` file. A read-only `SELECT 1` verified the connection.
+- The current workspace root is the Zoom Dispatch project folder. Git tracks `origin/main`. OpenCode handles the GitHub checkpoints.
+- Vercel Hobby is selected for the non-commercial demo and dashboard access is confirmed. Connect the repository when the first runnable build is ready. Live customer hosting is a later decision.
 - Confirm the client's coverage areas, quote process, same-day wording, pay-on-delivery policy, and rules for fragile or valuable parcels, address changes, and cancellations before publishing the FAQ.
 - Confirm the weekly figures before using them in public copy or the demo. The guide associates 300 with Instagram deliveries and the brief associates 300 with customer contacts.
 
 ## Proposed stack
 
-Next.js App Router, TypeScript, Tailwind CSS, Supabase Postgres and Auth, and Chatbase. The website and dashboard share one responsive web app. GitHub is the source control remote.
+Next.js App Router, TypeScript, Tailwind CSS, Neon PostgreSQL, and Chatbase. The website and dashboard share one responsive web app. GitHub is the source control remote. The owner sign-in provider will be confirmed in Phase 1.
 
 ## Routes and responsibilities
 
@@ -36,7 +37,7 @@ Antigravity's component files and mock fixtures belong under `src/components/zoo
 
 ## Data and access
 
-The four starting tables are vendors, orders, status updates, and complaints. Codex will implement Supabase access policies, a single authorized owner account, validated public writes, and a rate-limited lookup that returns the public status fields for an unguessable order code. Complaint photos are private. Owner order forms require a landmark for each pickup and drop-off address and produce a short summary for manual sharing with the rider.
+The four starting tables are vendors, orders, status updates, and complaints. The application connects to Neon from the server using `DATABASE_URL`. Codex will implement database access controls, a single authorized owner account, validated public writes, and a rate-limited lookup that returns the public status fields for an unguessable order code. Complaint photos are private. Owner order forms require a landmark for each pickup and drop-off address and produce a short summary for manual sharing with the rider. The five-person demo limit does not grant owner access to other attendees.
 
 ## Build and handoffs
 
