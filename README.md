@@ -1,0 +1,49 @@
+# Zoom Dispatch
+
+A mobile-first website and dispatch app for Zoom Dispatch in Ring Road, Benin City. The November 30, 2026 demo will use sample orders with manual status updates by the owner.
+
+## Phase 0
+
+- The project owner approved the build plan and division of work.
+- The current workspace root is the Zoom Dispatch project folder. The site, external accounts, and hosting are pending setup.
+- Confirm Mr Humphrey's approval of the client brief. Confirm whether the November 30 link will be a non-commercial demo or a commercial launch, then choose an eligible host. Vercel Hobby is limited to personal and non-commercial use.
+- Confirm the client's coverage areas, quote process, same-day wording, pay-on-delivery policy, and rules for fragile or valuable parcels, address changes, and cancellations before publishing the FAQ.
+- Confirm the weekly figures before using them in public copy or the demo. The guide associates 300 with Instagram deliveries and the brief associates 300 with customer contacts.
+
+## Proposed stack
+
+Next.js App Router, TypeScript, Tailwind CSS, Supabase Postgres and Auth, and Chatbase. The website and dashboard share one responsive web app. GitHub is the source control remote.
+
+## Routes and responsibilities
+
+| Route | Access | Implementation |
+| --- | --- | --- |
+| `/` | Public | Antigravity designs the homepage. Codex integrates it and supplies client-approved copy. |
+| `/vendors/signup` | Public | Codex builds the sign-up form and confirmation. |
+| `/track` | Public | Antigravity designs the lookup and timeline. Codex owns validation and the lookup. |
+| `/enquire` | Public | Codex builds the enquiry and complaint flow and the call link for 08038093392. |
+| `/owner/login` | Public sign-in | Codex implements owner authentication. |
+| `/owner` | Owner only | Antigravity designs the overview. Codex supplies authenticated counts and connects the navigation. |
+| `/owner/vendors`, `/owner/orders`, `/owner/complaints` | Owner only | Codex builds the management screens and actions. |
+
+Antigravity's component files and mock fixtures belong under `src/components/zoom-ui/` once the Next.js scaffold exists. Codex owns routes, app-wide setup, data access, auth, form actions, and production integration. Antigravity can deliver a standalone component patch before the scaffold exists and check it in the app after the scaffold is available.
+
+## UI inputs
+
+- **Homepage.** Business name, service descriptions, coverage text, sending instructions, tracking explanation, and the Ring Road contact details. Primary destinations are `/vendors/signup`, `/track`, and `/enquire`. Use clearly labeled mock copy for unconfirmed policies and coverage.
+- **Tracking.** The lookup UI supports idle, loading, found, unknown-code, and request-error views. A successful lookup receives the order code, current status, and a list of status stages already reached. The status keys are `order_received`, `rider_assigned`, `picked_up`, `on_the_way`, `delivered`, and `failed`. Delivered and failed are terminal outcomes. The public view shows stages only and never promises an exact delivery time.
+- **Owner overview.** Receives aggregate counts for new vendor applications, open orders, and open complaints. Links go to the corresponding owner management pages. Design a zero-count view as well. The overview component needs no customer details.
+
+## Data and access
+
+The four starting tables are vendors, orders, status updates, and complaints. Codex will implement Supabase access policies, a single authorized owner account, validated public writes, and a rate-limited lookup that returns the public status fields for an unguessable order code. Complaint photos are private. Owner order forms require a landmark for each pickup and drop-off address and produce a short summary for manual sharing with the rider.
+
+## Build and handoffs
+
+1. **Foundation.** Codex scaffolds the app and integrates the public pages. Antigravity starts with the homepage.
+2. **Owner tools.** Codex builds the dashboard workflows. Antigravity supplies the dashboard overview.
+3. **Tracking and complaints.** Codex builds the workflows. Antigravity supplies the tracking UI.
+4. **Chatbot and polish.** Codex configures the FAQ and escalations, prepares four images and their prompts, checks the mobile layout, and deploys to the agreed host.
+5. **Testing and demo prep.** Codex runs the project guide's checks and assembles the hand-in pack.
+
+OpenCode handles GitHub setup and commits, pushes, and pull requests at agreed checkpoints. Agent changes should be delivered on separate branches or as patches for review. Stage Zoom Dispatch files explicitly at each checkpoint.
