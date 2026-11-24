@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  title: { default: "Zoom Dispatch | Deliveries in Benin City", template: "%s | Zoom Dispatch" },
+  description: "Parcel pickup and delivery for businesses and customers in Benin City.",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en">
+      <body>
+        <a className="skip-link" href="#main-content">Skip to content</a>
+        <header className="site-header">
+          <div className="wrap header-inner">
+            <Link className="wordmark" href="/" aria-label="Zoom Dispatch home">
+              <span className="wordmark-icon" aria-hidden="true">Z</span> Zoom<span>Dispatch</span>
+            </Link>
+            <nav aria-label="Main navigation">
+              <Link href="/#services">Services</Link>
+              <Link href="/track">Track</Link>
+              <Link href="/enquire">Enquire</Link>
+            </nav>
+          </div>
+        </header>
+        <main id="main-content">{children}</main>
+        <footer className="site-footer">
+          <div className="wrap footer-inner">
+            <div><strong>Zoom Dispatch</strong><p>Ring Road, Benin City</p></div>
+            <div className="footer-links">
+              <a href="tel:+2348038093392">0803 809 3392</a>
+              <Link href="/owner/login">Owner sign-in</Link>
+            </div>
+          </div>
+        </footer>
+      </body>
+    </html>
+  );
+}

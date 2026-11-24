@@ -1,0 +1,395 @@
+/* Zoom Dispatch - Mobile-First Homepage Styles
+   Scoped to .zoom-home container to avoid leaking styles to other pages.
+*/
+
+.zoom-home {
+  --zh-navy: #102539;
+  --zh-navy-deep: #0b1b2b;
+  --zh-navy-surface: #142e47;
+  --zh-lime: #d7f36a;
+  --zh-lime-hover: #e5faa0;
+  --zh-lime-soft: #f4fce0;
+  --zh-ink: #132838;
+  --zh-muted: #516779;
+  --zh-paper: #f6f8fa;
+  --zh-card: #ffffff;
+  --zh-border: #dbe4ec;
+  --zh-border-strong: #bacbd9;
+  --zh-ring: #235889;
+  --zh-success: #1b7a43;
+  --zh-warning: #945307;
+
+  background-color: var(--zh-paper);
+  color: var(--zh-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+  padding-bottom: 5rem; /* space for mobile sticky bar */
+}
+
+@media (min-width: 768px) {
+  .zoom-home {
+    padding-bottom: 0;
+  }
+}
+
+/* Container Wrapper */
+.zoom-wrap {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+@media (max-width: 480px) {
+  .zoom-wrap {
+    width: min(100% - 1.5rem, 72rem);
+  }
+}
+
+/* Badge & Tag */
+.zh-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.zh-badge-lime {
+  background-color: rgba(215, 243, 106, 0.16);
+  color: #e2fa83;
+  border: 1px solid rgba(215, 243, 106, 0.35);
+}
+
+.zh-badge-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--zh-lime);
+  box-shadow: 0 0 8px var(--zh-lime);
+  animation: zh-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes zh-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.85); }
+}
+
+/* Primary Hero */
+.zh-hero {
+  background: radial-gradient(120% 90% at 50% 0%, #15324d 0%, #0b1b2b 80%);
+  color: #ffffff;
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.zh-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(215, 243, 106, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(215, 243, 106, 0.03) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  pointer-events: none;
+}
+
+.zh-hero-title {
+  font-size: clamp(2.15rem, 6.5vw, 3.85rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}
+
+.zh-hero-title span {
+  color: var(--zh-lime);
+}
+
+.zh-hero-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  line-height: 1.55;
+  color: #cfdce7;
+  max-width: 44ch;
+  margin-bottom: 1.75rem;
+}
+
+/* Action Buttons */
+.zh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.125rem;
+  padding: 0.75rem 1.35rem;
+  border-radius: 0.625rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.18s ease-in-out;
+  box-sizing: border-box;
+}
+
+.zh-btn:focus-visible {
+  outline: 3px solid #3b83de;
+  outline-offset: 3px;
+}
+
+.zh-btn-primary {
+  background-color: var(--zh-lime);
+  color: var(--zh-navy-deep);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 14px rgba(215, 243, 106, 0.25);
+}
+
+.zh-btn-primary:hover {
+  background-color: var(--zh-lime-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(215, 243, 106, 0.35);
+}
+
+.zh-btn-primary:active {
+  transform: translateY(0);
+}
+
+.zh-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.zh-btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.38);
+  transform: translateY(-1px);
+}
+
+.zh-btn-secondary:active {
+  transform: translateY(0);
+}
+
+.zh-btn-outline-dark {
+  background-color: transparent;
+  color: var(--zh-navy);
+  border: 1.5px solid var(--zh-border-strong);
+}
+
+.zh-btn-outline-dark:hover {
+  background-color: rgba(16, 37, 57, 0.05);
+  border-color: var(--zh-navy);
+}
+
+.zh-btn-call {
+  background-color: #0f3d24;
+  color: #b8f5cf;
+  border: 1px solid #1c6b41;
+}
+
+.zh-btn-call:hover {
+  background-color: #155230;
+  color: #d1fae5;
+}
+
+/* Quick Track Widget */
+.zh-track-box {
+  background-color: rgba(16, 37, 57, 0.85);
+  border: 1px solid rgba(215, 243, 106, 0.3);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+}
+
+.zh-track-input {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.5rem;
+  border: 1.5px solid #4a6780;
+  background-color: #0c1a27;
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 500;
+  box-sizing: border-box;
+  text-transform: uppercase;
+}
+
+.zh-track-input::placeholder {
+  color: #7997b0;
+  text-transform: none;
+}
+
+.zh-track-input:focus {
+  outline: none;
+  border-color: var(--zh-lime);
+  box-shadow: 0 0 0 3px rgba(215, 243, 106, 0.25);
+}
+
+/* Route Visual Mock */
+.zh-route-card {
+  background-color: var(--zh-navy-surface);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1rem;
+  padding: 1.25rem;
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+}
+
+/* Stages Timeline */
+.zh-stage-track {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  margin-block: 1rem;
+}
+
+.zh-stage-track::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: #314d66;
+  z-index: 1;
+  transform: translateY(-50%);
+}
+
+.zh-stage-track-fill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 75%;
+  height: 2px;
+  background: var(--zh-lime);
+  z-index: 2;
+  transform: translateY(-50%);
+}
+
+.zh-stage-point {
+  position: relative;
+  z-index: 3;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--zh-navy-surface);
+  border: 2px solid #4a6780;
+  display: grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.zh-stage-point.active {
+  border-color: var(--zh-lime);
+  background-color: var(--zh-lime);
+  color: var(--zh-navy-deep);
+}
+
+/* Service Cards */
+.zh-card {
+  background-color: var(--zh-card);
+  border: 1px solid var(--zh-border);
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 3.5vw, 1.75rem);
+  box-shadow: 0 2px 8px rgba(16, 37, 57, 0.05);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.zh-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(16, 37, 57, 0.09);
+  border-color: var(--zh-border-strong);
+}
+
+/* Informational Banner / Callout */
+.zh-callout {
+  border-left: 4px solid var(--zh-lime);
+  background-color: #f1f8db;
+  padding: 0.95rem 1.15rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  font-size: 0.88rem;
+  color: #243d11;
+}
+
+.zh-callout-demo {
+  border-left: 4px solid #f59e0b;
+  background-color: #fffbeb;
+  padding: 0.95rem 1.15rem;
+  border-radius: 0 0.5rem 0.5rem 0;
+  font-size: 0.85rem;
+  color: #78350f;
+}
+
+/* Accordion */
+.zh-accordion-item {
+  border-bottom: 1px solid var(--zh-border);
+}
+
+.zh-accordion-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 1.15rem;
+  text-align: left;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--zh-ink);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.zh-accordion-trigger:hover {
+  color: #174b78;
+}
+
+.zh-accordion-trigger:focus-visible {
+  outline: 2px solid #3b83de;
+  outline-offset: 2px;
+}
+
+.zh-accordion-content {
+  padding-bottom: 1.15rem;
+  color: var(--zh-muted);
+  line-height: 1.6;
+  font-size: 0.95rem;
+}
+
+/* Mobile Sticky Action Bar */
+.zh-mobile-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  background-color: rgba(11, 27, 43, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 0.65rem 0.85rem calc(0.65rem + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
+}
+
+@media (max-width: 767px) {
+  body:has(.zoom-home) .site-footer {
+    padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .zh-mobile-bar a {
+    min-height: 2.75rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .zh-mobile-bar {
+    display: none;
+  }
+}

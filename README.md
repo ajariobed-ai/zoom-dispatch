@@ -1,6 +1,6 @@
 # Zoom Dispatch
 
-A mobile-first website and dispatch app for Zoom Dispatch in Ring Road, Benin City. Monday, November 30, 2026 is a non-commercial demo with sample orders and at most five people signing in. The owner will update the sample order statuses manually during the demo.
+A mobile-first web app for Zoom Dispatch in Ring Road, Benin City. Customers, vendors, and the owner use it in a browser on a phone or computer. Monday, November 30, 2026 is a non-commercial demo with sample orders and at most five people signing in. The owner will update the sample order statuses manually during the demo.
 
 ## Phase 0
 
@@ -13,7 +13,21 @@ A mobile-first website and dispatch app for Zoom Dispatch in Ring Road, Benin Ci
 
 ## Proposed stack
 
-Next.js App Router, TypeScript, Tailwind CSS, Neon PostgreSQL, and Chatbase. The website and dashboard share one responsive web app. GitHub is the source control remote. The owner sign-in provider will be confirmed in Phase 1.
+Next.js App Router, TypeScript, Tailwind CSS, Neon PostgreSQL, Better Auth for owner sign-in, and Chatbase. The website and dashboard share one responsive web app. GitHub is the source control remote.
+
+## Run the foundation locally
+
+Use Node.js 22 or newer. Install dependencies with `npm ci`, then run `npm run dev` and open `http://localhost:3000`. Copy `.env.example` to `.env.local` when setting up a fresh checkout. Set `DATABASE_URL` to the Neon connection string and generate a unique `BETTER_AUTH_SECRET` of at least 32 characters. Run `npm run db:migrate` to apply the versioned database migrations and initialize Better Auth.
+
+Set `OWNER_EMAIL` to the single account authorized to access the owner workspace. To provision it from PowerShell 7, run the following command and enter a password of at least 12 characters at the masked prompt. Public registration is disabled.
+
+```powershell
+Read-Host -MaskInput 'Owner password' | npm run owner:create
+```
+
+For deployment, set the server environment variables in Vercel and set `BETTER_AUTH_URL` to the actual HTTPS demo origin. Keep the connection string and authentication secret out of Git.
+
+The Phase 1 homepage uses Antigravity’s design and components under `src/components/zoom-ui/`. The tracking and enquiry pages provide contact guidance while their order-status lookup and complaint form are scheduled for Phase 3.
 
 ## Routes and responsibilities
 
