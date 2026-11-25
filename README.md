@@ -29,6 +29,10 @@ For deployment, set the server environment variables in Vercel and set `BETTER_A
 
 The Phase 1 homepage uses Antigravity’s design and components under `src/components/zoom-ui/`. The tracking and enquiry pages provide contact guidance while their order-status lookup and complaint form are scheduled for Phase 3.
 
+## Phase 2 owner tools
+
+Sign in at `/owner/login`. The overview uses real Neon counts. In Vendors, approve or reject new applications. In Orders, create a direct order or select an approved vendor. Enter a landmark and contact number for both stops. After saving, open the order to update its stage or copy the rider summary for Telegram. Delivered and failed orders are closed.
+
 ## Routes and responsibilities
 
 | Route | Access | Implementation |
@@ -39,7 +43,7 @@ The Phase 1 homepage uses Antigravity’s design and components under `src/compo
 | `/enquire` | Public | Codex builds the enquiry and complaint flow and the call link for 08038093392. |
 | `/owner/login` | Public sign-in | Codex implements owner authentication. |
 | `/owner` | Owner only | Antigravity designs the overview. Codex supplies authenticated counts and connects the navigation. |
-| `/owner/vendors`, `/owner/orders`, `/owner/complaints` | Owner only | Codex builds the management screens and actions. |
+| `/owner/vendors`, `/owner/orders`, `/owner/complaints` | Owner only | Codex builds vendor decisions, order creation and updates, and the Phase 3 complaints workflow. |
 
 Antigravity's component files and mock fixtures belong under `src/components/zoom-ui/` once the Next.js scaffold exists. Codex owns routes, app-wide setup, data access, auth, form actions, and production integration. Antigravity can deliver a standalone component patch before the scaffold exists and check it in the app after the scaffold is available.
 
@@ -47,7 +51,7 @@ Antigravity's component files and mock fixtures belong under `src/components/zoo
 
 - **Homepage.** Business name, service descriptions, coverage text, sending instructions, tracking explanation, and the Ring Road contact details. Primary destinations are `/vendors/signup`, `/track`, and `/enquire`. Use clearly labeled mock copy for unconfirmed policies and coverage.
 - **Tracking.** The lookup UI supports idle, loading, found, unknown-code, and request-error views. A successful lookup receives the order code, current status, and a list of status stages already reached. The status keys are `order_received`, `rider_assigned`, `picked_up`, `on_the_way`, `delivered`, and `failed`. Delivered and failed are terminal outcomes. The public view shows stages only and never promises an exact delivery time.
-- **Owner overview.** Receives aggregate counts for new vendor applications, open orders, and open complaints. Links go to the corresponding owner management pages. Design a zero-count view as well. The overview component needs no customer details.
+- **Owner overview.** Antigravity’s `OwnerDashboardOverview` receives the authenticated owner email and aggregate counts for new vendor applications, open orders, and open complaints. The authenticated route supplies the Neon counts and the cards link to their respective management pages.
 
 ## Data and access
 

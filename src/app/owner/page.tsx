@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
-import { getOwner } from "@/lib/auth";
-import { SignOutButton } from "./sign-out-button";
+import { OwnerDashboardOverview } from "@/components/zoom-ui";
+import { requireOwner } from "@/lib/auth";
+import { getOverviewCounts } from "@/lib/owner-data";
+import { OwnerShell } from "./owner-shell";
 
 export const metadata: Metadata = {
   title: "Owner workspace",
@@ -9,14 +10,15 @@ export const metadata: Metadata = {
 };
 
 export default async function OwnerPage() {
-  const owner = await getOwner();
-  if (!owner) redirect("/owner/login");
+  const owner = await requireOwner();
+  const { newVendorCount, openOrderCount, openComplaintCount } = await getOverviewCounts();
 
   return (
-    <section className="wrap simple-page">
-      <h1>Owner workspace</h1>
-      <p>Signed in as {owner.email}.</p>
-      <SignOutButton />
-    </section>
+    <OwnerShell active="/owner">
+      <OwnerDashboardOverview
+        ownerEmail={owner.email}
+        stats={{ newVendorApplications: newVendorCount, openOrders: openOrderCount, openComplaints: openComplaintCount }}
+      />
+    </OwnerShell>
   );
 }

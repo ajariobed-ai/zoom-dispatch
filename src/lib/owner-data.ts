@@ -1,0 +1,94 @@
+import "server-only";
+import { getDatabase } from "./db";
+import type { DispatchAddress, OrderStatus } from "./dispatch";
+
+export type VendorStatus = "new" | "approved" | "rejected";
+export type Vendor = {
+  id: string;
+  business_name: string;
+  owner_name: string;
+  phone: string;
+  instagram: string | null;
+  pickup_area: string;
+  weekly_deliveries: number;
+  status: VendorStatus;
+  created_at: Date;
+};
+
+export type OrderSummary = {
+  id: string;
+  order_code: string;
+  business_name: string | null;
+  pickup_area: string | null;
+  dropoff_area: string | null;
+  rider_name: string | null;
+  status: OrderStatus;
+  created_at: Date;
+};
+
+export type OwnerOrder = Omit<OrderSummary, "pickup_area" | "dropoff_area"> & {
+  pickup_address: DispatchAddress;
+  dropoff_address: DispatchAddress;
+};
+
+export type OrderUpdate = {
+  id: string;
+  status: OrderStatus;
+  note: string | null;
+  created_at: Date;
+};
+
+export type OwnerOverviewCounts = {
+  newVendorCount: number;
+  openOrderCount: number;
+  openComplaintCount: number;
+};
+
+export const pageSize = 30;
+
+export async function getOverviewCounts(): Promise<OwnerOverviewCounts> {
+  const { rows } = await getDatabase().query<OwnerOverviewCounts>(`
+    SELECT (SELECT count(*)::int FROM vendors WHERE status = 'new') AS "newVendorCount",
+           (SELECT count(*)::int FROM orders WHERE status NOT IN ('delivered', 'failed')) AS "openOrderCount",
+           (SELECT count(*)::int FROM complaints WHERE status = 'open') AS "openComplaintCount"
+  `);
+  return rows[0];
+}
+
+export async function getVendorPage(page: number) {
+  return (await getDatabase().query<Vendor>(`
+    SELECT id, business_name, owner_name, phone, instagram, pickup_area, weekly_deliveries, status, created_at
+    FROM vendors
+    ORDER BY (status = 'new') DESC, created_at DESC, id DESC LIMIT $1 OFFSET $2
+  `, [pageSize + 1, (page - 1) * pageSize])).rows;
+}
+
+export async function getApprovedVendors() {
+  return (await getDatabase().query<Pick<Vendor, "id" | "business_name">>(
+    "SELECT id, business_name FROM vendors WHERE status = 'approved' ORDER BY business_name, id",
+  )).rows;
+}
+
+export async function getOrderPage(page: number) {
+  return (await getDatabase().query<OrderSummary>(`
+    SELECT o.id, o.order_code, v.business_name, o.pickup_address->>'area' AS pickup_area,
+           o.dropoff_address->>'area' AS dropoff_area, o.rider_name, o.status, o.created_at
+    FROM orders o LEFT JOIN vendors v ON v.id = o.vendor_id
+    ORDER BY o.created_at DESC, o.id DESC LIMIT $1 OFFSET $2
+  `, [pageSize + 1, (page - 1) * pageSize])).rows;
+}
+
+export async function getOrder(id: string) {
+  return (await getDatabase().query<OwnerOrder>(`
+    SELECT o.id, o.order_code, v.business_name, o.pickup_address, o.dropoff_address,
+           o.rider_name, o.status, o.created_at
+    FROM orders o LEFT JOIN vendors v ON v.id = o.vendor_id WHERE o.id = $1
+  `, [id])).rows[0];
+}
+
+export async function getOrderHistory(id: string) {
+  return (await getDatabase().query<OrderUpdate>(`
+    SELECT id, status, note, created_at FROM status_updates
+    WHERE order_id = $1 ORDER BY created_at, id
+  `, [id])).rows;
+}

@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { z } from "zod";
+import { requireOwner } from "@/lib/auth";
+import { addressSummary, nextStatuses, statusLabels } from "@/lib/dispatch";
+import { getOrder, getOrderHistory } from "@/lib/owner-data";
+import { OwnerDate, OwnerShell } from "../../owner-shell";
+import { OrderStatusForm } from "./status-form";
+import { RiderSummary } from "./rider-summary";
+
+export const metadata: Metadata = { title: "Order details", robots: { index: false, follow: false } };
+
+export default async function OrderDetailsPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireOwner();
+  const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
+  const [order, history] = await Promise.all([getOrder(id), getOrderHistory(id)]);
+  if (!order) notFound();
+
+  const pickup = addressSummary(order.pickup_address);
+  const dropoff = addressSummary(order.dropoff_address);
+  const summary = [
+    `Zoom Dispatch · ${order.order_code}`,
+    order.rider_name ? `Rider: ${order.rider_name}` : "",
+    `PICKUP\n${pickup}`,
+    `DROP-OFF\n${dropoff}`,
+  ].filter(Boolean).join("\n\n");
+
+  return (
+    <OwnerShell active="/owner/orders">
+      <Link className="text-link" href="/owner/orders">Back to orders</Link>
+      <div className="owner-heading">
+        <h1 className="owner-code">{order.order_code}</h1>
+        <span className="owner-status" data-status={order.status}>{statusLabels[order.status]}</span>
+      </div>
+      <div className="owner-grid owner-two">
+        <section className="owner-card">
+          <h2>Order details</h2>
+          <dl className="owner-details">
+            <div><dt>Vendor</dt><dd>{order.business_name ?? "Direct order"}</dd></div>
+            <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
+            <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
+          </dl>
+          {nextStatuses[order.status].length > 0 ? (
+            <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} />
+          ) : <p>This delivery is closed.</p>}
+        </section>
+        <section className="owner-card">
+          <h2>Rider address summary</h2>
+          <RiderSummary summary={summary} />
+        </section>
+      </div>
+      <section className="owner-card owner-history">
+        <h2>Status history</h2>
+        {history.length ? (
+          <ol className="owner-list">
+            {history.map((item) => (
+              <li key={item.id}>
+                <div className="owner-row"><strong>{statusLabels[item.status]}</strong><OwnerDate value={item.created_at} /></div>
+                {item.note && <p>{item.note}</p>}
+              </li>
+            ))}
+          </ol>
+        ) : <p>No status changes have been recorded.</p>}
+      </section>
+    </OwnerShell>
+  );
+}

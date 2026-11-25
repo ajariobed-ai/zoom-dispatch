@@ -10,3 +10,8 @@ export { FaqSection } from "./faq-section";
 export { VendorCtaSection } from "./vendor-cta-section";
 export { ContactStripSection } from "./contact-strip-section";
 export { MobileStickyBar } from "./mobile-sticky-bar";
+export {
+  OwnerDashboardOverview,
+  type OwnerOverviewStats,
+  type OwnerDashboardOverviewProps,
+} from "./owner-dashboard-overview";
