@@ -67,6 +67,7 @@ export function HeroSection() {
                   src="/images/hero.webp"
                   alt="A parcel courier preparing for a pickup in Benin City"
                   fill
+                  loading="eager"
                   fetchPriority="high"
                   sizes="(min-width: 75rem) 28rem, (min-width: 64rem) 38vw, 92vw"
                   className="object-cover"

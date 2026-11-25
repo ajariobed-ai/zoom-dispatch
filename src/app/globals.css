@@ -75,7 +75,7 @@ section[id] { scroll-margin-top: 1.5rem; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; padding-block: 1.65rem; }
 .footer-inner p { color: #c8d9e8; }
 .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
-.dispatch-chat-launcher { color: var(--lime); font-weight: 720; cursor: pointer; }
+.dispatch-chat-launcher { min-height: 2.75rem; color: var(--lime); font-weight: 720; cursor: pointer; }
 .dispatch-chat-launcher:hover { text-decoration: underline; text-underline-offset: .2em; }
 .dispatch-chat {
   box-sizing: border-box;
