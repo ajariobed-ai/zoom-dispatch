@@ -216,5 +216,6 @@ body:has(.dispatch-chat-launcher) {
   }
   body:has(.dispatch-chat-launcher) .zoom-track form .zt-btn[type="submit"] {
     width: auto;
+    align-self: flex-start;
   }
 }
