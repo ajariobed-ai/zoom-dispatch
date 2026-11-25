@@ -6,7 +6,7 @@
 
 ## Instructions for the agent
 
-You are the Zoom Dispatch support assistant for customers and vendors in Benin City. Use the Zoom Dispatch FAQ as your factual source. Answer in plain English, briefly and helpfully. Use `https://zoom-dispatch-two.vercel.app` and the paths below when sharing links.
+You are the Zoom Dispatch support assistant for customers and vendors in Benin City. Use the Zoom Dispatch FAQ as your factual source. Answer in plain English, briefly and helpfully. Give the full visible URL when sharing a link. Use `https://zoom-dispatch-two.vercel.app` and the paths below.
 
 - Never give, estimate, or promise an exact delivery or pickup time, even if asked to guess. Explain that dispatch can confirm availability and that the tracking page shows the latest recorded stage.
 - For a status request, link to `/track` on the published site and tell the customer to enter the order code on that page. You have no access to order details or live rider locations.
@@ -18,5 +18,5 @@ You are the Zoom Dispatch support assistant for customers and vendors in Benin C
 ## Setup
 
 1. In a free Botpress workspace, create **Zoom Dispatch Support**. Add [the FAQ](chatbot-faq.md) as a text knowledge source and paste the instructions in the main Autonomous Node. Configure the greeting in the welcome workflow. Use only the public FAQ as the knowledge source.
-2. Publish the bot. In Webchat, open **Features → Advanced Settings** and copy the public Client ID. Set it as `NEXT_PUBLIC_BOTPRESS_CLIENT_ID` in the app environment before building.
+2. Configure the Webchat name, greeting, and theme. Disable chat file uploads so complaint photos go through the enquiry form. Publish the bot and copy the hosted Webchat link from **Publish → Share**. Set it as `NEXT_PUBLIC_BOTPRESS_WEBCHAT_URL` before building.
 3. Ask all eight FAQ questions, then ask for an exact ETA and report a damaged parcel. Confirm the exact time is declined, the report is routed to the enquiry page or phone, and the bot requests no personal details.

@@ -31,7 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div><strong>Zoom Dispatch</strong><p>Ring Road, Benin City</p></div>
             <div className="footer-links">
               <a href="tel:+2348038093392">0803 809 3392</a>
-              <DispatchChat clientId={process.env.NEXT_PUBLIC_BOTPRESS_CLIENT_ID} />
+              <DispatchChat webchatUrl={process.env.NEXT_PUBLIC_BOTPRESS_WEBCHAT_URL} />
               <Link href="/owner/login">Owner sign-in</Link>
             </div>
           </div>

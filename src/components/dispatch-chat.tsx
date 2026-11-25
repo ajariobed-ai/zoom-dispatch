@@ -1,31 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
 const publicChatRoutes = ["/", "/track", "/enquire", "/vendors/signup"];
-const Webchat = dynamic(() => import("@botpress/webchat").then(({ Webchat }) => Webchat), {
-  ssr: false,
-  loading: () => <p className="dispatch-chat-loading" role="status">Opening support chat…</p>,
-});
+function getHostedWebchatUrl(value?: string) {
+  if (!value) return null;
 
-const chatConfiguration = {
-  botName: "Zoom Dispatch Support",
-  botDescription: "Hi, I can help with sending and tracking parcels in Benin City.",
-  color: "#174b78",
-  themeMode: "light",
-  composerPlaceholder: "Ask a general question",
-  allowFileUpload: false,
-} as const;
+  try {
+    const page = new URL(value);
+    if (
+      page.origin !== "https://cdn.botpress.cloud" ||
+      !/^\/webchat\/v\d+\.\d+(?:\.\d+)?\/shareable\.html$/.test(page.pathname)
+    ) return null;
 
-export function DispatchChat({ clientId }: { clientId?: string }) {
+    const config = new URL(page.searchParams.get("configUrl") ?? "");
+    if (config.origin !== "https://files.bpcontent.cloud" || !config.pathname.endsWith(".json")) {
+      return null;
+    }
+
+    const embed = new URL(page.pathname, page.origin);
+    embed.searchParams.set("configUrl", config.href);
+    return embed.href;
+  } catch {
+    return null;
+  }
+}
+
+export function DispatchChat({ webchatUrl }: { webchatUrl?: string }) {
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const [hasOpened, setHasOpened] = useState(false);
 
-  if (!clientId || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(clientId) || !publicChatRoutes.includes(pathname)) {
+  const hostedWebchat = getHostedWebchatUrl(webchatUrl);
+  if (!hostedWebchat || !publicChatRoutes.includes(pathname)) {
     return null;
   }
 
@@ -56,14 +65,16 @@ export function DispatchChat({ clientId }: { clientId?: string }) {
         </header>
         {hasOpened && (
           <div className="dispatch-chat-webchat">
-            <Webchat
-              clientId={clientId}
-              configuration={chatConfiguration}
-              style={{ width: "100%", height: "100%", border: 0, borderRadius: 0 }}
+            <iframe
+              src={hostedWebchat}
+              title="Zoom Dispatch support chat"
+              referrerPolicy="strict-origin-when-cross-origin"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             />
           </div>
         )}
         <div className="dispatch-chat-contact">
+          <Link href="/track" onClick={() => dialog.current?.close()}>Track an order</Link>
           <Link href="/enquire" onClick={() => dialog.current?.close()}>Enquire or report a problem</Link>
           <a href="tel:+2348038093392">Call 0803 809 3392</a>
         </div>
