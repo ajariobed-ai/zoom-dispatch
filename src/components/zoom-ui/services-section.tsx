@@ -1,9 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 
 export function ServicesSection() {
   const services = [
     {
       id: "vendor-pickups",
+      image: "vendor-pickup",
       badge: "For Sellers & Shops",
       badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
       title: "Vendor Pickups & Scheduled Dispatch",
@@ -19,6 +21,7 @@ export function ServicesSection() {
     },
     {
       id: "parcel-delivery",
+      image: "city-delivery",
       badge: "Personal & Business",
       badgeColor: "bg-blue-100 text-blue-800 border-blue-200",
       title: "Point-to-Point City Parcel Delivery",
@@ -34,6 +37,7 @@ export function ServicesSection() {
     },
     {
       id: "tracking-support",
+      image: "tracking-support",
       badge: "Tracking & Support",
       badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
       title: "Milestone Tracking & Direct Support",
@@ -73,6 +77,15 @@ export function ServicesSection() {
               style={{ borderTopColor: svc.accent }}
             >
               <div>
+                <div className="relative mb-4 aspect-[3/2] overflow-hidden rounded-lg bg-slate-100">
+                  <Image
+                    src={`/images/${svc.image}.webp`}
+                    alt=""
+                    fill
+                    sizes="(min-width: 75rem) 20rem, (min-width: 48rem) 27vw, 90vw"
+                    className="object-cover"
+                  />
+                </div>
                 <div className="flex items-center justify-between mb-3">
                   <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${svc.badgeColor}`}>
                     {svc.badge}

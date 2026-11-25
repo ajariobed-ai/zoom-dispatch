@@ -71,8 +71,7 @@ export function FaqSection() {
           </p>
         </div>
 
-        {/* Demo policy label required by README Phase 0 */}
-        <div className="zh-callout-demo mb-6">
+        <div className="zh-callout mb-6">
           <span className="font-bold uppercase tracking-wider text-[11px] block text-amber-900 mb-0.5">
             Confirm delivery details with dispatch
           </span>

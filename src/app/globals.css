@@ -75,6 +75,39 @@ section[id] { scroll-margin-top: 1.5rem; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; padding-block: 1.65rem; }
 .footer-inner p { color: #c8d9e8; }
 .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.dispatch-chat-launcher { min-height: 2.75rem; color: var(--lime); font-weight: 720; cursor: pointer; }
+.dispatch-chat-launcher:hover { text-decoration: underline; text-underline-offset: .2em; }
+.dispatch-chat {
+  box-sizing: border-box;
+  width: min(100% - 1.5rem, 29rem);
+  height: min(100dvh - 1.5rem, 40rem);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: .85rem;
+  background: white;
+  color: var(--ink);
+}
+.dispatch-chat[open] { display: grid; grid-template-rows: auto minmax(8rem, 1fr) auto; }
+.dispatch-chat::backdrop { background: #0b1b2b9c; }
+.dispatch-chat-header, .dispatch-chat-contact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .75rem;
+}
+.dispatch-chat-header { border-bottom: 1px solid var(--line); }
+.dispatch-chat-header h2 { font-size: 1.05rem; }
+.dispatch-chat-header p { margin-top: .25rem; color: var(--muted); font-size: .85rem; }
+.dispatch-chat-header button { min-height: 2.75rem; padding-inline: .55rem; cursor: pointer; }
+.dispatch-chat-webchat { min-width: 0; min-height: 0; overflow: hidden; }
+.dispatch-chat-webchat iframe { width: 100%; height: 100%; border: 0; }
+.dispatch-chat-contact { flex-wrap: wrap; border-top: 1px solid var(--line); font-size: .85rem; }
+.dispatch-chat-contact a { color: #174b78; font-weight: 650; text-decoration: underline; }
 
 .simple-page, .form-page { padding-block: clamp(2.75rem, 8vw, 5.5rem); min-height: 58vh; }
 .simple-page h1, .form-intro h1 { font-size: clamp(2.25rem, 6vw, 4rem); }
@@ -150,4 +183,8 @@ section[id] { scroll-margin-top: 1.5rem; }
   .wordmark-icon { flex-basis: 1.6rem; width: 1.6rem; height: 1.6rem; margin-right: .32rem; font-size: .9rem; }
   .site-header nav { font-size: .875rem; }
   .info-grid { grid-template-columns: 1fr; margin-top: 2rem; }
+}
+
+@media (max-width: 47.99rem) {
+  body:has(.zoom-home) .site-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
 }

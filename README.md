@@ -13,7 +13,7 @@ A mobile-first web app for Zoom Dispatch in Ring Road, Benin City. Customers, ve
 
 ## Proposed stack
 
-Next.js App Router, TypeScript, Tailwind CSS, Neon PostgreSQL, Better Auth for owner sign-in, and Chatbase. The website and dashboard share one responsive web app. GitHub is the source control remote.
+Next.js App Router, TypeScript, Tailwind CSS, Neon PostgreSQL, Better Auth for owner sign-in, and Botpress Webchat. The website and dashboard share one responsive web app. GitHub is the source control remote.
 
 ## Run the foundation locally
 
@@ -68,3 +68,10 @@ Apply migration `003_tracking_and_complaint_photos.sql` before testing Phase 3. 
 5. **Testing and demo prep.** Codex runs the project guide's checks and assembles the hand-in pack.
 
 OpenCode handles GitHub setup and commits, pushes, and pull requests at agreed checkpoints. Agent changes should be delivered on separate branches or as patches for review. Stage Zoom Dispatch files explicitly at each checkpoint.
+
+## Phase 4 handoff
+
+- The homepage uses four optimized WebP images. The [image prompts](docs/image-prompts.md) identify the matching files.
+- Use the [FAQ](docs/chatbot-faq.md) and [agent instructions](docs/chatbot-instructions.md) for Botpress Webchat. Configure the published Botpress Webchat share link as `NEXT_PUBLIC_BOTPRESS_WEBCHAT_URL` before building. A blank URL leaves the independent phone and enquiry links available.
+- In Vercel Hobby, import the GitHub repository with `main` as the production branch. Review the Phase 4 preview before merging. In Production, configure `DATABASE_URL` for the demo database, a private `BETTER_AUTH_SECRET`, the authorized `OWNER_EMAIL`, and the stable HTTPS URL as `BETTER_AUTH_URL`. Keep Preview credentials separate if using database-backed workflows in branch previews.
+- Before production verification, apply the repository migrations through `003` and provision the single authorized owner if needed. Check the public link while signed out and use synthetic records for vendor approval, order creation and tracking, and complaint photo upload and resolution. Keep the stable URL, deployed commit, and chatbot test results for the Phase 5 handoff.
