@@ -103,7 +103,7 @@ body:has(.dispatch-chat-launcher) {
   width: min(29rem, calc(100% - var(--chat-right) - max(1rem, env(safe-area-inset-left))));
   height: min(40rem, calc(100dvh - var(--chat-bottom) - max(1rem, env(safe-area-inset-top))));
   max-width: none;
-  max-height: none;
+  max-height: calc(100% - var(--chat-bottom) - max(1rem, env(safe-area-inset-top)));
   margin: 0;
   padding: 0;
   overflow: auto;
@@ -209,9 +209,12 @@ body:has(.dispatch-chat-launcher) {
 @media (max-width: 47.99rem) {
   body:has(.zoom-home) .site-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   body:has(.zh-mobile-bar):has(.dispatch-chat-launcher) {
-    --chat-bottom: calc(5rem + env(safe-area-inset-bottom));
+    --chat-bottom: calc(6.25rem + env(safe-area-inset-bottom));
   }
   body:has(.dispatch-chat-launcher) .site-footer {
     padding-right: calc(var(--chat-right) + 3.25rem);
+  }
+  body:has(.dispatch-chat-launcher) .zoom-track form .zt-btn[type="submit"] {
+    width: auto;
   }
 }
