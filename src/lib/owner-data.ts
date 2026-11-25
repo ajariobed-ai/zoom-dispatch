@@ -1,6 +1,7 @@
 import "server-only";
 import { getDatabase } from "./db";
 import type { DispatchAddress, OrderStatus } from "./dispatch";
+import type { ComplaintType } from "./complaints";
 
 export type VendorStatus = "new" | "approved" | "rejected";
 export type Vendor = {
@@ -36,6 +37,16 @@ export type OrderUpdate = {
   status: OrderStatus;
   note: string | null;
   created_at: Date;
+};
+
+export type OwnerComplaint = {
+  id: string;
+  order_code: string;
+  type: ComplaintType;
+  description: string;
+  status: "open" | "resolved";
+  created_at: Date;
+  has_photo: boolean;
 };
 
 export type OwnerOverviewCounts = {
@@ -91,4 +102,13 @@ export async function getOrderHistory(id: string) {
     SELECT id, status, note, created_at FROM status_updates
     WHERE order_id = $1 ORDER BY created_at, id
   `, [id])).rows;
+}
+
+export async function getComplaintPage(page: number) {
+  return (await getDatabase().query<OwnerComplaint>(`
+    SELECT c.id, c.order_code, c.type, c.description, c.status, c.created_at,
+           EXISTS (SELECT 1 FROM complaint_photos p WHERE p.complaint_id = c.id) AS has_photo
+    FROM complaints c
+    ORDER BY (c.status = 'open') DESC, c.created_at DESC, c.id DESC LIMIT $1 OFFSET $2
+  `, [pageSize + 1, (page - 1) * pageSize])).rows;
 }

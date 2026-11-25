@@ -27,7 +27,7 @@ Read-Host -MaskInput 'Owner password' | npm run owner:create
 
 For deployment, set the server environment variables in Vercel and set `BETTER_AUTH_URL` to the actual HTTPS demo origin. Keep the connection string and authentication secret out of Git.
 
-The Phase 1 homepage uses Antigravity’s design and components under `src/components/zoom-ui/`. The tracking and enquiry pages provide contact guidance while their order-status lookup and complaint form are scheduled for Phase 3.
+The Phase 1 homepage uses Antigravity’s design and components under `src/components/zoom-ui/`.
 
 ## Phase 2 owner tools
 
@@ -50,12 +50,14 @@ Antigravity's component files and mock fixtures belong under `src/components/zoo
 ## UI inputs
 
 - **Homepage.** Business name, service descriptions, coverage text, sending instructions, tracking explanation, and the Ring Road contact details. Primary destinations are `/vendors/signup`, `/track`, and `/enquire`. Use clearly labeled mock copy for unconfirmed policies and coverage.
-- **Tracking.** The lookup UI supports idle, loading, found, unknown-code, and request-error views. A successful lookup receives the order code, current status, and a list of status stages already reached. The status keys are `order_received`, `rider_assigned`, `picked_up`, `on_the_way`, `delivered`, and `failed`. Delivered and failed are terminal outcomes. The public view shows stages only and never promises an exact delivery time.
+- **Tracking.** Antigravity’s `TrackingView` uses `TrackingViewProps` from `src/lib/tracking.ts`. The route supplies the form state and Neon lookup. The view supports idle, loading, found, unknown-code, and error states. It shows the recorded stages and highlights the current stage.
 - **Owner overview.** Antigravity’s `OwnerDashboardOverview` receives the authenticated owner email and aggregate counts for new vendor applications, open orders, and open complaints. The authenticated route supplies the Neon counts and the cards link to their respective management pages.
 
 ## Data and access
 
 The four starting tables are vendors, orders, status updates, and complaints. The application connects to Neon from the server using `DATABASE_URL`. Codex will implement database access controls, a single authorized owner account, validated public writes, and a rate-limited lookup that returns the public status fields for an unguessable order code. Complaint photos are private. Owner order forms require a landmark for each pickup and drop-off address and produce a short summary for manual sharing with the rider. The five-person demo limit does not grant owner access to other attendees.
+
+Apply migration `003_tracking_and_complaint_photos.sql` before testing Phase 3. The enquiry form requires a code for an existing order and accepts one optional JPEG, PNG, or WebP up to 750 KiB. Neon stores the attachment privately and only the signed-in owner can retrieve it.
 
 ## Build and handoffs
 
