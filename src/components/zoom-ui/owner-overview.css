@@ -1,0 +1,171 @@
+/* Zoom Dispatch - Owner Dashboard Overview Styles
+   Scoped to .zoom-owner to prevent styling collisions.
+*/
+
+.zoom-owner {
+  --zo-navy: #102539;
+  --zo-navy-deep: #0b1b2b;
+  --zo-navy-surface: #142e47;
+  --zo-lime: #d7f36a;
+  --zo-lime-hover: #e5faa0;
+  --zo-lime-soft: #f4fce0;
+  --zo-ink: #132838;
+  --zo-muted: #516779;
+  --zo-paper: #f6f8fa;
+  --zo-card: #ffffff;
+  --zo-border: #dbe4ec;
+  --zo-border-strong: #bacbd9;
+  --zo-success-bg: #ecfdf5;
+  --zo-success-border: #a7f3d0;
+  --zo-success-text: #065f46;
+  --zo-warning-bg: #fffbeb;
+  --zo-warning-border: #fde68a;
+  --zo-warning-text: #92400e;
+  --zo-rose-bg: #fff1f2;
+  --zo-rose-border: #fecdd3;
+  --zo-rose-text: #9f1239;
+
+  background-color: var(--zo-paper);
+  color: var(--zo-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: 3.5rem;
+}
+
+.zoom-owner-wrap {
+  width: min(100% - 2rem, 72rem);
+  margin-inline: auto;
+}
+
+@media (max-width: 480px) {
+  .zoom-owner-wrap {
+    width: min(100% - 1.5rem, 72rem);
+  }
+}
+
+/* Owner Header Bar */
+.zo-header-card {
+  background: radial-gradient(120% 90% at 50% 0%, #15324d 0%, #0b1b2b 85%);
+  color: #ffffff;
+  border-radius: 1.25rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  margin-bottom: 1.75rem;
+}
+
+/* Metric Cards Grid */
+.zo-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 640px) {
+  .zo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .zo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Individual Metric Card */
+.zo-card {
+  background-color: var(--zo-card);
+  border: 1px solid var(--zo-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(16, 37, 57, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.zo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(16, 37, 57, 0.09);
+  border-color: var(--zo-border-strong);
+}
+
+.zo-card-vendor {
+  border-top: 4px solid #10b981;
+}
+
+.zo-card-order {
+  border-top: 4px solid #3b82f6;
+}
+
+.zo-card-complaint {
+  border-top: 4px solid #f43f5e;
+}
+
+/* Number Display */
+.zo-count {
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Zero State Pill */
+.zo-zero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background-color: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+/* Toggle Switch */
+.zo-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.zo-toggle-active {
+  background-color: var(--zo-lime);
+  color: var(--zo-navy-deep);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(215, 243, 106, 0.3);
+}
+
+.zo-toggle-inactive {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #cfdce7;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.zo-toggle-inactive:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Quick Actions Box */
+.zo-actions-box {
+  background-color: #ffffff;
+  border: 1px solid var(--zo-border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(16, 37, 57, 0.05);
+}
