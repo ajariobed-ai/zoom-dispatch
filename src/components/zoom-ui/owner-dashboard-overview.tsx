@@ -26,7 +26,7 @@ export function OwnerDashboardOverview({ stats, ownerEmail }: OwnerDashboardOver
                   Ring Road Dispatch Desk
                 </span>
                 <span className="text-xs text-slate-300 font-mono">
-                  Demo Operations · Nov 30, 2026
+                  Owner workspace
                 </span>
               </div>
 
@@ -221,7 +221,7 @@ export function OwnerDashboardOverview({ stats, ownerEmail }: OwnerDashboardOver
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <h2 className="text-base font-bold text-[#102539]">
-                Dispatch Operations & Demo Guidelines
+                Dispatch Operations
               </h2>
               <p className="text-xs text-slate-600 mt-0.5">
                 Address and status guidance for the Ring Road dispatch team.

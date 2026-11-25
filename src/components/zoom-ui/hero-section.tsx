@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { QuickTrackCard } from "./quick-track-card";
 
@@ -59,80 +60,26 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Route Visual Column */}
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <div className="zh-route-card">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-700/60 mb-3">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#d7f36a]" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                    Example Delivery Journey
-                  </span>
-                </div>
-                <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-[#d7f36a] border border-slate-700">
-                  Sample Route #ZD-2026
-                </span>
+              <div className="relative aspect-[3/2] overflow-hidden rounded-lg">
+                <Image
+                  src="/images/hero.webp"
+                  alt="A parcel courier preparing for a pickup in Benin City"
+                  fill
+                  fetchPriority="high"
+                  sizes="(min-width: 75rem) 28rem, (min-width: 64rem) 38vw, 92vw"
+                  className="object-cover"
+                />
               </div>
-
-              {/* Landmark origin & destination */}
-              <div className="bg-[#0e2133] p-3.5 rounded-lg border border-slate-700/50 mb-3 space-y-2.5 text-xs">
-                <div className="flex items-start gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-[#d7f36a] mt-1 shrink-0" />
-                  <div className="flex-1">
-                    <div className="text-slate-400 text-[11px] font-semibold uppercase">Pickup Point</div>
-                    <div className="text-white font-bold">Ring Road Hub / Oba Market Junction</div>
-                    <div className="text-slate-400 text-[11px]">Vendor Storefront Collection</div>
-                  </div>
-                </div>
-
-                <div className="pl-1 text-slate-600 text-xs font-mono">↓ Landmark routing via Sapele / Airport Rd</div>
-
-                <div className="flex items-start gap-2.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 mt-1 shrink-0" />
-                  <div className="flex-1">
-                    <div className="text-slate-400 text-[11px] font-semibold uppercase">Drop-off Destination</div>
-                    <div className="text-white font-bold">GRA / Boundary Road Junction</div>
-                    <div className="text-slate-400 text-[11px]">Direct Customer Delivery</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* 5-Stage Visual Timeline */}
-              <div className="pt-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
-                  Public Status Milestones
-                </div>
-                <div className="grid grid-cols-5 gap-1 text-center">
-                  <div className="p-1.5 rounded bg-slate-800/80 border border-[#d7f36a]/40">
-                    <span className="block text-[10px] text-[#d7f36a] font-bold">1. Logged</span>
-                    <span className="text-[9px] text-slate-400">Received</span>
-                  </div>
-                  <div className="p-1.5 rounded bg-slate-800/80 border border-[#d7f36a]/40">
-                    <span className="block text-[10px] text-[#d7f36a] font-bold">2. Assigned</span>
-                    <span className="text-[9px] text-slate-400">Rider</span>
-                  </div>
-                  <div className="p-1.5 rounded bg-slate-800/80 border border-[#d7f36a]/40">
-                    <span className="block text-[10px] text-[#d7f36a] font-bold">3. Picked Up</span>
-                    <span className="text-[9px] text-slate-400">In transit</span>
-                  </div>
-                  <div className="p-1.5 rounded bg-[#163a2a] border border-emerald-400/60 shadow-sm">
-                    <span className="block text-[10px] text-emerald-300 font-bold">4. On Way</span>
-                    <span className="text-[9px] text-emerald-200">Current</span>
-                  </div>
-                  <div className="p-1.5 rounded bg-slate-800/50 border border-slate-700/50 opacity-60">
-                    <span className="block text-[10px] text-slate-400 font-bold">5. Delivered</span>
-                    <span className="text-[9px] text-slate-500">Doorstep</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Call support note */}
-              <div className="mt-3.5 pt-3 border-t border-slate-700/50 flex items-center justify-between text-xs text-slate-300">
-                <span>Direct Dispatch Support:</span>
-                <a href="tel:+2348038093392" className="text-[#d7f36a] font-bold hover:underline">
-                  0803 809 3392
-                </a>
-              </div>
+              <h2 className="mt-4 text-lg font-bold text-white">Delivery stages</h2>
+              <ol className="mt-3 flex flex-wrap gap-2 text-xs text-slate-100">
+                {["Order received", "Rider assigned", "Picked up", "On the way", "Delivered"].map((stage) => (
+                  <li key={stage} className="rounded-md border border-slate-600 bg-slate-800 px-2.5 py-1.5">
+                    {stage}
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
         </div>
