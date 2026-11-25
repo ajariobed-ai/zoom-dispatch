@@ -1,0 +1,230 @@
+/* Zoom Dispatch - Customer Tracking View Styles
+   Scoped to .zoom-track container to avoid global style pollution.
+*/
+
+.zoom-track {
+  --zt-navy: #102539;
+  --zt-navy-deep: #0b1b2b;
+  --zt-navy-surface: #142e47;
+  --zt-lime: #d7f36a;
+  --zt-lime-hover: #e5faa0;
+  --zt-lime-soft: #f4fce0;
+  --zt-ink: #132838;
+  --zt-muted: #516779;
+  --zt-paper: #f6f8fa;
+  --zt-card: #ffffff;
+  --zt-border: #dbe4ec;
+  --zt-border-strong: #bacbd9;
+  --zt-success-bg: #ecfdf5;
+  --zt-success-border: #a7f3d0;
+  --zt-success-text: #065f46;
+  --zt-warning-bg: #fffbeb;
+  --zt-warning-border: #fde68a;
+  --zt-warning-text: #92400e;
+  --zt-rose-bg: #fff1f2;
+  --zt-rose-border: #fecdd3;
+  --zt-rose-text: #9f1239;
+
+  color: var(--zt-ink);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  width: 100%;
+}
+
+/* Card Container */
+.zt-card {
+  background-color: var(--zt-card);
+  border: 1px solid var(--zt-border);
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 4vw, 1.75rem);
+  box-shadow: 0 2px 10px rgba(16, 37, 57, 0.05);
+  margin-bottom: 1.25rem;
+}
+
+/* Form Input & Label */
+.zt-label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--zt-navy);
+  margin-bottom: 0.35rem;
+}
+
+.zt-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.zt-input {
+  width: 100%;
+  min-height: 3.125rem;
+  padding: 0.75rem 3rem 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--zt-ink);
+  background-color: #ffffff;
+  border: 1.5px solid var(--zt-border-strong);
+  border-radius: 0.625rem;
+  box-sizing: border-box;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.zt-input::placeholder {
+  color: #8da2b3;
+  text-transform: none;
+  font-family: system-ui, sans-serif;
+  letter-spacing: normal;
+  font-weight: normal;
+}
+
+.zt-input:focus-visible {
+  outline: none;
+  border-color: #1a4f7e;
+  box-shadow: 0 0 0 3px rgba(27, 79, 126, 0.2);
+}
+
+.zt-input:disabled {
+  background-color: #f1f5f9;
+  color: #8898a6;
+  cursor: not-allowed;
+}
+
+/* Submit Button */
+.zt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.125rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.625rem;
+  font-weight: 750;
+  font-size: 0.95rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease-in-out;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+.zt-btn-primary {
+  background-color: var(--zt-lime);
+  color: var(--zt-navy-deep);
+  box-shadow: 0 2px 8px rgba(215, 243, 106, 0.3);
+}
+
+.zt-btn-primary:hover:not(:disabled) {
+  background-color: var(--zt-lime-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(215, 243, 106, 0.4);
+}
+
+.zt-btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.zt-btn-primary:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
+.zt-btn-secondary {
+  background-color: #ffffff;
+  color: var(--zt-navy);
+  border: 1.5px solid var(--zt-border-strong);
+}
+
+.zt-btn-secondary:hover {
+  background-color: #f8fafc;
+  border-color: var(--zt-navy);
+}
+
+/* Stage Timeline */
+.zt-timeline {
+  position: relative;
+  padding-left: 2rem;
+  margin-top: 1rem;
+}
+
+.zt-timeline::before {
+  content: "";
+  position: absolute;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  left: 0.75rem;
+  width: 2px;
+  background-color: #cbd5e1;
+}
+
+.zt-timeline-step {
+  position: relative;
+  padding-bottom: 1.25rem;
+}
+
+.zt-timeline-step:last-child {
+  padding-bottom: 0;
+}
+
+.zt-step-node {
+  position: absolute;
+  left: -2rem;
+  top: 0.1rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  z-index: 2;
+}
+
+.zt-step-node.completed {
+  background-color: #10b981;
+  border-color: #10b981;
+  color: #ffffff;
+}
+
+.zt-step-node.current {
+  background-color: var(--zt-navy);
+  border-color: var(--zt-lime);
+  color: var(--zt-lime);
+  box-shadow: 0 0 0 3px rgba(215, 243, 106, 0.45);
+}
+
+.zt-step-node.failed {
+  background-color: #ef4444;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+/* Order Code Display */
+.zt-order-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-weight: 800;
+  font-size: clamp(1rem, 3.5vw, 1.25rem);
+  color: var(--zt-navy);
+  letter-spacing: 0.04em;
+  background-color: #f1f5f9;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #cbd5e1;
+  display: inline-block;
+  word-break: break-all;
+}
+
+/* Pulse animation for active stage */
+@keyframes zt-radar {
+  0% { transform: scale(0.95); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 0.4; }
+  100% { transform: scale(0.95); opacity: 0.8; }
+}
+
+.zt-beacon {
+  animation: zt-radar 2s infinite ease-in-out;
+}

@@ -15,3 +15,4 @@ export {
   type OwnerOverviewStats,
   type OwnerDashboardOverviewProps,
 } from "./owner-dashboard-overview";
+export { TrackingView } from "./tracking-view";

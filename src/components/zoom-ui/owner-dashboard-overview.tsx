@@ -273,7 +273,7 @@ export function OwnerDashboardOverview({ stats, ownerEmail }: OwnerDashboardOver
                 🔒 Private Complaint Photos
               </span>
               <p className="text-slate-600">
-                The online complaint form and private photos are coming in Phase 3.
+                Review customer reports and their private photos in Complaints.
               </p>
             </div>
           </div>

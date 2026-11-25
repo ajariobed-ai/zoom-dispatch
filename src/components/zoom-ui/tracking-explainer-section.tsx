@@ -53,7 +53,7 @@ export function TrackingExplainerSection() {
               How delivery updates work
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
-              Delivery stages show where a parcel is in the process. Call dispatch for your current stage while online tracking is being prepared.
+              Use your order code to see the latest stage recorded by dispatch.
             </p>
 
             <div className="zh-callout mb-6">
@@ -61,7 +61,7 @@ export function TrackingExplainerSection() {
                 Keep your order code handy
               </strong>
               <p className="text-xs text-[#294a15]">
-                If you have an order code, give it to dispatch when you call for an update.
+                Enter your order code on the tracking page, or give it to dispatch when you call.
               </p>
             </div>
 

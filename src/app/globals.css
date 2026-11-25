@@ -88,6 +88,11 @@ section[id] { scroll-margin-top: 1.5rem; }
 .field label { font-weight: 680; font-size: .95rem; }
 .field input { width: 100%; min-height: 2.85rem; border: 1px solid #879aab; border-radius: .4rem; padding: .6rem .7rem; color: var(--ink); }
 .field input::placeholder { color: #5c6e7c; }
+.form-card .field :is(select, textarea) { width: 100%; min-height: 2.85rem; border: 1px solid #879aab; border-radius: .4rem; padding: .6rem .7rem; background: white; color: var(--ink); }
+.form-card .field textarea { resize: vertical; }
+.form-card .field input[type="file"] { padding: .35rem; }
+.form-card .field input[type="file"]::file-selector-button { margin-right: .4rem; padding: .3rem .5rem; border-radius: .3rem; background: #e5edf5; cursor: pointer; }
+.form-card .field :is(select, textarea)[aria-invalid="true"] { border-color: #a72a24; }
 .field input[aria-invalid="true"] { border-color: #a72a24; }
 .field .field-error, .simple-page .field-error, .form-card .error-summary { color: #9c291f; font-size: .9rem; }
 .form-card .error-summary { margin-bottom: 1rem; padding: .65rem; background: #fff0ee; border-radius: .4rem; }
@@ -112,7 +117,7 @@ section[id] { scroll-margin-top: 1.5rem; }
 .owner-details dt { font-size: .9rem; color: var(--muted); }
 .owner-details dd, .owner-code, .owner-history p { overflow-wrap: anywhere; }
 .owner-status { border-radius: 1rem; background: #e5edf5; color: #173e60; padding: .2rem .6rem; font-size: .9rem; font-weight: 650; text-transform: capitalize; }
-.owner-status:is([data-status="approved"], [data-status="delivered"]) { background: #def2e6; color: #174f31; }
+.owner-status:is([data-status="approved"], [data-status="delivered"], [data-status="resolved"]) { background: #def2e6; color: #174f31; }
 .owner-status:is([data-status="rejected"], [data-status="failed"]) { background: #fbe8e6; color: #7d2b25; }
 .owner-secondary { background: white; border-color: #879aab; }
 .owner-secondary:hover { background: #e5edf5; }
