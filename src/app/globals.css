@@ -75,15 +75,36 @@ section[id] { scroll-margin-top: 1.5rem; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; padding-block: 1.65rem; }
 .footer-inner p { color: #c8d9e8; }
 .footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
-.dispatch-chat-launcher { min-height: 2.75rem; color: var(--lime); font-weight: 720; cursor: pointer; }
-.dispatch-chat-launcher:hover { text-decoration: underline; text-underline-offset: .2em; }
+body:has(.dispatch-chat-launcher) {
+  --chat-right: max(1rem, env(safe-area-inset-right));
+  --chat-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+.dispatch-chat-launcher {
+  position: fixed;
+  right: var(--chat-right);
+  bottom: var(--chat-bottom);
+  z-index: 51;
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid var(--navy-deep);
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--navy-deep);
+  box-shadow: 0 .25rem 1rem #0b1b2b40;
+  cursor: pointer;
+}
+.dispatch-chat-launcher:hover { background: #e6f9a0; }
 .dispatch-chat {
+  position: fixed;
+  inset: auto var(--chat-right) var(--chat-bottom) auto;
   box-sizing: border-box;
-  width: min(100% - 1.5rem, 29rem);
-  height: min(100dvh - 1.5rem, 40rem);
+  width: min(29rem, calc(100% - var(--chat-right) - max(1rem, env(safe-area-inset-left))));
+  height: min(40rem, calc(100dvh - var(--chat-bottom) - max(1rem, env(safe-area-inset-top))));
   max-width: none;
-  max-height: none;
-  margin: auto;
+  max-height: calc(100% - var(--chat-bottom) - max(1rem, env(safe-area-inset-top)));
+  margin: 0;
   padding: 0;
   overflow: auto;
   border: 1px solid var(--line);
@@ -187,4 +208,14 @@ section[id] { scroll-margin-top: 1.5rem; }
 
 @media (max-width: 47.99rem) {
   body:has(.zoom-home) .site-footer { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  body:has(.zh-mobile-bar):has(.dispatch-chat-launcher) {
+    --chat-bottom: calc(6.25rem + env(safe-area-inset-bottom));
+  }
+  body:has(.dispatch-chat-launcher) .site-footer {
+    padding-right: calc(var(--chat-right) + 3.25rem);
+  }
+  body:has(.dispatch-chat-launcher) .zoom-track form .zt-btn[type="submit"] {
+    width: auto;
+    align-self: flex-start;
+  }
 }
