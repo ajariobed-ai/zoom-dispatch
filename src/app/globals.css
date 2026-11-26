@@ -35,6 +35,11 @@ section[id] { scroll-margin-top: 1.5rem; }
 .wordmark-icon { display: grid; place-items: center; flex: 0 0 1.85rem; height: 1.85rem; width: 1.85rem; margin-right: .45rem; border-radius: .42rem; color: var(--navy-deep); background: var(--lime); font-size: 1.04rem; }
 .site-header nav { display: flex; gap: clamp(.5rem, 3vw, 1.85rem); font-size: .94rem; }
 .site-header nav a:hover, .footer-links a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.site-header nav[aria-label="Main navigation"] { margin-left: auto; }
+.site-header nav.header-account { align-items: center; gap: clamp(.5rem, 1.6vw, 1rem); }
+.header-account a { display: inline-flex; align-items: center; min-height: 2.75rem; white-space: nowrap; }
+.header-signup { padding-inline: .75rem; border-radius: .4rem; background: var(--lime); color: var(--navy-deep); font-weight: 700; }
+.account-form-help { margin-top: 1rem; }
 
 .hero { background: var(--navy-deep); color: white; }
 .hero-inner { display: grid; grid-template-columns: 1.24fr 1fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(4rem, 10vw, 8rem); }
@@ -196,6 +201,12 @@ body:has(.dispatch-chat-launcher) {
   .route-graphic { min-height: 13.5rem; }
   .parcel { width: 5.2rem; height: 5.2rem; border-radius: .8rem; }
   .service-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 40rem) {
+  .header-inner { min-height: 0; flex-wrap: wrap; padding-block: .65rem; gap: .35rem .75rem; }
+  .site-header nav[aria-label="Main navigation"] { order: 1; flex-basis: 100%; margin-left: 0; }
+  .site-header nav[aria-label="Main navigation"] a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 }
 
 @media (max-width: 32rem) {

@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 
 export function createAuth(database, { allowProvisioning = false } = {}) {
   const secret = process.env.BETTER_AUTH_SECRET;
@@ -11,15 +12,31 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
     appName: "Zoom Dispatch",
     emailAndPassword: {
       enabled: true,
-      disableSignUp: !allowProvisioning,
       autoSignIn: false,
       minPasswordLength: 12,
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            const name = user.name.trim();
+            if ((!allowProvisioning && user.email.toLowerCase() === process.env.OWNER_EMAIL?.trim().toLowerCase()) ||
+              name.length < 2 || name.length > 100) {
+              throw new APIError("BAD_REQUEST", { message: "Check the account details and try again." });
+            }
+            return { data: { name } };
+          },
+        },
+      },
     },
     session: { expiresIn: 8 * 60 * 60 },
     rateLimit: {
       enabled: true,
       storage: "database",
-      customRules: { "/sign-in/email": { window: 60, max: 6 } },
+      customRules: {
+        "/sign-in/email": { window: 60, max: 6 },
+        "/sign-up/email": { window: 60, max: 5 },
+      },
     },
   });
 }

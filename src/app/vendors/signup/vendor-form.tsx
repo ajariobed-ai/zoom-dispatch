@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState, useState, type InputHTMLAttributes } from "react";
-import Link from "next/link";
 import { submitVendor, type VendorFormState } from "./action";
 
 const fields = [
@@ -15,19 +14,9 @@ const fields = [
 
 type Field = (typeof fields)[number]["name"];
 
-export function VendorForm({ submissionId }: { submissionId: string }) {
-  const [state, action, pending] = useActionState(submitVendor.bind(null, submissionId), { status: "idle" } as VendorFormState);
+export function VendorForm() {
+  const [state, action, pending] = useActionState(submitVendor, { status: "idle" } as VendorFormState);
   const [values, setValues] = useState<Partial<Record<Field, string>>>({});
-
-  if (state.status === "saved") {
-    return (
-      <section className="form-card confirmation" role="status">
-        <h2>Application received</h2>
-        <p>Zoom Dispatch will review your details and contact you on the number you provided.</p>
-        <Link className="text-link" href="/">Back to home</Link>
-      </section>
-    );
-  }
 
   return (
     <form className="form-card" action={action} aria-busy={pending}>

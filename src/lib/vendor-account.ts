@@ -1,0 +1,19 @@
+import "server-only";
+import { redirect } from "next/navigation";
+import { getOwner, getUser } from "./auth";
+import { getDatabase } from "./db";
+
+export async function requireVendorAccount() {
+  const user = await getUser();
+  if (!user) redirect("/sign-in");
+  if (await getOwner()) redirect("/owner");
+  return user;
+}
+
+export async function getVendorApplication(userId: string) {
+  const { rows } = await getDatabase().query<{ business_name: string; status: "new" | "approved" | "rejected" }>(
+    "SELECT business_name, status FROM vendors WHERE account_user_id = $1",
+    [userId],
+  );
+  return rows[0] ?? null;
+}

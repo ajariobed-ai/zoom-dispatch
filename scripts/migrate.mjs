@@ -11,6 +11,12 @@ try {
   connection = await pool.connect();
   await connection.query("BEGIN");
   await connection.query("SELECT pg_advisory_xact_lock(793028448)");
+  const authMigrations = await getMigrations(createAuth(pool).options);
+  await authMigrations.runMigrations();
+
+  await connection.query("SELECT set_config('zoom_dispatch.owner_email', $1, true)", [
+    process.env.OWNER_EMAIL?.trim().toLowerCase() || "",
+  ]);
   await connection.query("CREATE TABLE IF NOT EXISTS app_migrations (name text PRIMARY KEY)");
 
   const { rows } = await connection.query("SELECT name FROM app_migrations");
@@ -24,8 +30,6 @@ try {
     console.log(`Applied ${file}.`);
   }
 
-  const authMigrations = await getMigrations(createAuth(pool).options);
-  await authMigrations.runMigrations();
   await connection.query("COMMIT");
   console.log("Application and authentication tables are ready.");
 } catch (error) {

@@ -12,7 +12,7 @@ export function SignOutButton() {
     try {
       const response = await fetch("/api/auth/sign-out", { method: "POST" });
       if (response.ok) {
-        window.location.replace("/owner/login");
+        window.location.replace("/sign-in");
         return;
       }
     } catch {
