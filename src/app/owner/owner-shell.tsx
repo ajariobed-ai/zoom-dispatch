@@ -3,6 +3,7 @@ import { SignOutButton } from "@/components/sign-out-button";
 
 const sections = [
   ["/owner", "Overview"],
+  ["/owner/requests", "New customer requests"],
   ["/owner/vendors", "Vendors"],
   ["/owner/orders", "Orders"],
   ["/owner/complaints", "Complaints"],

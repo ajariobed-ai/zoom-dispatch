@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 
-export function AccountAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
+export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; next?: "send" }) {
   const signingUp = mode === "sign-up";
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -20,11 +20,12 @@ export function AccountAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         body: JSON.stringify({
           email: String(data.get("email")).trim().toLowerCase(),
           password: data.get("password"),
-          ...(signingUp ? { name: String(data.get("name")).trim() } : {}),
+          ...(signingUp ? { accountType, name: String(data.get("name")).trim() } : {}),
         }),
       });
       if (response.ok) {
-        window.location.replace(signingUp ? "/sign-in?created=1" : "/account");
+        const destination = signingUp ? "/sign-in?created=1" : "/account";
+        window.location.replace(next === "send" && !signingUp ? "/send" : destination);
         return;
       }
       if (response.status === 429) setError("Too many attempts. Wait a minute and try again.");
@@ -61,7 +62,7 @@ export function AccountAuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       </button>
       <p className="account-form-help">
         {signingUp ? <>Already have an account? <Link className="text-link" href="/sign-in">Sign in</Link></>
-          : <>New vendor? <Link className="text-link" href="/vendors/signup">Sign up</Link></>}
+          : <>New here? <Link className="text-link" href="/sign-up">Sign up</Link></>}
       </p>
     </form>
   );

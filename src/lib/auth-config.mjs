@@ -9,6 +9,7 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
     database,
     secret,
     baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    user: { additionalFields: { accountType: { type: ["vendor", "customer"], required: false } } },
     appName: "Zoom Dispatch",
     emailAndPassword: {
       enabled: true,

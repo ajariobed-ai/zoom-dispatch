@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
 import { addressSummary, nextStatuses, statusLabels } from "@/lib/dispatch";
+import { getDatabase } from "@/lib/db";
+import { naira } from "@/lib/delivery-prices";
 import { getOrder, getOrderHistory } from "@/lib/owner-data";
 import { OwnerDate, OwnerShell } from "../../owner-shell";
 import { OrderStatusForm } from "./status-form";
@@ -18,11 +20,14 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   const [order, history] = await Promise.all([getOrder(id), getOrderHistory(id)]);
   if (!order) notFound();
 
+  const { rows: [booking] } = await getDatabase().query<{recipient:string;parcel:string;agreed_fee:number}>(
+    "SELECT recipient,parcel,agreed_fee FROM rider_requests WHERE order_id=$1",[id]);
   const pickup = addressSummary(order.pickup_address);
   const dropoff = addressSummary(order.dropoff_address);
   const summary = [
     `Zoom Dispatch · ${order.order_code}`,
     order.rider_name ? `Rider: ${order.rider_name}` : "",
+    booking ? `Recipient: ${booking.recipient} · Parcel: ${booking.parcel}` : "",
     `PICKUP\n${pickup}`,
     `DROP-OFF\n${dropoff}`,
   ].filter(Boolean).join("\n\n");
@@ -39,6 +44,11 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
           <h2>Order details</h2>
           <dl className="owner-details">
             <div><dt>Vendor</dt><dd>{order.business_name ?? "Direct order"}</dd></div>
+            {booking && <>
+              <div><dt>Recipient</dt><dd>{booking.recipient}</dd></div>
+              <div><dt>Parcel</dt><dd>{booking.parcel}</dd></div>
+              <div><dt>Confirmed fee</dt><dd>{naira(booking.agreed_fee)}</dd></div>
+            </>}
             <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
             <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
           </dl>
