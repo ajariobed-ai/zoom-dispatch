@@ -1,5 +1,7 @@
 "use client";
 
+import { DispatchContact } from "@/components/dispatch-contact";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
@@ -83,7 +85,7 @@ export function DispatchChat({ webchatUrl }: { webchatUrl?: string }) {
         <div className="dispatch-chat-contact">
           <Link href="/track" onClick={() => dialog.current?.close()}>Track an order</Link>
           <Link href="/enquire" onClick={() => dialog.current?.close()}>Enquire or report a problem</Link>
-          <a href="tel:+2348038093392">Call 0803 809 3392</a>
+          <DispatchContact />
         </div>
       </dialog>
     </>

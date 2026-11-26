@@ -1,3 +1,4 @@
+import { DispatchContact } from "@/components/dispatch-contact";
 import Link from "next/link";
 
 export function QuickTrackCard() {
@@ -9,9 +10,7 @@ export function QuickTrackCard() {
       </p>
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/track" className="zh-btn zh-btn-primary">Track an order</Link>
-        <a href="tel:+2348038093392" className="text-sm font-semibold text-[#d7f36a] underline">
-          0803 809 3392
-        </a>
+        <DispatchContact className="text-sm font-semibold text-[#d7f36a] underline" />
       </div>
     </div>
   );

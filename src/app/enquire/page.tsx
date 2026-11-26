@@ -1,3 +1,5 @@
+import { DispatchContact } from "@/components/dispatch-contact";
+import { DispatchEmail } from "@/components/dispatch-email";
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import { connection } from "next/server";
@@ -11,8 +13,8 @@ export default async function EnquirePage() {
     <section className="wrap form-page">
       <div className="form-intro">
         <h1>Contact Zoom Dispatch</h1>
-        <p>Use the form to report a problem with an existing order. For quotes, general questions, or help without an order code, call dispatch.</p>
-        <a className="button" href="tel:+2348038093392">Call 0803 809 3392</a>
+        <p>Use the form to report a problem with an existing order. For quotes, general questions, or help without an order code, contact dispatch directly.</p>
+        <div className="flex flex-wrap items-center gap-3"><DispatchContact className="button" /><DispatchEmail /></div>
         <p>Ring Road, Benin City</p>
       </div>
       <ComplaintForm id={randomUUID()} />
