@@ -1,7 +1,9 @@
 "use server";
 
 import { z } from "zod";
+import { redirect } from "next/navigation";
 import { getDatabase } from "@/lib/db";
+import { requireVendorAccount } from "@/lib/vendor-account";
 
 const vendorSchema = z.object({
   businessName: z.string().trim().min(2, "Enter your business name.").max(100),
@@ -15,16 +17,15 @@ const vendorSchema = z.object({
 });
 
 export type VendorFormState = {
-  status: "idle" | "invalid" | "failed" | "saved";
+  status: "idle" | "invalid" | "failed";
   errors?: Partial<Record<keyof z.input<typeof vendorSchema>, string[]>>;
 };
 
 export async function submitVendor(
-  submissionId: string,
   _previous: VendorFormState,
   formData: FormData,
 ): Promise<VendorFormState> {
-  if (!z.uuid().safeParse(submissionId).success) return { status: "failed" };
+  const user = await requireVendorAccount();
   const fields = Object.keys(vendorSchema.shape);
   const result = vendorSchema.safeParse(Object.fromEntries(fields.map((field) => [field, formData.get(field)])));
   if (!result.success) return { status: "invalid", errors: z.flattenError(result.error).fieldErrors };
@@ -32,14 +33,14 @@ export async function submitVendor(
   const { businessName, ownerName, phone, instagram, pickupArea, weeklyDeliveries } = result.data;
   try {
     await getDatabase().query(
-      `INSERT INTO vendors (submission_id, business_name, owner_name, phone, instagram, pickup_area, weekly_deliveries)
+      `INSERT INTO vendors (account_user_id, business_name, owner_name, phone, instagram, pickup_area, weekly_deliveries)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
-       ON CONFLICT (submission_id) DO NOTHING`,
-      [submissionId, businessName, ownerName, phone, instagram, pickupArea, weeklyDeliveries],
+       ON CONFLICT (account_user_id) DO NOTHING`,
+      [user.id, businessName, ownerName, phone, instagram, pickupArea, weeklyDeliveries],
     );
-    return { status: "saved" };
   } catch {
     console.error("Zoom Dispatch could not save a vendor application.");
     return { status: "failed" };
   }
+  redirect("/vendors/account");
 }

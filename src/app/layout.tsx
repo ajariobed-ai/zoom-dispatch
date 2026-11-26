@@ -23,6 +23,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/track">Track</Link>
               <Link href="/enquire">Enquire</Link>
             </nav>
+            <nav className="header-account" aria-label="Account">
+              <Link href="/sign-in">Sign in</Link>
+              <Link className="header-signup" href="/vendors/signup">Sign up</Link>
+            </nav>
           </div>
         </header>
         <main id="main-content">{children}</main>
@@ -31,7 +35,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <div><strong>Zoom Dispatch</strong><p>Ring Road, Benin City</p></div>
             <div className="footer-links">
               <a href="tel:+2348038093392">0803 809 3392</a>
-              <Link href="/owner/login">Owner sign-in</Link>
             </div>
           </div>
         </footer>

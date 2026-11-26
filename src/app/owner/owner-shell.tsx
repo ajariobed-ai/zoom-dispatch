@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SignOutButton } from "./sign-out-button";
+import { SignOutButton } from "@/components/sign-out-button";
 
 const sections = [
   ["/owner", "Overview"],

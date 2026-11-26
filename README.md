@@ -13,13 +13,13 @@ A mobile-first web app for Zoom Dispatch in Ring Road, Benin City. Customers, ve
 
 ## Proposed stack
 
-Next.js App Router, TypeScript, Tailwind CSS, Neon PostgreSQL, Better Auth for owner sign-in, and Botpress Webchat. The website and dashboard share one responsive web app. GitHub is the source control remote.
+Next.js App Router, TypeScript, Tailwind CSS, Neon PostgreSQL, Better Auth for owner and vendor sign-in, and Botpress Webchat. The website and dashboard share one responsive web app. GitHub is the source control remote.
 
 ## Run the foundation locally
 
 Use Node.js 22 or newer. Install dependencies with `npm ci`, then run `npm run dev` and open `http://localhost:3000`. Copy `.env.example` to `.env.local` when setting up a fresh checkout. Set `DATABASE_URL` to the Neon connection string and generate a unique `BETTER_AUTH_SECRET` of at least 32 characters. Run `npm run db:migrate` to apply the versioned database migrations and initialize Better Auth.
 
-Set `OWNER_EMAIL` to the single account authorized to access the owner workspace. To provision it from PowerShell 7, run the following command and enter a password of at least 12 characters at the masked prompt. Public registration is disabled.
+Set `OWNER_EMAIL` before running migrations. Migration `004` grants the configured existing owner account dashboard access. On a fresh database, provision the owner after migrating. From PowerShell 7, run the following command and enter a password of at least 12 characters at the masked prompt. Public sign-up creates vendor accounts.
 
 ```powershell
 Read-Host -MaskInput 'Owner password' | npm run owner:create
@@ -31,17 +31,18 @@ The Phase 1 homepage uses Antigravity’s design and components under `src/compo
 
 ## Phase 2 owner tools
 
-Sign in at `/owner/login`. The overview uses real Neon counts. In Vendors, approve or reject new applications. In Orders, create a direct order or select an approved vendor. Enter a landmark and contact number for both stops. After saving, open the order to update its stage or copy the rider summary for Telegram. Delivered and failed orders are closed.
+Sign in at `/sign-in`. The owner goes to the dashboard and vendors go to their application status page. The owner overview uses real Neon counts. In Vendors, approve or reject new applications. In Orders, create a direct order or select an approved vendor. Enter a landmark and contact number for both stops. After saving, open the order to update its stage or copy the rider summary for Telegram. Delivered and failed orders are closed.
 
 ## Routes and responsibilities
 
 | Route | Access | Implementation |
 | --- | --- | --- |
 | `/` | Public | Antigravity designs the homepage. Codex integrates it and supplies client-approved copy. |
-| `/vendors/signup` | Public | Codex builds the sign-up form and confirmation. |
+| `/vendors/signup` | Public account creation, then signed-in application | Vendors create credentials and submit their business details. |
+| `/vendors/account` | Signed-in vendor | Vendors see the status of their own application. Applications submitted before accounts were introduced stay with dispatch. |
 | `/track` | Public | Antigravity designs the lookup and timeline. Codex owns validation and the lookup. |
 | `/enquire` | Public | Codex builds the enquiry and complaint flow and the call link for 08038093392. |
-| `/owner/login` | Public sign-in | Codex implements owner authentication. |
+| `/sign-in` | Public sign-in | Shared sign-in routes the owner and vendors to their respective workspaces. The previous `/owner/login` URL redirects here. |
 | `/owner` | Owner only | Antigravity designs the overview. Codex supplies authenticated counts and connects the navigation. |
 | `/owner/vendors`, `/owner/orders`, `/owner/complaints` | Owner only | Codex builds vendor decisions, order creation and updates, and the Phase 3 complaints workflow. |
 
@@ -74,4 +75,4 @@ OpenCode handles GitHub setup and commits, pushes, and pull requests at agreed c
 - The homepage uses four optimized WebP images. The [image prompts](docs/image-prompts.md) identify the matching files.
 - Use the [FAQ](docs/chatbot-faq.md) and [agent instructions](docs/chatbot-instructions.md) for Botpress Webchat. Configure the published Botpress Webchat share link as `NEXT_PUBLIC_BOTPRESS_WEBCHAT_URL` before building. A blank URL leaves the independent phone and enquiry links available.
 - In Vercel Hobby, import the GitHub repository with `main` as the production branch. Review the Phase 4 preview before merging. In Production, configure `DATABASE_URL` for the demo database, a private `BETTER_AUTH_SECRET`, the authorized `OWNER_EMAIL`, and the stable HTTPS URL as `BETTER_AUTH_URL`. Keep Preview credentials separate if using database-backed workflows in branch previews.
-- Before production verification, apply the repository migrations through `003` and provision the single authorized owner if needed. Check the public link while signed out and use synthetic records for vendor approval, order creation and tracking, and complaint photo upload and resolution. Keep the stable URL, deployed commit, and chatbot test results for the Phase 5 handoff.
+- Before production verification, apply the repository migrations through `004` and provision the single authorized owner if needed. Check the public link while signed out and use synthetic records for vendor sign-up and approval, order creation and tracking, and complaint photo upload and resolution. Keep the stable URL, deployed commit, and chatbot test results for the Phase 5 handoff.
