@@ -12,7 +12,10 @@ export default async function SendParcel() {
     <div className="form-intro"><h1>Send a parcel</h1><p>Request a rider for one pickup and one recipient.</p>
       <p>Planning a large delivery or several stops? <a className="text-link" href="https://wa.me/2349114053936">Chat with dispatch on WhatsApp.</a></p>
     </div>
-    {user ? <BookingForm id={randomUUID()} /> : <div className="form-card">
+    {user ? <>
+      <Link className="text-link" href="/deliveries">My deliveries</Link>
+      <BookingForm id={randomUUID()} />
+    </> : <div className="form-card">
       <p>Ring Road from {naira(deliveryPrices.ring.fee)} · Across Benin City from {naira(deliveryPrices.city.fee)}</p>
       <Link className="button" href="/sign-in?next=send">Sign in to request a rider</Link>
       <Link className="text-link" href="/customers/signup">Create a customer account</Link>
