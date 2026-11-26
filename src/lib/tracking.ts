@@ -10,6 +10,7 @@ export type TrackingResult = {
   orderCode: string;
   currentStatus: OrderStatus;
   reachedStages: OrderStatus[];
+  lastUpdatedAt: string;
 };
 
 export type TrackingState =

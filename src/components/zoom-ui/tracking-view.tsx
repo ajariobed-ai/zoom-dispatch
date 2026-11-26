@@ -6,6 +6,10 @@ import { statusLabels, type OrderStatus } from "@/lib/dispatch";
 import type { TrackingViewProps } from "@/lib/tracking";
 import "./tracking.css";
 
+const trackingDate = new Intl.DateTimeFormat("en-NG", {
+  timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "short",
+});
+
 const stageDescriptions: Record<OrderStatus, string> = {
   order_received: "Dispatch has recorded the order.",
   rider_assigned: "Dispatch has assigned a rider to the order.",
@@ -188,6 +192,13 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
               <p className="text-xs text-slate-600 mt-1">
                 {stageDescriptions[state.result.currentStatus]}
               </p>
+              <p className="mt-2 text-sm text-slate-700">
+                Last updated <time dateTime={state.result.lastUpdatedAt}>{trackingDate.format(new Date(state.result.lastUpdatedAt))} WAT</time>
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                <a href="tel:+2348038093392" className="text-link">Call dispatch</a>
+                <Link href="/enquire" className="text-link">Report an issue</Link>
+              </div>
             </div>
 
             {/* Terminal Outcome Specific Guidance */}
@@ -210,15 +221,6 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
                 <p className="mb-2">
                   Contact dispatch with your order code to ask what happened and what to do next.
                 </p>
-                <div className="flex flex-wrap items-center gap-3 font-bold">
-                  <a href="tel:+2348038093392" className="text-rose-950 underline hover:no-underline">
-                    Call Dispatch: 0803 809 3392
-                  </a>
-                  <span>·</span>
-                  <Link href="/enquire" className="text-rose-950 underline hover:no-underline">
-                    Submit Enquiry / Complaint
-                  </Link>
-                </div>
               </div>
             )}
 

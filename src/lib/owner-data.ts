@@ -89,6 +89,15 @@ export async function getOrderPage(page: number) {
   `, [pageSize + 1, (page - 1) * pageSize])).rows;
 }
 
+export async function getDashboardOrders(status: "active" | "failed") {
+  return (await getDatabase().query<Pick<OrderSummary, "id" | "order_code" | "status" | "dropoff_area">>(`
+    SELECT id, order_code, status, dropoff_address->>'area' AS dropoff_area
+    FROM orders
+    WHERE CASE WHEN $1 = 'failed' THEN status = 'failed' ELSE status NOT IN ('delivered', 'failed') END
+    ORDER BY created_at DESC, id DESC LIMIT 5
+  `, [status])).rows;
+}
+
 export async function getOrder(id: string) {
   return (await getDatabase().query<OwnerOrder>(`
     SELECT o.id, o.order_code, v.business_name, o.pickup_address, o.dropoff_address,

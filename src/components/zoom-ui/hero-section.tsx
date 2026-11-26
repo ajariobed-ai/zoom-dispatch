@@ -1,6 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { QuickTrackCard } from "./quick-track-card";
+const quickActions = [
+  { href: "/track", title: "Track a Parcel", description: "Look up the latest delivery stage." },
+  { href: "/vendors/signup", title: "Sign Up as a Vendor", description: "Apply for scheduled business pickups." },
+  { href: "/enquire", title: "Contact & Support", description: "Get a quote or report a problem." },
+];
 
 export function HeroSection() {
   return (
@@ -26,38 +30,16 @@ export function HeroSection() {
               Benin landmarks you know, with phone support when you need a delivery update.
             </p>
 
-            {/* Primary Action Buttons */}
-            <div className="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
-              <Link href="/vendors/signup" className="zh-btn zh-btn-primary">
-                <span>Vendor Sign-up</span>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </Link>
-
-              <Link href="/track" className="zh-btn zh-btn-secondary">
-                <svg className="w-4 h-4 text-[#d7f36a]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                </svg>
-                <span>Track an Order</span>
-              </Link>
-
-              <a
-                href="tel:+2348038093392"
-                className="zh-btn zh-btn-call sm:hidden"
-                aria-label="Call Zoom Dispatch at 0803 809 3392"
-              >
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                </svg>
-                <span>Call 0803 809 3392</span>
-              </a>
-            </div>
-
-            {/* Quick Track Bar on Hero */}
-            <div className="w-full max-w-xl">
-              <QuickTrackCard />
-            </div>
+            <nav className="grid w-full gap-3 sm:grid-cols-3" aria-label="Get started">
+              {quickActions.map(({ href, title, description }) => (
+                <Link key={href} href={href} className="group flex flex-col justify-between gap-2 rounded-xl border border-slate-600 bg-[#142e47] p-3.5 text-white hover:border-[#d7f36a]">
+                  <span className="flex items-start justify-between gap-2 font-bold leading-tight">
+                    {title}<span className="text-[#d7f36a]" aria-hidden="true">→</span>
+                  </span>
+                  <span className="text-sm text-slate-300">{description}</span>
+                </Link>
+              ))}
+            </nav>
           </div>
 
           <div className="min-w-0 lg:col-span-5">
