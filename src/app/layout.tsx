@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { DispatchChat } from "@/components/dispatch-chat";
 import "./globals.css";
@@ -16,7 +17,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <header className="site-header">
           <div className="wrap header-inner">
             <Link className="wordmark" href="/" aria-label="Zoom Dispatch home">
-              <span className="wordmark-icon" aria-hidden="true">Z</span> Zoom<span>Dispatch</span>
+              <Image
+                src="/images/zoom-dispatch-speed-z.webp"
+                alt=""
+                width={32}
+                height={32}
+                unoptimized
+                className="mr-2 size-8 shrink-0 rounded-full ring-1 ring-slate-500 max-[32rem]:mr-1.5 max-[32rem]:size-7"
+              />
+              Zoom<span>Dispatch</span>
             </Link>
             <nav aria-label="Main navigation">
               <Link href="/#services">Services</Link>
