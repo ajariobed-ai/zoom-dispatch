@@ -1,6 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 
+const deliveryPrices = [
+  { service: "Same-day delivery within Ring Road", price: "From ₦1,500" },
+  { service: "Across Benin City", price: "From ₦2,500" },
+  { service: "Vendor batch pickup", price: "From ₦800 per parcel" },
+];
+
 export function ServicesSection() {
   const services = [
     {
@@ -68,6 +74,20 @@ export function ServicesSection() {
             Whether you run an active social commerce brand or need a single package delivered across town, Zoom Dispatch delivers with accountability.
           </p>
         </div>
+
+        <section className="zh-card mb-6" aria-labelledby="delivery-prices-heading">
+          <h3 id="delivery-prices-heading" className="text-lg font-bold text-[#102539]">
+            Delivery prices
+          </h3>
+          <dl className="mt-3 divide-y divide-slate-200">
+            {deliveryPrices.map(({ service, price }) => (
+              <div key={service} className="flex flex-col gap-1 py-3 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between">
+                <dt className="text-sm text-slate-700">{service}</dt>
+                <dd className="whitespace-nowrap font-bold text-[#102539]">{price}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {services.map((svc) => (
