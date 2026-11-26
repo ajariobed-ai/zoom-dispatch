@@ -1,3 +1,4 @@
+import { DispatchContact } from "@/components/dispatch-contact";
 import Link from "next/link";
 
 export function HowItWorksSection() {
@@ -11,7 +12,7 @@ export function HowItWorksSection() {
     {
       num: "02",
       title: "Book & Rider Assignment",
-      desc: "Call 0803 809 3392 to arrange a delivery. Vendors can register their business to discuss recurring pickups.",
+      desc: <>To arrange a delivery, contact dispatch. <DispatchContact /> Vendors can register their business to discuss recurring pickups.</>,
       tag: "Order code generated",
     },
     {

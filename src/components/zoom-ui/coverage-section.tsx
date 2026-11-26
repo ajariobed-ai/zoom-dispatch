@@ -1,3 +1,4 @@
+import { DispatchContact } from "@/components/dispatch-contact";
 import Link from "next/link";
 
 export function CoverageSection() {
@@ -59,12 +60,7 @@ export function CoverageSection() {
               Call dispatch to confirm coverage for your pickup and drop-off before booking.
             </p>
           </div>
-          <a
-            href="tel:+2348038093392"
-            className="text-xs font-bold text-amber-900 hover:text-amber-950 underline whitespace-nowrap shrink-0"
-          >
-            Call 0803 809 3392 to verify
-          </a>
+          <DispatchContact className="text-xs font-bold text-amber-900 hover:text-amber-950 underline whitespace-nowrap shrink-0" />
         </div>
 
         {/* Zone Grid */}
@@ -98,13 +94,11 @@ export function CoverageSection() {
             <h4 className="text-sm font-bold text-[#102539]">Not sure if your pickup or drop-off street is covered?</h4>
             <p className="text-xs text-slate-600">Ask the dispatch desk about coverage and rates for your route.</p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3">
             <Link href="/enquire" className="zh-btn zh-btn-outline-dark text-xs py-2 px-4">
               Ask About Your Area
             </Link>
-            <a href="tel:+2348038093392" className="text-xs font-bold text-[#102539] hover:underline">
-              Call 0803 809 3392
-            </a>
+            <DispatchContact className="text-xs font-bold text-[#102539] hover:underline" />
           </div>
         </div>
       </div>

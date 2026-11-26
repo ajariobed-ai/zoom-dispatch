@@ -1,5 +1,7 @@
 "use client";
 
+import { DispatchContact } from "@/components/dispatch-contact";
+
 import Link from "next/link";
 import { useRef, type FormEvent } from "react";
 import { statusLabels, type OrderStatus } from "@/lib/dispatch";
@@ -196,7 +198,7 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
                 Last updated <time dateTime={state.result.lastUpdatedAt}>{trackingDate.format(new Date(state.result.lastUpdatedAt))} WAT</time>
               </p>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
-                <a href="tel:+2348038093392" className="text-link">Call dispatch</a>
+                <DispatchContact className="text-link" />
                 <Link href="/enquire" className="text-link">Report an issue</Link>
               </div>
             </div>
@@ -325,9 +327,7 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
                     Re-enter code
                   </button>
                   <span className="text-amber-400">·</span>
-                  <a href="tel:+2348038093392" className="font-bold text-amber-950 underline hover:no-underline">
-                    Call Dispatch (0803 809 3392)
-                  </a>
+                  <DispatchContact className="font-bold text-amber-950 underline hover:no-underline" />
                 </div>
               </div>
             </div>
@@ -399,14 +399,12 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
             Our Ring Road desk handles inquiries, address adjustments, and delivery reports.
           </span>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-3">
           <Link href="/enquire" className="font-bold text-[#174b78] underline hover:no-underline">
             Enquire / Report issue
           </Link>
           <span className="text-slate-300">·</span>
-          <a href="tel:+2348038093392" className="font-bold text-[#102539] hover:underline">
-            0803 809 3392
-          </a>
+          <DispatchContact className="font-bold text-[#102539] hover:underline" />
         </div>
       </div>
     </div>

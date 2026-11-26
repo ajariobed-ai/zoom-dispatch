@@ -1,3 +1,5 @@
+import { DispatchContact } from "@/components/dispatch-contact";
+import { DispatchEmail } from "@/components/dispatch-email";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,7 +45,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <div className="wrap footer-inner">
             <div><strong>Zoom Dispatch</strong><p>Ring Road, Benin City</p></div>
             <div className="footer-links">
-              <a href="tel:+2348038093392">0803 809 3392</a>
+              <DispatchContact />
+              <DispatchEmail />
             </div>
           </div>
         </footer>

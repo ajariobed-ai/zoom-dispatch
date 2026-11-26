@@ -1,11 +1,13 @@
 "use client";
 
+import { DispatchContact } from "@/components/dispatch-contact";
+
 import { useState } from "react";
 import Link from "next/link";
 
 interface FaqItem {
   question: string;
-  answer: string;
+  answer: React.ReactNode;
   tag?: string;
 }
 
@@ -38,7 +40,7 @@ export function FaqSection() {
     {
       question: "Is Pay-on-Delivery (POD) or cash collection supported?",
       answer:
-        "Call 0803 809 3392 to confirm the available payment options before booking.",
+        <>To confirm the available payment options before booking, contact dispatch. <DispatchContact /></>,
       tag: "Ask dispatch",
     },
     {
@@ -50,7 +52,7 @@ export function FaqSection() {
     {
       question: "How do I request a custom delivery quote or report a complaint?",
       answer:
-        "Call 0803 809 3392 to ask for a quote or report an issue. Have your order code ready if the enquiry is about a delivery.",
+        <>To ask for a quote or report an issue, contact dispatch. <DispatchContact /> Have your order code ready if the enquiry is about a delivery.</>,
       tag: "Customer Support",
     },
   ];
@@ -76,7 +78,7 @@ export function FaqSection() {
             Confirm delivery details with dispatch
           </span>
           <p className="text-xs text-amber-950">
-            For parcel restrictions, payment options, or changes to a delivery, call 0803 809 3392.
+            For parcel restrictions, payment options, or changes to a delivery, contact dispatch. <DispatchContact />
           </p>
         </div>
 
@@ -130,13 +132,11 @@ export function FaqSection() {
             <h4 className="text-sm font-bold text-[#102539]">Have a question not listed here?</h4>
             <p className="text-xs text-slate-600">Our dispatch team is happy to assist with special package requirements or custom routes.</p>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3">
             <Link href="/enquire" className="zh-btn zh-btn-primary text-xs py-2 px-4">
               Contact Dispatch
             </Link>
-            <a href="tel:+2348038093392" className="text-xs font-bold text-[#102539] hover:underline">
-              Call 0803 809 3392
-            </a>
+            <DispatchContact className="text-xs font-bold text-[#102539] hover:underline" />
           </div>
         </div>
       </div>

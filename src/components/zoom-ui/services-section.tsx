@@ -1,3 +1,4 @@
+import { DispatchContact } from "@/components/dispatch-contact";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -50,7 +51,7 @@ export function ServicesSection() {
       desc: "Contact the Ring Road dispatch desk for delivery updates or help with a late, damaged, or missing parcel.",
       highlights: [
         "Delivery stages from order received to handover",
-        "Phone support at 0803 809 3392",
+        <DispatchContact key="dispatch-contact" />,
         "Dedicated enquiry and complaints support desk",
       ],
       ctaText: "Track Your Order",
