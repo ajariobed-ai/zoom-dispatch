@@ -10,9 +10,10 @@ export interface OwnerOverviewStats {
 export interface OwnerDashboardOverviewProps {
   stats: OwnerOverviewStats;
   ownerEmail: string;
+  children?: React.ReactNode;
 }
 
-export function OwnerDashboardOverview({ stats, ownerEmail }: OwnerDashboardOverviewProps) {
+export function OwnerDashboardOverview({ stats, ownerEmail, children }: OwnerDashboardOverviewProps) {
   return (
     <div className="zoom-owner">
       <div className="zoom-owner-wrap pt-6 sm:pt-8">
@@ -41,6 +42,8 @@ export function OwnerDashboardOverview({ stats, ownerEmail }: OwnerDashboardOver
             <Link className="button" href="/owner/orders/new">Create order</Link>
           </div>
         </section>
+
+        {children}
 
         {/* 3 Metric Cards Grid */}
         <section aria-label="Operational metrics overview" className="zo-grid">

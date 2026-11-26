@@ -17,7 +17,7 @@ export default async function OwnerComplaintsPage({ searchParams }: { searchPara
       {complaints.length === 0 && <p className="owner-card">{page === 1 ? "No complaints yet." : "No complaints on this page."}</p>}
       <div className="owner-list">
         {complaints.slice(0, pageSize).map((complaint) => (
-          <article className="owner-card owner-list" key={complaint.id}>
+          <article id={`complaint-${complaint.id}`} className="owner-card owner-list scroll-mt-4" key={complaint.id}>
             <div className="owner-row">
               <h2>{complaintLabels[complaint.type]}</h2>
               <span className="owner-status" data-status={complaint.status}>{complaint.status}</span>
