@@ -26,7 +26,7 @@ export function VendorCtaSection() {
               </svg>
             </Link>
 
-            <Link href="/enquire" className="zh-btn zh-btn-secondary w-full sm:w-auto">
+            <Link href="/support" className="zh-btn zh-btn-secondary w-full sm:w-auto">
               <span>Talk to Dispatch First</span>
             </Link>
 

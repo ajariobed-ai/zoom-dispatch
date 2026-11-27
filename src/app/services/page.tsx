@@ -44,7 +44,7 @@ export default function ServicesPage() {
           {orderStatuses.filter(stage => stage !== "failed").map(stage => <li key={stage}>{statusLabels[stage]}</li>)}
         </ol>
         <Link className="text-link" href="/track">Track a parcel</Link>
-        <p className="mt-3">If tracking shows <strong>{statusLabels.failed}</strong>, <Link className="text-link" href="/enquire">contact dispatch support</Link> for the next step.</p>
+        <p className="mt-3">If tracking shows <strong>{statusLabels.failed}</strong>, <Link className="text-link" href="/support">contact dispatch support</Link> for the next step.</p>
       </section>
     </div>
   );

@@ -72,7 +72,7 @@ export function TrackingExplainerSection() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
                 </svg>
               </Link>
-              <Link href="/enquire" className="zh-btn zh-btn-outline-dark">
+              <Link href="/support" className="zh-btn zh-btn-outline-dark">
                 Enquire About an Order
               </Link>
             </div>

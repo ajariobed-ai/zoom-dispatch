@@ -120,7 +120,7 @@ export function FaqSection() {
             <p className="text-xs text-slate-600">Our dispatch team is happy to assist with special package requirements or custom routes.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/enquire" className="button">
+            <Link href="/support" className="button">
               Contact Dispatch
             </Link>
             <DispatchContact className="text-xs font-bold text-[#102539] hover:underline" />

@@ -199,7 +199,7 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
               </p>
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                 <DispatchContact className="text-link" />
-                <Link href="/enquire" className="text-link">Report an issue</Link>
+                <Link href="/support" className="text-link">Report an issue</Link>
               </div>
             </div>
 
@@ -326,6 +326,7 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
                   >
                     Re-enter code
                   </button>
+                  <Link className="font-bold underline" href="/support">Delivery support</Link>
                   <span className="text-amber-400">·</span>
                   <DispatchContact className="font-bold text-amber-950 underline hover:no-underline" />
                 </div>
@@ -357,8 +358,8 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
                   >
                     Try again
                   </button>
-                  <Link href="/enquire" className="text-xs font-bold text-rose-950 underline hover:no-underline">
-                    Contact dispatch enquiry
+                  <Link href="/support" className="text-xs font-bold text-rose-950 underline hover:no-underline">
+                    Contact delivery support
                   </Link>
                 </div>
               </div>

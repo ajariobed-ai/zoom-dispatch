@@ -42,6 +42,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <div className="wrap footer-inner">
             <div><strong>Zoom Dispatch</strong><p>Ring Road, Benin City</p></div>
             <div className="footer-links">
+              <Link className="inline-flex min-h-11 items-center font-semibold underline" href="/support">Delivery support</Link>
               <DispatchContact />
               <DispatchEmail />
             </div>
