@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               Zoom<span>Dispatch</span>
             </Link>
             <nav aria-label="Main navigation">
-              <Link href="/#services">Services</Link>
+              <Link href="/services">Services</Link>
               <Link href="/track">Track</Link>
               <Link href="/enquire">Enquire</Link>
             </nav>
