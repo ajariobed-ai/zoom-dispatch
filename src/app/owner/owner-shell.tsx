@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const sections = [
   ["/owner", "Overview"],
-  ["/owner/requests", "New customer requests"],
+  ["/owner/customers", "Customers"],
   ["/owner/vendors", "Vendors"],
   ["/owner/orders", "Orders"],
   ["/owner/complaints", "Complaints"],

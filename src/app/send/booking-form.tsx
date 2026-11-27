@@ -28,7 +28,7 @@ export function BookingForm({ id }: { id: string }) {
       {field(stop+".phone", "Contact phone", 25, true)}
     </fieldset>)}
     {field("parcel","Parcel description",300)}
-    <p>If your delivery costs more than the starting price, dispatch will contact you before confirming.</p>
+    <p>If your delivery costs more than the starting price, dispatch will contact you by phone or WhatsApp to agree the fee before assigning a rider.</p>
     <strong aria-live="polite">Starting price {naira(deliveryPrices[category].fee)}</strong>
     {error && <p className="error-summary" role="alert">{error}</p>}
     <button className="button" disabled={pending}>{pending ? "Sending…" : "Request a rider"}</button>
