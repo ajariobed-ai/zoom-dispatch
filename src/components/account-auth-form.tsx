@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
 export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; next?: "send" }) {
   const signingUp = mode === "sign-up";
   const profile = accountType === "customer" ? "client" : "vendor";
   const loginHref = `/sign-in?profile=${profile}${next === "send" ? "&next=send" : ""}`;
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -59,7 +61,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: 
           {signingUp && <p id="account-password-hint">Use at least 12 characters.</p>}
         </div>
       </div>
-      <button className="button" type="submit" disabled={pending}>
+      <button className="button" type="submit" disabled={!ready || pending}>
         {signingUp ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}
       </button>
       <p className="account-form-help">
