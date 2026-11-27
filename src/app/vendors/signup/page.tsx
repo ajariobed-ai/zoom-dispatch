@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AccountAuthForm } from "@/components/account-auth-form";
-import { getOwner, getUser } from "@/lib/auth";
+import { getProfile, getUser } from "@/lib/auth";
 import { getVendorApplication } from "@/lib/vendor-account";
 import { VendorForm } from "./vendor-form";
 
@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Vendor sign-up" };
 
 export default async function VendorSignupPage() {
   const user = await getUser();
-  if (user && await getOwner()) redirect("/owner");
+  if (user && await getProfile() !== "vendor") redirect("/account");
   if (user && await getVendorApplication(user.id)) redirect("/vendors/account");
 
   return (

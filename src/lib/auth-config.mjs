@@ -1,3 +1,4 @@
+import { getAccountProfile } from "./account-profile.mjs";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 
@@ -17,6 +18,16 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
       minPasswordLength: 12,
     },
     databaseHooks: {
+      session: {
+        create: {
+          before: async (session, context) => {
+            const selected = context?.headers?.get("x-dispatch-profile");
+            if (!selected || selected !== await getAccountProfile(database, session.userId)) {
+              throw new APIError("FORBIDDEN", { code: "PROFILE_MISMATCH", message: "Choose the profile registered to this account." });
+            }
+          },
+        },
+      },
       user: {
         create: {
           before: async (user) => {

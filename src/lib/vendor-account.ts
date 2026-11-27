@@ -1,12 +1,13 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { getOwner, getUser } from "./auth";
+import { getProfile, getUser } from "./auth";
 import { getDatabase } from "./db";
 
 export async function requireVendorAccount() {
   const user = await getUser();
   if (!user) redirect("/sign-in");
-  if (await getOwner()) redirect("/owner");
+  const profile = await getProfile();
+  if (profile !== "vendor") redirect("/account");
   return user;
 }
 

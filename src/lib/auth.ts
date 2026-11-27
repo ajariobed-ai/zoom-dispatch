@@ -3,6 +3,7 @@ import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionCookie } from "better-auth/cookies";
+import { getAccountProfile } from "./account-profile.mjs";
 import { createAuth } from "./auth-config.mjs";
 import { getDatabase } from "./db";
 
@@ -19,13 +20,13 @@ export const getUser = cache(async function getUser() {
   return session?.user ?? null;
 });
 
-export const getOwner = cache(async function getOwner() {
+export const getProfile = cache(async function getProfile() {
   const user = await getUser();
-  const ownerEmail = process.env.OWNER_EMAIL?.trim().toLowerCase();
-  if (!ownerEmail || user?.email.toLowerCase() !== ownerEmail) return null;
+  return user ? getAccountProfile(getDatabase(), user.id) : null;
+});
 
-  const access = await getDatabase().query("SELECT 1 FROM dispatch_owner_access WHERE user_id = $1", [user.id]);
-  return access.rowCount === 1 ? user : null;
+export const getOwner = cache(async function getOwner() {
+  return (await getProfile()) === "admin" ? getUser() : null;
 });
 
 export async function requireOwner() {

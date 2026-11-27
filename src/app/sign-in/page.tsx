@@ -22,7 +22,7 @@ export default async function SignInPage({ searchParams }: {
         <h1>{title} sign-in</h1>
         <p>{created === "1" ? "Your account is ready. Sign in to continue." : "Enter your Zoom Dispatch account details."}</p>
       </div>
-      <AccountAuthForm mode="sign-in" next={booking ? "send" : undefined} />
+      <AccountAuthForm mode="sign-in" selectedProfile={profile} next={booking ? "send" : undefined} />
     </section>
   );
 }

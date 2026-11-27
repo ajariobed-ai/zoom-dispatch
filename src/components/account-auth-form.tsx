@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 
-export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; next?: "send" }) {
+export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin"; next?: "send" }) {
   const signingUp = mode === "sign-up";
   const profile = accountType === "customer" ? "client" : "vendor";
   const loginHref = `/sign-in?profile=${profile}${next === "send" ? "&next=send" : ""}`;
@@ -20,7 +20,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: 
     try {
       const response = await fetch(`/api/auth/${mode}/email`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...(!signingUp && selectedProfile ? { "x-dispatch-profile": selectedProfile } : {}) },
         body: JSON.stringify({
           email: String(data.get("email")).trim().toLowerCase(),
           password: data.get("password"),
@@ -34,6 +34,9 @@ export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: 
       }
       if (response.status === 429) setError("Too many attempts. Wait a minute and try again.");
       else if (response.status >= 500) setError("Account access is temporarily unavailable. Try again shortly.");
+      else if (!signingUp && response.status === 403 && (await response.json()).code === "PROFILE_MISMATCH") {
+        setError("This account belongs to a different profile. Choose your registered profile to sign in.");
+      }
       else if (signingUp) setError("We couldn’t create your account. Check the details or sign in if you already registered.");
       else setError("Check your email and password and try again.");
     } catch {
@@ -44,7 +47,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: 
 
   return (
     <form className="form-card" method="post" onSubmit={submit} aria-busy={pending}>
-      {error && <p className="error-summary" role="alert">{error}</p>}
+      {error && <p className="error-summary" role="alert">{error} {!signingUp && <Link className="text-link" href={next === "send" ? "/sign-in?next=send" : "/sign-in"}>Choose profile</Link>}</p>}
       <div className="field-grid">
         {signingUp && <div className="field">
           <label htmlFor="account-name">Your name</label>
