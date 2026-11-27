@@ -37,7 +37,7 @@ export function HeroSection() {
                   <span className="flex items-start justify-between gap-2 font-bold leading-tight">
                     {title}<span className="text-[#d7f36a]" aria-hidden="true">→</span>
                   </span>
-                  <span className="text-sm text-slate-300">{description}</span>
+                  <span className="body-copy text-slate-300">{description}</span>
                 </Link>
               ))}
             </nav>

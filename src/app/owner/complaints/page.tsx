@@ -22,7 +22,7 @@ export default async function OwnerComplaintsPage({ searchParams }: { searchPara
               <h2>{complaintLabels[complaint.type]}</h2>
               <span className="owner-status" data-status={complaint.status}>{complaint.status}</span>
             </div>
-            <p className="owner-code"><strong>{complaint.order_code}</strong> · <OwnerDate value={complaint.created_at} /></p>
+            <p><strong className="owner-code">{complaint.order_code}</strong> · <OwnerDate value={complaint.created_at} /></p>
             <p className="whitespace-pre-wrap wrap-anywhere">{complaint.description}</p>
             {complaint.has_photo && (
               <a className="text-link" href={`/owner/complaints/${complaint.id}/photo`} target="_blank" rel="noreferrer">View attached photo</a>

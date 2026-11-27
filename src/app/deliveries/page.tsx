@@ -24,7 +24,7 @@ export default async function Deliveries() {
       <strong>{r.stage ? statusLabels[r.stage] : r.decline_reason ? "Declined" : "Tracking unavailable"}</strong>
       {r.decline_reason && <p>{r.decline_reason}</p>}
       {r.agreed_fee && <p>Confirmed fee {naira(r.agreed_fee)}</p>}
-      {r.order_code && <p>Share tracking code <strong>{r.order_code}</strong> with the recipient to use on the <Link className="text-link" href="/track">tracking page</Link>.</p>}
+      {r.order_code && <p>Share tracking code <strong className="owner-code">{r.order_code}</strong> with the recipient to use on the <Link className="text-link" href="/track">tracking page</Link>.</p>}
     </article>) : <p>You haven’t requested a delivery yet.</p>}</div>
   </section>;
 }
