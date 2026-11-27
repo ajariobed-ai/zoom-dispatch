@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SignOutButton } from "@/components/sign-out-button";
 import { getVendorApplication, requireVendorAccount } from "@/lib/vendor-account";
 
 export const metadata: Metadata = { title: "Vendor account", robots: { index: false, follow: false } };
@@ -41,7 +40,6 @@ export default async function VendorAccountPage() {
           <Link className="text-link" href="/enquire">Contact dispatch</Link>
           <Link className="text-link" href="/send">Send a parcel</Link>
           <Link className="text-link" href="/deliveries">My deliveries</Link>
-          <SignOutButton />
         </div>
       </div>
     </section>
