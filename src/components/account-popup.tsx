@@ -18,7 +18,7 @@ export function AccountTrigger({ children, className, mode = "sign-in", profile,
 export function AccountEntry({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
   return signedIn ? <Link className="header-signup" href="/account">Account</Link>
-    : <AccountTrigger className="header-signup min-h-11" booking={path === "/send"}>Account</AccountTrigger>;
+    : <AccountTrigger className="header-signup min-h-11" booking={path === "/send"}>Sign up / Sign in</AccountTrigger>;
 }
 
 export function OpenAccountOnArrival({ mode, profile, booking, created }: Options) {
