@@ -4,7 +4,6 @@ import { TrustStrip } from "./trust-strip";
 import { ServicesSection } from "./services-section";
 import { HowItWorksSection } from "./how-it-works-section";
 import { TrackingExplainerSection } from "./tracking-explainer-section";
-import { FaqSection } from "./faq-section";
 import { VendorCtaSection } from "./vendor-cta-section";
 import { ContactStripSection } from "./contact-strip-section";
 
@@ -16,7 +15,6 @@ export function HomepageView() {
       <ServicesSection />
       <HowItWorksSection />
       <TrackingExplainerSection />
-      <FaqSection />
       <VendorCtaSection />
       <ContactStripSection />
     </div>
