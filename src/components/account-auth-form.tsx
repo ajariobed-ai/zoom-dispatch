@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
 
-export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin"; next?: "send" }) {
+export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next, onChoose, onRegistered }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin"; next?: "send"; onChoose: () => void; onRegistered: () => void }) {
   const signingUp = mode === "sign-up";
-  const profile = accountType === "customer" ? "client" : "vendor";
-  const loginHref = `/sign-in?profile=${profile}${next === "send" ? "&next=send" : ""}`;
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   const [pending, setPending] = useState(false);
@@ -28,8 +25,8 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
         }),
       });
       if (response.ok) {
-        const destination = signingUp ? loginHref + "&created=1" : "/account";
-        window.location.replace(next === "send" && !signingUp ? "/send" : destination);
+        if (signingUp) onRegistered();
+        else window.location.replace(next === "send" ? "/send" : "/account");
         return;
       }
       if (response.status === 429) setError("Too many attempts. Wait a minute and try again.");
@@ -47,7 +44,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
 
   return (
     <form className="form-card" method="post" onSubmit={submit} aria-busy={pending}>
-      {error && <p className="error-summary" role="alert">{error} {!signingUp && <Link className="text-link" href={next === "send" ? "/sign-in?next=send" : "/sign-in"}>Choose profile</Link>}</p>}
+      {error && <p className="error-summary" role="alert">{error} {!signingUp && <button type="button" className="text-link" onClick={onChoose}>Choose profile</button>}</p>}
       <div className="field-grid">
         {signingUp && <div className="field">
           <label htmlFor="account-name">Your name</label>
@@ -67,10 +64,6 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
       <button className="button" type="submit" disabled={!ready || pending}>
         {signingUp ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}
       </button>
-      <p className="account-form-help">
-        {signingUp ? <>Already have an account? <Link className="text-link" href={loginHref}>Sign in</Link></>
-          : <>New here? <Link className="text-link" href="/sign-up">Sign up</Link></>}
-      </p>
     </form>
   );
 }

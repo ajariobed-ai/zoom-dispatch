@@ -1,3 +1,5 @@
+import { AccountArrival, type AccountQuery } from "@/components/account-arrival";
+import { AccountTrigger } from "@/components/account-popup";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { getUser } from "@/lib/auth";
@@ -6,7 +8,7 @@ import { BookingForm } from "./booking-form";
 
 export const metadata = { title: "Send a parcel" };
 
-export default async function SendParcel() {
+export default async function SendParcel({ searchParams }: { searchParams: Promise<AccountQuery> }) {
   const user = await getUser();
   return <section className="wrap form-page form-page-narrow">
     <div className="form-intro"><h1>Send a parcel</h1><p>Request a rider for one pickup and one recipient.</p>
@@ -17,8 +19,9 @@ export default async function SendParcel() {
       <BookingForm id={randomUUID()} />
     </> : <div className="form-card">
       <p>Ring Road from {naira(deliveryPrices.ring.fee)} · Across Benin City from {naira(deliveryPrices.city.fee)}</p>
-      <Link className="button" href="/sign-in?next=send">Sign in to request a rider</Link>
-      <Link className="text-link" href="/customers/signup?next=send">Create a customer account</Link>
+      <AccountTrigger className="button" booking>Sign in to request a rider</AccountTrigger>
+      <AccountTrigger className="text-link" mode="sign-up" profile="client" booking>Create a customer account</AccountTrigger>
+      <AccountArrival query={await searchParams} booking />
     </div>}
     <p className="my-4"><Link className="text-link" href="/vendors/signup">Vendor batch pickup from {naira(deliveryPrices.vendor.fee)} per parcel</Link></p>
   </section>;
