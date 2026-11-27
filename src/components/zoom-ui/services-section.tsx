@@ -84,6 +84,7 @@ export function ServicesSection() {
               </div>
             ))}
           </dl>
+          <Link className="text-link mt-4 inline-block" href="/services">View full services and pricing</Link>
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
