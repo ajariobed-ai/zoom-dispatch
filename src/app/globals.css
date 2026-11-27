@@ -2,6 +2,8 @@
 
 :root {
   color-scheme: light;
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body-size: 1rem;
   --navy: #102539;
   --navy-deep: #0b1b2b;
   --ink: #132838;
@@ -12,14 +14,22 @@
   --lime: #d7f36a;
 }
 
+@media (min-width: 64rem) {
+  :root { --body-size: 1.0625rem; }
+}
+
 body {
   margin: 0;
   min-width: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  line-height: 1.55;
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.5;
 }
+
+p:where(:not(.uppercase, .eyebrow)), .body-copy { font-size: var(--body-size); line-height: 1.5; }
+.owner-code { font-family: var(--font-mono); overflow-wrap: anywhere; }
 
 h1, h2, h3 { font-weight: 750; line-height: 1.13; letter-spacing: -.035em; }
 .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
@@ -153,7 +163,7 @@ body:has(.dispatch-chat-launcher) {
 .form-card .field input[type="file"]::file-selector-button { margin-right: .4rem; padding: .3rem .5rem; border-radius: .3rem; background: #e5edf5; cursor: pointer; }
 .form-card .field :is(select, textarea)[aria-invalid="true"] { border-color: #a72a24; }
 .field input[aria-invalid="true"] { border-color: #a72a24; }
-.field .field-error, .simple-page .field-error, .form-card .error-summary { color: #9c291f; font-size: .9rem; }
+.field .field-error, .simple-page .field-error, .form-card .error-summary { color: #9c291f; font-size: var(--body-size); }
 .form-card .error-summary { margin-bottom: 1rem; padding: .65rem; background: #fff0ee; border-radius: .4rem; }
 .confirmation h2 { font-size: 1.85rem; }
 .confirmation p { margin-block: .65rem 1rem; }
@@ -184,7 +194,7 @@ body:has(.dispatch-chat-launcher) {
 .owner-workspace legend { padding-inline: .35rem; font-weight: 750; }
 .owner-workspace :is(select, textarea) { width: 100%; min-height: 2.85rem; border: 1px solid #879aab; border-radius: .4rem; background: white; padding: .6rem .7rem; color: var(--ink); }
 .owner-workspace textarea { resize: vertical; }
-.owner-workspace .owner-summary { font-family: ui-monospace, monospace; font-size: .95rem; }
+.owner-workspace .owner-summary { font: inherit; overflow-wrap: anywhere; }
 .owner-workspace .field-error, .owner-message { color: #9c291f; }
 .owner-message { padding: .55rem .7rem; border-radius: .4rem; background: #fff0ee; }
 .owner-history { margin-top: .85rem; }

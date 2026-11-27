@@ -26,7 +26,6 @@
   --zt-rose-text: #9f1239;
 
   color: var(--zt-ink);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   width: 100%;
 }
 
@@ -73,9 +72,9 @@
 }
 
 .zt-input::placeholder {
+  font-family: var(--font-body);
   color: #8da2b3;
   text-transform: none;
-  font-family: system-ui, sans-serif;
   letter-spacing: normal;
   font-weight: normal;
 }

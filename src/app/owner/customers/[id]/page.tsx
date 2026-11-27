@@ -27,7 +27,7 @@ export default async function CustomerDetails({ params }: { params: Promise<{ id
       <p><OwnerDate value={row.created_at} /> · Starting price {naira(row.starting_fee)}</p>
       {row.stage && <p>{statusLabels[row.stage]}</p>}
       {row.decline_reason && <p>Declined · {row.decline_reason}</p>}
-      {row.order_id && <Link className="text-link" href={`/owner/orders/${row.order_id}`}>{row.order_code}</Link>}
+      {row.order_id && <Link className="text-link owner-code" href={`/owner/orders/${row.order_id}`}>{row.order_code}</Link>}
     </article>)}</div>
     {!rows.length && <p>No deliveries yet.</p>}
   </OwnerShell>;
