@@ -4,7 +4,7 @@ const quickActions = [
   { href: "/send", title: "Send a parcel", description: "Request a rider for a personal delivery." },
   { href: "/track", title: "Track a Parcel", description: "Look up the latest delivery stage." },
   { href: "/vendors/signup", title: "Sign Up as a Vendor", description: "Apply for scheduled business pickups." },
-  { href: "/enquire", title: "Contact & Support", description: "Get a quote or report a problem." },
+  { href: "/support", title: "Contact & Support", description: "Get a quote or report a problem." },
 ];
 
 export function HeroSection() {

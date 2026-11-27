@@ -83,7 +83,7 @@ export function HowItWorksSection() {
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/enquire" className="zh-btn zh-btn-primary">
+          <Link href="/support" className="zh-btn zh-btn-primary">
             Contact Dispatch to Book
           </Link>
           <Link href="/vendors/signup" className="zh-btn zh-btn-outline-dark">

@@ -9,7 +9,7 @@ const links = [
   ["/services", "Services", "Services and pricing"],
   ["/areas", "Areas", "Areas"],
   ["/track", "Track", "Track a parcel"],
-  ["/enquire", "Enquire", "Enquire"],
+  ["/faq", "FAQ", "FAQ"],
 ] as const;
 
 export function HeaderNavigation({ signedIn }: { signedIn: boolean }) {

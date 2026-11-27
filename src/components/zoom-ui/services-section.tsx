@@ -35,7 +35,7 @@ export function ServicesSection() {
         "Handles documents, parcels, retail goods, and essentials",
       ],
       ctaText: "Enquire for Delivery",
-      ctaLink: "/enquire",
+      ctaLink: "/support",
       accent: "#24527a",
     },
     {

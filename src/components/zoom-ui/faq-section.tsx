@@ -59,26 +59,13 @@ export function FaqSection() {
 
   return (
     <section id="faq" className="py-12 sm:py-16 bg-[#f6f8fa]" aria-labelledby="faq-heading">
-      <div className="zoom-wrap">
+      <div className="wrap">
         <div className="max-w-2xl mb-8">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#102539] mb-1.5 flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#102539]" />
-            Frequently Asked Questions
-          </p>
-          <h2 id="faq-heading" className="text-2xl sm:text-3xl font-extrabold text-[#102539] tracking-tight">
-            Common questions about Zoom Dispatch
-          </h2>
+          <h1 id="faq-heading" className="text-4xl sm:text-5xl font-extrabold text-[#102539] tracking-tight">
+            Frequently asked questions
+          </h1>
           <p className="text-xs sm:text-sm text-slate-600 mt-2">
             Everything you need to know about preparing parcels, vendor schedules, landmarks, and delivery milestones.
-          </p>
-        </div>
-
-        <div className="zh-callout mb-6">
-          <span className="font-bold uppercase tracking-wider text-[11px] block text-amber-900 mb-0.5">
-            Confirm delivery details with dispatch
-          </span>
-          <p className="text-xs text-amber-950">
-            For parcel restrictions, payment options, or changes to a delivery, contact dispatch. <DispatchContact />
           </p>
         </div>
 
@@ -129,11 +116,11 @@ export function FaqSection() {
         {/* Bottom Help CTA */}
         <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-slate-100 border border-slate-200">
           <div>
-            <h4 className="text-sm font-bold text-[#102539]">Have a question not listed here?</h4>
+            <h2 className="text-base font-bold text-[#102539]">Have a question not listed here?</h2>
             <p className="text-xs text-slate-600">Our dispatch team is happy to assist with special package requirements or custom routes.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Link href="/enquire" className="zh-btn zh-btn-primary text-xs py-2 px-4">
+            <Link href="/support" className="button">
               Contact Dispatch
             </Link>
             <DispatchContact className="text-xs font-bold text-[#102539] hover:underline" />
