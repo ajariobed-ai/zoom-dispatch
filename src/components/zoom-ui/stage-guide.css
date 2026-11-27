@@ -1,0 +1,43 @@
+.stage-guide {
+  --dot-size: 2.25rem;
+  --dot-radius: 1.125rem;
+  margin-top: 1.5rem;
+  list-style: none;
+}
+.stage-guide li { position: relative; padding: 0 0 .75rem 3rem; }
+.stage-guide li:last-child { padding: 0; }
+.stage-guide li:nth-last-child(n + 3)::before,
+.stage-guide li:nth-last-child(n + 3)::after {
+  content: "";
+  position: absolute;
+  top: var(--dot-radius);
+  left: calc(var(--dot-radius) - 2px);
+  width: 4px;
+  height: 100%;
+  background: #cbd5e1;
+}
+.stage-guide li:nth-last-child(n + 3)::after {
+  background: var(--navy);
+  transform-origin: top;
+}
+.guide-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--navy);
+  font-weight: 750;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage-guide[data-animated] li:nth-last-child(n + 3)::after { transform: scaleY(var(--segment-fill)); }
+  .stage-guide[data-animated] li:not([data-reached]) .guide-dot { background: white; border-color: #94a3b8; }
+  .stage-guide[data-animated] li:nth-last-child(n + 3)::after,
+  .stage-guide[data-animated] li:nth-last-child(n + 3)::before { height: var(--segment-length); }
+}
