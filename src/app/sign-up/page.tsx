@@ -1,7 +1,7 @@
-import { ProfilePicker } from "@/components/profile-picker";
+import { redirect } from "next/navigation";
+import { getUser } from "@/lib/auth";
 
-export const metadata = { title: "Sign up" };
-
-export default function Signup() {
-  return <ProfilePicker mode="sign-up" />;
+export default async function Signup() {
+  if (await getUser()) redirect("/account");
+  redirect("/?account=sign-up");
 }

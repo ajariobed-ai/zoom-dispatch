@@ -1,3 +1,5 @@
+import { AccountEntry, AccountPopupProvider } from "@/components/account-popup";
+import { getUser } from "@/lib/auth";
 import { DispatchContact } from "@/components/dispatch-contact";
 import { DispatchEmail } from "@/components/dispatch-email";
 import type { Metadata } from "next";
@@ -11,10 +13,11 @@ export const metadata: Metadata = {
   description: "Parcel pickup and delivery for businesses and customers in Benin City.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
+        <AccountPopupProvider>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <header className="site-header">
           <div className="wrap header-inner">
@@ -35,8 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/enquire">Enquire</Link>
             </nav>
             <nav className="header-account" aria-label="Account">
-              <Link href="/sign-in">Sign in</Link>
-              <Link className="header-signup" href="/sign-up">Sign up</Link>
+              <AccountEntry signedIn={Boolean(await getUser())} />
             </nav>
           </div>
         </header>
@@ -51,6 +53,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           </div>
         </footer>
         <DispatchChat webchatUrl={process.env.NEXT_PUBLIC_BOTPRESS_WEBCHAT_URL} />
+        </AccountPopupProvider>
       </body>
     </html>
   );
