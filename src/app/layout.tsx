@@ -1,4 +1,5 @@
-import { AccountEntry, AccountPopupProvider } from "@/components/account-popup";
+import { AccountPopupProvider } from "@/components/account-popup";
+import { HeaderNavigation } from "@/components/header-navigation";
 import { getUser } from "@/lib/auth";
 import { DispatchContact } from "@/components/dispatch-contact";
 import { DispatchEmail } from "@/components/dispatch-email";
@@ -33,14 +34,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               />
               Zoom<span>Dispatch</span>
             </Link>
-            <nav aria-label="Main navigation">
-              <Link href="/services">Services</Link>
-              <Link href="/track">Track</Link>
-              <Link href="/enquire">Enquire</Link>
-            </nav>
-            <nav className="header-account" aria-label="Account">
-              <AccountEntry signedIn={Boolean(await getUser())} />
-            </nav>
+            <HeaderNavigation signedIn={Boolean(await getUser())} />
           </div>
         </header>
         <main id="main-content">{children}</main>

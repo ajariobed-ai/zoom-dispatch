@@ -4,7 +4,6 @@ export { QuickTrackCard } from "./quick-track-card";
 export { TrustStrip } from "./trust-strip";
 export { ServicesSection } from "./services-section";
 export { HowItWorksSection } from "./how-it-works-section";
-export { CoverageSection } from "./coverage-section";
 export { TrackingExplainerSection } from "./tracking-explainer-section";
 export { FaqSection } from "./faq-section";
 export { VendorCtaSection } from "./vendor-cta-section";

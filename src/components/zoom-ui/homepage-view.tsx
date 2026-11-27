@@ -3,7 +3,6 @@ import { HeroSection } from "./hero-section";
 import { TrustStrip } from "./trust-strip";
 import { ServicesSection } from "./services-section";
 import { HowItWorksSection } from "./how-it-works-section";
-import { CoverageSection } from "./coverage-section";
 import { TrackingExplainerSection } from "./tracking-explainer-section";
 import { FaqSection } from "./faq-section";
 import { VendorCtaSection } from "./vendor-cta-section";
@@ -16,7 +15,6 @@ export function HomepageView() {
       <TrustStrip />
       <ServicesSection />
       <HowItWorksSection />
-      <CoverageSection />
       <TrackingExplainerSection />
       <FaqSection />
       <VendorCtaSection />
