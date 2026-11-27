@@ -1,34 +1,87 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import "./stage-guide.css";
 import Link from "next/link";
 
 export function TrackingExplainerSection() {
+  const list = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    const timeline = list.current!;
+    const dots = Array.from(timeline.querySelectorAll<HTMLElement>(".guide-dot"));
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0;
+
+    function draw() {
+      frame = 0;
+      if (motion.matches) {
+        delete timeline.dataset.animated;
+        return;
+      }
+      const centres = dots.map(dot => {
+        const rect = dot.getBoundingClientRect();
+        return rect.top + rect.height / 2;
+      });
+      const midpoint = window.innerHeight / 2;
+      timeline.dataset.animated = "true";
+      dots.forEach((dot, index) => {
+        const row = dot.parentElement!;
+        row.toggleAttribute("data-reached", midpoint >= centres[index]);
+        if (index + 1 < centres.length) {
+          const length = centres[index + 1] - centres[index];
+          row.style.setProperty("--segment-length", length + "px");
+          row.style.setProperty("--segment-fill", String(Math.min(1, Math.max(0, (midpoint - centres[index]) / length))));
+        }
+      });
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+    const resize = new ResizeObserver(schedule);
+    resize.observe(timeline);
+    resize.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    motion.addEventListener("change", schedule);
+    schedule();
+    return () => {
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      motion.removeEventListener("change", schedule);
+    };
+  }, []);
+
   const stages = [
     {
       key: "order_received",
-      title: "1. Order Received",
+      title: "Order Received",
       desc: "Dispatch has logged the parcel, pickup/drop-off addresses, and landmarks into the dispatch ledger.",
       statusType: "Initial stage",
     },
     {
       key: "rider_assigned",
-      title: "2. Rider Assigned",
+      title: "Rider Assigned",
       desc: "A specific Benin route rider has been dispatched to collect the parcel from the vendor or sender.",
       statusType: "Dispatch progress",
     },
     {
       key: "picked_up",
-      title: "3. Picked Up",
+      title: "Picked Up",
       desc: "The rider has physically verified and collected the package. It is safely in our courier transport.",
       statusType: "In transit",
     },
     {
       key: "on_the_way",
-      title: "4. On the Way",
+      title: "On the Way",
       desc: "The rider is en route toward the recipient's landmark and destination address in Benin City.",
       statusType: "Out for delivery",
     },
     {
       key: "delivered",
-      title: "5. Delivered",
+      title: "Delivered",
       desc: "The parcel has been handed over, confirmed with recipient contact, and logged as completed.",
       statusType: "Completed",
     },
@@ -89,10 +142,11 @@ export function TrackingExplainerSection() {
                 </span>
               </div>
 
-              <div className="space-y-3">
+              <ol id="standard-tracking-stages" className="stage-guide" aria-label="Standard Tracking Stages" ref={list} role="list">
                 {stages.map((st, i) => (
-                  <div
-                    key={st.key}
+                  <li key={st.key}>
+                    {st.key !== "failed" && <span className="guide-dot" aria-hidden="true">{i + 1}</span>}
+                    <div
                     className={`p-3 rounded-lg border text-xs transition-all ${
                       st.key === "delivered"
                         ? "bg-emerald-50/70 border-emerald-200"
@@ -101,7 +155,7 @@ export function TrackingExplainerSection() {
                         : "bg-white border-slate-200"
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                       <span className="font-bold text-[#102539]">
                         {st.title}
                       </span>
@@ -113,8 +167,9 @@ export function TrackingExplainerSection() {
                       {st.desc}
                     </p>
                   </div>
+                  </li>
                 ))}
-              </div>
+              </ol>
 
               <div className="mt-4 pt-3 border-t border-slate-200 text-[11px] text-slate-500 flex items-center justify-between">
                 <span>Stages update in sequence from initial pickup to final drop-off.</span>
