@@ -9,6 +9,7 @@ import { naira } from "@/lib/delivery-prices";
 import { getOrder, getOrderHistory } from "@/lib/owner-data";
 import { OwnerDate, OwnerShell } from "../../owner-shell";
 import { OrderStatusForm } from "./status-form";
+import { FeeForm } from "./fee-form";
 import { RiderSummary } from "./rider-summary";
 
 export const metadata: Metadata = { title: "Order details", robots: { index: false, follow: false } };
@@ -20,8 +21,8 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   const [order, history] = await Promise.all([getOrder(id), getOrderHistory(id)]);
   if (!order) notFound();
 
-  const { rows: [booking] } = await getDatabase().query<{recipient:string;parcel:string;agreed_fee:number}>(
-    "SELECT recipient,parcel,agreed_fee FROM rider_requests WHERE order_id=$1",[id]);
+  const { rows: [booking] } = await getDatabase().query<{recipient:string;parcel:string;starting_fee:number;agreed_fee:number}>(
+    "SELECT recipient,parcel,starting_fee,agreed_fee FROM rider_requests WHERE order_id=$1",[id]);
   const pickup = addressSummary(order.pickup_address);
   const dropoff = addressSummary(order.dropoff_address);
   const summary = [
@@ -47,11 +48,13 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             {booking && <>
               <div><dt>Recipient</dt><dd>{booking.recipient}</dd></div>
               <div><dt>Parcel</dt><dd>{booking.parcel}</dd></div>
-              <div><dt>Confirmed fee</dt><dd>{naira(booking.agreed_fee)}</dd></div>
+              <div><dt>Starting price</dt><dd>{naira(booking.starting_fee)}</dd></div>
+              <div><dt>Delivery fee</dt><dd>{naira(booking.agreed_fee)}</dd></div>
             </>}
             <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
             <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
           </dl>
+          {booking && order.status === "order_received" && <FeeForm key={booking.agreed_fee} id={order.id} starting={booking.starting_fee} current={booking.agreed_fee} />}
           {nextStatuses[order.status].length > 0 ? (
             <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} />
           ) : <p>This delivery is closed.</p>}

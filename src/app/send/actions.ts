@@ -30,5 +30,7 @@ export async function submitRequest(id: string, _state: string, form: FormData) 
   } catch { return "Your request couldn’t be saved. Please try again."; }
   revalidatePath("/deliveries");
   revalidatePath("/owner");
+  revalidatePath("/owner/orders");
+  revalidatePath("/owner/customers/" + user.id);
   redirect("/deliveries");
 }

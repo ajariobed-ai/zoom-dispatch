@@ -21,7 +21,7 @@ export default async function Deliveries() {
     <div className="actions"><Link className="button" href="/send">Send a parcel</Link></div>
     <div className="owner-list my-4">{rows.length ? rows.map(r => <article className="form-card" key={r.id}>
       <h2>Delivery to {r.recipient}</h2><p>{deliveryPrices[r.category].service} · From {naira(r.starting_fee)}</p>
-      <strong>{r.stage ? statusLabels[r.stage] : r.decline_reason ? "Declined" : "Awaiting dispatch confirmation"}</strong>
+      <strong>{r.stage ? statusLabels[r.stage] : r.decline_reason ? "Declined" : "Tracking unavailable"}</strong>
       {r.decline_reason && <p>{r.decline_reason}</p>}
       {r.agreed_fee && <p>Confirmed fee {naira(r.agreed_fee)}</p>}
       {r.order_code && <p>Share tracking code <strong>{r.order_code}</strong> with the recipient to use on the <Link className="text-link" href="/track">tracking page</Link>.</p>}
