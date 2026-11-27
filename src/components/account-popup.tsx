@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import Link from "next/link";
+import { SignOutButton } from "./sign-out-button";
 import { ProfilePicker, type Profile, type Mode } from "./profile-picker";
 import { AccountAuthForm } from "./account-auth-form";
 import "./account-popup.css";
@@ -17,7 +17,7 @@ export function AccountTrigger({ children, className, mode = "sign-in", profile,
 
 export function AccountEntry({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
-  return signedIn ? <Link className="header-signup" href="/account">Account</Link>
+  return signedIn ? <SignOutButton />
     : <AccountTrigger className="header-signup min-h-11" booking={path === "/send"}>Sign up / Sign in</AccountTrigger>;
 }
 

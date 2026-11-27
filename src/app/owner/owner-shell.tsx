@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SignOutButton } from "@/components/sign-out-button";
 
 const sections = [
   ["/owner", "Overview"],
@@ -16,7 +15,6 @@ export function OwnerShell({ active, children }: { active: (typeof sections)[num
         <nav className="owner-nav" aria-label="Owner workspace">
           {sections.map(([href, label]) => <Link key={href} href={href} aria-current={active === href ? "page" : undefined}>{label}</Link>)}
         </nav>
-        <SignOutButton />
       </div>
       {children}
     </section>
