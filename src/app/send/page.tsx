@@ -18,7 +18,7 @@ export default async function SendParcel() {
     </> : <div className="form-card">
       <p>Ring Road from {naira(deliveryPrices.ring.fee)} · Across Benin City from {naira(deliveryPrices.city.fee)}</p>
       <Link className="button" href="/sign-in?next=send">Sign in to request a rider</Link>
-      <Link className="text-link" href="/customers/signup">Create a customer account</Link>
+      <Link className="text-link" href="/customers/signup?next=send">Create a customer account</Link>
     </div>}
     <p className="my-4"><Link className="text-link" href="/vendors/signup">Vendor batch pickup from {naira(deliveryPrices.vendor.fee)} per parcel</Link></p>
   </section>;

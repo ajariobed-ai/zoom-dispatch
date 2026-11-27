@@ -5,6 +5,8 @@ import Link from "next/link";
 
 export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; next?: "send" }) {
   const signingUp = mode === "sign-up";
+  const profile = accountType === "customer" ? "client" : "vendor";
+  const loginHref = `/sign-in?profile=${profile}${next === "send" ? "&next=send" : ""}`;
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
 
@@ -24,7 +26,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: 
         }),
       });
       if (response.ok) {
-        const destination = signingUp ? "/sign-in?created=1" : "/account";
+        const destination = signingUp ? loginHref + "&created=1" : "/account";
         window.location.replace(next === "send" && !signingUp ? "/send" : destination);
         return;
       }
@@ -61,7 +63,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", next }: { mode: 
         {signingUp ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}
       </button>
       <p className="account-form-help">
-        {signingUp ? <>Already have an account? <Link className="text-link" href="/sign-in">Sign in</Link></>
+        {signingUp ? <>Already have an account? <Link className="text-link" href={loginHref}>Sign in</Link></>
           : <>New here? <Link className="text-link" href="/sign-up">Sign up</Link></>}
       </p>
     </form>
