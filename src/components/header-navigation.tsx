@@ -1,0 +1,63 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { AccountEntry } from "./account-popup";
+import "./header-navigation.css";
+
+const links = [
+  ["/services", "Services", "Services and pricing"],
+  ["/areas", "Areas", "Areas"],
+  ["/track", "Track", "Track a parcel"],
+  ["/enquire", "Enquire", "Enquire"],
+] as const;
+
+export function HeaderNavigation({ signedIn }: { signedIn: boolean }) {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function outside(event: Event) {
+      if (event.target instanceof Node && !toggle.current?.contains(event.target) && !panel.current?.contains(event.target)) setOpen(false);
+    }
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        toggle.current?.focus({ preventScroll: true });
+      }
+    }
+    const desktop = matchMedia("(min-width: 768px)");
+    const close = () => setOpen(false);
+    desktop.addEventListener("change", close);
+    window.addEventListener("popstate", close);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      desktop.removeEventListener("change", close);
+      window.removeEventListener("popstate", close);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+
+  return <>
+    <button ref={toggle} type="button" className="mobile-menu-toggle" aria-expanded={open}
+      aria-controls="header-navigation" onClick={() => setOpen(!open)}>
+      <span aria-hidden="true">{open ? "✕" : "☰"}</span> {open ? "Close" : "Menu"}
+    </button>
+    <div ref={panel} id="header-navigation" className="header-navigation" data-open={open}>
+      <nav aria-label="Main navigation">
+        {links.map(([href, desktop, mobile]) => <Link key={href} href={href} onClick={() => setOpen(false)}>
+          <span className="nav-short-label">{desktop}</span><span className="nav-full-label">{mobile}</span>
+        </Link>)}
+      </nav>
+      <nav className="header-account" aria-label="Account" onClick={() => { if (!signedIn) setOpen(false); }}>
+        <AccountEntry signedIn={signedIn} />
+      </nav>
+    </div>
+  </>;
+}

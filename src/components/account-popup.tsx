@@ -43,7 +43,9 @@ export function AccountPopupProvider({ children }: { children: ReactNode }) {
   return <PopupContext.Provider value={open}>{children}
     {options && <Popup initial={options} onClose={() => {
       setOptions(null);
-      trigger.current?.focus({preventScroll:true});
+      const target = trigger.current?.getClientRects().length
+        ? trigger.current : document.querySelector<HTMLElement>(".mobile-menu-toggle");
+      target?.focus({preventScroll:true});
     }} />}
   </PopupContext.Provider>;
 }

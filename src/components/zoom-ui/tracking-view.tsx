@@ -388,25 +388,6 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
           </section>
         )}
       </div>
-
-      {/* Support & Contact Footer Strip */}
-      <div className="p-4 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
-        <div>
-          <span className="font-bold text-[#102539] block">
-            Have a question or problem with a delivery?
-          </span>
-          <span className="text-slate-600 text-[11px]">
-            Our Ring Road desk handles inquiries, address adjustments, and delivery reports.
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/enquire" className="font-bold text-[#174b78] underline hover:no-underline">
-            Enquire / Report issue
-          </Link>
-          <span className="text-slate-300">·</span>
-          <DispatchContact className="font-bold text-[#102539] hover:underline" />
-        </div>
-      </div>
     </div>
   );
 }
