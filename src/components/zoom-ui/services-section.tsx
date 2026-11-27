@@ -2,11 +2,7 @@ import { DispatchContact } from "@/components/dispatch-contact";
 import Image from "next/image";
 import Link from "next/link";
 
-const deliveryPrices = [
-  { service: "Same-day delivery within Ring Road", price: "From ₦1,500" },
-  { service: "Across Benin City", price: "From ₦2,500" },
-  { service: "Vendor batch pickup", price: "From ₦800 per parcel" },
-];
+import { deliveryPrices, naira } from "@/lib/delivery-prices";
 
 export function ServicesSection() {
   const services = [
@@ -81,10 +77,10 @@ export function ServicesSection() {
             Delivery prices
           </h3>
           <dl className="mt-3 divide-y divide-slate-200">
-            {deliveryPrices.map(({ service, price }) => (
+            {Object.entries(deliveryPrices).map(([key, { service, fee }]) => (
               <div key={service} className="flex flex-col gap-1 py-3 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between">
                 <dt className="text-sm text-slate-700">{service}</dt>
-                <dd className="whitespace-nowrap font-bold text-[#102539]">{price}</dd>
+                <dd className="whitespace-nowrap font-bold text-[#102539]">From {naira(fee)}{key === "vendor" ? " per parcel" : ""}</dd>
               </div>
             ))}
           </dl>

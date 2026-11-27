@@ -39,6 +39,8 @@ export default async function VendorAccountPage() {
         )}
         <div className="actions">
           <Link className="text-link" href="/enquire">Contact dispatch</Link>
+          <Link className="text-link" href="/send">Send a parcel</Link>
+          <Link className="text-link" href="/deliveries">My deliveries</Link>
           <SignOutButton />
         </div>
       </div>

@@ -36,7 +36,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             </nav>
             <nav className="header-account" aria-label="Account">
               <Link href="/sign-in">Sign in</Link>
-              <Link className="header-signup" href="/vendors/signup">Sign up</Link>
+              <Link className="header-signup" href="/sign-up">Sign up</Link>
             </nav>
           </div>
         </header>

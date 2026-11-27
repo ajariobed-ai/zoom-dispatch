@@ -1,3 +1,4 @@
+import { getAccountProfile } from "./account-profile.mjs";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 
@@ -9,6 +10,7 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
     database,
     secret,
     baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    user: { additionalFields: { accountType: { type: ["vendor", "customer"], required: false } } },
     appName: "Zoom Dispatch",
     emailAndPassword: {
       enabled: true,
@@ -16,6 +18,16 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
       minPasswordLength: 12,
     },
     databaseHooks: {
+      session: {
+        create: {
+          before: async (session, context) => {
+            const selected = context?.headers?.get("x-dispatch-profile");
+            if (!selected || selected !== await getAccountProfile(database, session.userId)) {
+              throw new APIError("FORBIDDEN", { code: "PROFILE_MISMATCH", message: "Choose the profile registered to this account." });
+            }
+          },
+        },
+      },
       user: {
         create: {
           before: async (user) => {

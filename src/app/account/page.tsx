@@ -1,7 +1,10 @@
 import { redirect } from "next/navigation";
-import { getOwner, getUser } from "@/lib/auth";
+import { getProfile } from "@/lib/auth";
 
 export default async function AccountPage() {
-  if (!(await getUser())) redirect("/sign-in");
-  redirect((await getOwner()) ? "/owner" : "/vendors/account");
+  const profile = await getProfile();
+  if (profile === "admin") redirect("/owner");
+  if (profile === "vendor") redirect("/vendors/account");
+  if (profile === "client") redirect("/deliveries");
+  redirect("/sign-in");
 }
