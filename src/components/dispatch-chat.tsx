@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 
-const publicChatRoutes = ["/", "/track", "/enquire", "/vendors/signup"];
+const publicChatRoutes = ["/", "/track", "/support", "/vendors/signup"];
 function getHostedWebchatUrl(value?: string) {
   if (!value) return null;
 
@@ -84,7 +84,7 @@ export function DispatchChat({ webchatUrl }: { webchatUrl?: string }) {
         )}
         <div className="dispatch-chat-contact">
           <Link href="/track" onClick={() => dialog.current?.close()}>Track an order</Link>
-          <Link href="/enquire" onClick={() => dialog.current?.close()}>Enquire or report a problem</Link>
+          <Link href="/support" onClick={() => dialog.current?.close()}>Enquire or report a problem</Link>
           <DispatchContact />
         </div>
       </dialog>

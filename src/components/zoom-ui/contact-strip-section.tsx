@@ -34,7 +34,7 @@ export function ContactStripSection() {
               <DispatchContact className="zh-btn zh-btn-primary w-full text-center" />
 
               <Link
-                href="/enquire"
+                href="/support"
                 className="zh-btn zh-btn-secondary w-full text-center"
               >
                 <span>Enquiry information</span>

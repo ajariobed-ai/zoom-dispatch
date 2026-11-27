@@ -1,4 +1,4 @@
-import { submitComplaint } from "@/app/enquire/submit";
+import { submitComplaint } from "@/app/support/submit";
 
 const maxFormBytes = 1024 * 1024;
 
