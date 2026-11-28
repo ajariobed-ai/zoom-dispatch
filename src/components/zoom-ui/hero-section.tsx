@@ -1,11 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
-const quickActions = [
-  { href: "/send", title: "Send a parcel", description: "Request a rider for a personal delivery." },
-  { href: "/track", title: "Track a Parcel", description: "Look up the latest delivery stage." },
-  { href: "/vendors/signup", title: "Sign Up as a Vendor", description: "Apply for scheduled business pickups." },
-  { href: "/support", title: "Contact & Support", description: "Get a quote or report a problem." },
-];
 
 export function HeroSection() {
   return (
@@ -30,17 +23,6 @@ export function HeroSection() {
               Doorstep deliveries and scheduled vendor pickups built around the
               Benin landmarks you know, with phone support when you need a delivery update.
             </p>
-
-            <nav className="grid w-full gap-3 sm:grid-cols-2" aria-label="Get started">
-              {quickActions.map(({ href, title, description }) => (
-                <Link key={href} href={href} className="group flex flex-col justify-between gap-2 rounded-xl border border-slate-600 bg-[#142e47] p-3.5 text-white hover:border-[#d7f36a]">
-                  <span className="flex items-start justify-between gap-2 font-bold leading-tight">
-                    {title}<span className="text-[#d7f36a]" aria-hidden="true">→</span>
-                  </span>
-                  <span className="body-copy text-slate-300">{description}</span>
-                </Link>
-              ))}
-            </nav>
           </div>
 
           <div className="min-w-0 lg:col-span-5">
