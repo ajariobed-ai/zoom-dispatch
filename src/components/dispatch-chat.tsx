@@ -68,7 +68,7 @@ export function DispatchChat({ webchatUrl }: { webchatUrl?: string }) {
         <header className="dispatch-chat-header">
           <div>
             <h2 id="dispatch-chat-title">Zoom Dispatch Support</h2>
-            <p>Ask a general question. Keep order codes and personal details out of chat.</p>
+            <p>For tracking, share only your Zoom Dispatch order code. Keep addresses and payment details private.</p>
           </div>
           <button type="button" onClick={() => dialog.current?.close()}>Close</button>
         </header>

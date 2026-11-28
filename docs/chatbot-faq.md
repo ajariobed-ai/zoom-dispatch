@@ -10,7 +10,7 @@ Ask dispatch whether same-day delivery is available for your route. Dispatch can
 
 ## How do I track my order or rider?
 
-Open Track and enter your order code there. The timeline shows the latest delivery stages recorded by dispatch. For more help, call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936).
+With chat tracking connected, share just your order code for the latest recorded stage. You can also enter it at https://zoom-dispatch-two.vercel.app/track. The timeline shows the latest delivery stages recorded by dispatch. For more help, call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936).
 
 ## How much will it cost?
 
@@ -34,4 +34,4 @@ Call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936) as soon as
 
 ## Delivery problems
 
-For a failed delivery, missing or damaged item, refund request, or rider issue, use Enquire to send the details to Zoom Dispatch or call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936). The Enquire form uses an existing order code. If you do not have it, call the dispatch team.
+For a failed delivery, missing or damaged item, refund request, or rider issue, use https://zoom-dispatch-two.vercel.app/support to send the details to Zoom Dispatch or call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936). The Enquire form uses an existing order code. If you do not have it, call the dispatch team.
