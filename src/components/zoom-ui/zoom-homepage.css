@@ -70,26 +70,58 @@
 
 /* Primary Hero */
 .zh-hero {
-  background: radial-gradient(120% 90% at 50% 0%, #15324d 0%, #0b1b2b 80%);
-  color: #ffffff;
-  padding-top: clamp(2.5rem, 6vw, 4.5rem);
-  padding-bottom: clamp(3rem, 7vw, 5rem);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  --header-height: calc(3.75rem + 1px);
   position: relative;
-  overflow: hidden;
+  display: grid;
+  align-items: center;
+  min-height: calc(100dvh - var(--header-height));
+  color: white;
+  background: var(--zh-navy-deep);
 }
 
-.zh-hero::before {
+.zh-hero-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 68%;
+}
+
+.zh-hero-photo img {
+  object-position: 41% top;
+}
+
+.zh-hero-photo::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: 
-    linear-gradient(rgba(215, 243, 106, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(215, 243, 106, 0.03) 1px, transparent 1px);
-  background-size: 2.5rem 2.5rem;
-  pointer-events: none;
+  background: linear-gradient(to right, var(--zh-navy-deep), rgb(11 27 43 / 92%) 28%, transparent 75%);
 }
 
+.zh-hero-content {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 61%);
+  justify-items: start;
+  padding-block: 2rem;
+}
+
+@media (min-width: 48rem) {
+  .zh-hero {
+    --header-height: calc(4.5rem + 1px);
+  }
+
+  .zh-hero-photo {
+    width: 60%;
+  }
+
+  .zh-hero-photo::after {
+    background: linear-gradient(to right, var(--zh-navy-deep), transparent 38%);
+  }
+
+  .zh-hero-content {
+    grid-template-columns: minmax(0, 48%);
+    padding-block: clamp(3rem, 7vw, 7rem);
+  }
+}
 .zh-hero-title {
   font-size: clamp(2.15rem, 6.5vw, 3.85rem);
   font-weight: 800;
@@ -224,15 +256,6 @@
 }
 
 /* Route Visual Mock */
-.zh-route-card {
-  background-color: var(--zh-navy-surface);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1rem;
-  padding: 1.25rem;
-  color: #ffffff;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
-}
-
 /* Stages Timeline */
 .zh-stage-track {
   display: flex;
