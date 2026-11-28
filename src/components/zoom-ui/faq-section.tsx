@@ -8,7 +8,6 @@ import Link from "next/link";
 interface FaqItem {
   question: string;
   answer: React.ReactNode;
-  tag?: string;
 }
 
 export function FaqSection() {
@@ -20,40 +19,44 @@ export function FaqSection() {
 
   const faqs: FaqItem[] = [
     {
-      question: "Why do I need to provide a landmark for Benin City pickups and deliveries?",
+      question: "What areas do you cover?",
       answer:
-        "Streets in Benin City often have discontinuous numbering or unmapped closes. Providing a recognizable landmark (such as a popular church, bank branch, market junction, filling station, or school gate) ensures our rider reaches the recipient quickly without wandering or making repeated confusion calls.",
-      tag: "Dispatch Standard",
+        <>We’re based on Ring Road and serve Benin City. Contact dispatch to confirm your pickup and drop-off areas. A nearby landmark for each address helps us check your route. <DispatchContact /></>,
     },
     {
-      question: "How do Instagram and online vendors arrange recurring pickups?",
+      question: "Can you deliver the same day?",
       answer:
-        "Online sellers can register through our Vendor Sign-up page (/vendors/signup). Once registered, your business details are retained, allowing you to schedule batch collections from your workshop, shop, or home and receive tracking codes for each buyer.",
-      tag: "Vendor Operations",
+        <>Same-day delivery may be available. Ask dispatch to confirm availability for your route before booking. <DispatchContact /></>,
     },
     {
-      question: "What is the policy for fragile, perishable, or valuable parcels?",
+      question: "How do I track my order or my rider?",
       answer:
-        "Call dispatch before booking. Tell us what you are sending so the team can confirm whether it can be carried and how to prepare it.",
-      tag: "Ask dispatch",
+        <>Enter your order code on the <Link className="text-link" href="/track">Track page</Link> to see the latest delivery stage recorded by dispatch. For help reaching your rider, <Link className="text-link" href="/support">contact dispatch</Link>.</>,
     },
     {
-      question: "Is Pay-on-Delivery (POD) or cash collection supported?",
+      question: "How much will it cost?",
       answer:
-        <>To confirm the available payment options before booking, contact dispatch. <DispatchContact /></>,
-      tag: "Ask dispatch",
+        <>See our <Link className="text-link" href="/pricing">Pricing page</Link> for starting prices. If your delivery costs more than the starting price, dispatch will contact you to agree on the fee before assigning a rider.</>,
     },
     {
-      question: "Can I change the drop-off address or cancel an active delivery?",
+      question: "How do I send a package?",
       answer:
-        "Call dispatch as soon as possible with your order code. The team can check what changes are available for your delivery.",
-      tag: "Ask dispatch",
+        <>Open <Link className="text-link" href="/send">Send a parcel</Link>. Have the pickup and drop-off addresses, a reachable phone number and clear landmark for each stop, and a brief description of the parcel ready.</>,
     },
     {
-      question: "How do I request a custom delivery quote or report a complaint?",
+      question: "Can I pay on delivery?",
       answer:
-        <>To ask for a quote or report an issue, contact dispatch. <DispatchContact /> Have your order code ready if the enquiry is about a delivery.</>,
-      tag: "Customer Support",
+        <>Contact dispatch before booking to confirm which payment options are available for your delivery. <DispatchContact /></>,
+    },
+    {
+      question: "Is my item safe if it is fragile or valuable?",
+      answer:
+        <>Contact dispatch before booking to confirm whether we can carry the item and what packing or handling it needs. <DispatchContact /></>,
+    },
+    {
+      question: "Can I change the address or cancel?",
+      answer:
+        <>Contact dispatch as soon as possible with your order code. The team can check whether the address can still be changed or the delivery cancelled. <DispatchContact /></>,
     },
   ];
 
@@ -85,11 +88,6 @@ export function FaqSection() {
                     <span className="text-sm sm:text-base font-bold text-[#102539] hover:text-[#1e4d77] block">
                       {faq.question}
                     </span>
-                    {faq.tag && (
-                      <span className="text-[10px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full mt-1.5 inline-block">
-                        {faq.tag}
-                      </span>
-                    )}
                   </div>
                   <span className="p-1 rounded bg-slate-100 text-slate-600 shrink-0 mt-0.5">
                     <svg
