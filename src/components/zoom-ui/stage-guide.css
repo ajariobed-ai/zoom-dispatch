@@ -1,13 +1,13 @@
 .stage-guide {
-  --dot-size: 2.25rem;
-  --dot-radius: 1.125rem;
-  margin-top: 1.5rem;
+  --dot-size: 2.5rem;
+  --dot-radius: calc(var(--dot-size) / 2);
+  margin-top: 2rem;
   list-style: none;
 }
-.stage-guide li { position: relative; padding: 0 0 .75rem 3rem; }
-.stage-guide li:last-child { padding: 0; }
-.stage-guide li:nth-last-child(n + 3)::before,
-.stage-guide li:nth-last-child(n + 3)::after {
+.stage-guide li { position: relative; padding: 0 0 1.75rem 3.5rem; }
+.stage-guide li:last-child { padding-bottom: 0; }
+.stage-guide li:not(:last-child)::before,
+.stage-guide li:not(:last-child)::after {
   content: "";
   position: absolute;
   top: var(--dot-radius);
@@ -16,7 +16,7 @@
   height: 100%;
   background: #cbd5e1;
 }
-.stage-guide li:nth-last-child(n + 3)::after {
+.stage-guide li:not(:last-child)::after {
   background: var(--navy);
   transform-origin: top;
 }
@@ -36,8 +36,8 @@
   font-weight: 750;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .stage-guide[data-animated] li:nth-last-child(n + 3)::after { transform: scaleY(var(--segment-fill)); }
+  .stage-guide[data-animated] li:not(:last-child)::after { transform: scaleY(var(--segment-fill)); }
   .stage-guide[data-animated] li:not([data-reached]) .guide-dot { background: white; border-color: #94a3b8; }
-  .stage-guide[data-animated] li:nth-last-child(n + 3)::after,
-  .stage-guide[data-animated] li:nth-last-child(n + 3)::before { height: var(--segment-length); }
+  .stage-guide[data-animated] li:not(:last-child)::after,
+  .stage-guide[data-animated] li:not(:last-child)::before { height: var(--segment-length); }
 }
