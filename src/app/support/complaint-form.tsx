@@ -56,7 +56,7 @@ export function ComplaintForm({ id }: { id: string }) {
           <label htmlFor="complaint-type">Problem type</label>
           <select id="complaint-type" name="type" value={type} onChange={(event) => setType(event.target.value)}
             aria-invalid={!!state.fields?.type} aria-describedby={state.fields?.type ? "complaint-type-error" : undefined} required>
-            <option value="">Choose a problem type</option>
+            <option value="" disabled hidden>Choose a problem type</option>
             {Object.entries(complaintLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
           {state.fields?.type && <p className="field-error" id="complaint-type-error">{state.fields.type}</p>}
