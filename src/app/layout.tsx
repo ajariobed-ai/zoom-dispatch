@@ -40,12 +40,17 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <main id="main-content">{children}</main>
         <footer className="site-footer">
           <div className="wrap footer-inner">
-            <div><strong>Zoom Dispatch</strong><p>Ring Road, Benin City</p></div>
-            <div className="footer-links">
-              <Link className="inline-flex min-h-11 items-center font-semibold underline" href="/support">Delivery support</Link>
+            <div>
+              <strong>Zoom Dispatch</strong>
+              <p>Ring Road, Benin City</p>
+              <p>Include a nearby landmark for pickup and drop-off.</p>
+            </div>
+            <nav className="footer-links" aria-label="Footer">
+              <Link href="/track">Track a parcel</Link>
+              <Link href="/support">Delivery support</Link>
               <DispatchContact />
               <DispatchEmail />
-            </div>
+            </nav>
           </div>
         </footer>
         <DispatchChat webchatUrl={process.env.NEXT_PUBLIC_BOTPRESS_WEBCHAT_URL} />

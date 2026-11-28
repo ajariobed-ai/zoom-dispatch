@@ -1,4 +1,3 @@
-import { DispatchContact } from "@/components/dispatch-contact";
 import Link from "next/link";
 
 export function VendorCtaSection() {
@@ -15,7 +14,7 @@ export function VendorCtaSection() {
           </h2>
 
           <p className="text-sm sm:text-base text-slate-300 mb-8 max-w-xl mx-auto leading-relaxed">
-            Sign up to tell Zoom Dispatch where you sell, where to collect your parcels, and how often you need pickups.
+            Sign up to arrange recurring pickups from your shop or business.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -25,27 +24,6 @@ export function VendorCtaSection() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
               </svg>
             </Link>
-
-            <Link href="/support" className="zh-btn zh-btn-secondary w-full sm:w-auto">
-              <span>Talk to Dispatch First</span>
-            </Link>
-
-            <DispatchContact className="zh-btn zh-btn-call w-full sm:w-auto" />
-          </div>
-
-          <div className="mt-8 pt-6 border-t border-slate-700/60 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-400">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#d7f36a]" />
-              Ring Road, Benin City Desk
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#d7f36a]" />
-              Batch Pickup Scheduling
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#d7f36a]" />
-              Transparent Milestone Updates
-            </span>
           </div>
         </div>
       </div>

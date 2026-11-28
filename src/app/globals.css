@@ -87,9 +87,14 @@ section[id] { scroll-margin-top: 1.5rem; }
 .info-grid p { margin-bottom: .65rem; max-width: 48ch; }
 .text-link { font-weight: 650; color: #174b78; text-decoration: underline; text-underline-offset: .2em; }
 .site-footer { background: var(--navy); color: white; }
-.footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; padding-block: 1.65rem; }
+.footer-inner { display: grid; gap: 1.25rem; padding-block: 1.65rem; }
 .footer-inner p { color: #c8d9e8; }
-.footer-links { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.footer-links { display: grid; align-content: start; }
+.footer-links a { display: flex; align-items: center; min-height: 44px; min-width: 0; overflow-wrap: anywhere; text-decoration: underline; }
+@media (min-width: 48rem) {
+  .footer-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 2rem; }
+  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.5rem; }
+}
 body:has(.dispatch-chat-launcher) {
   --chat-right: max(1rem, env(safe-area-inset-right));
   --chat-bottom: calc(1rem + env(safe-area-inset-bottom));
