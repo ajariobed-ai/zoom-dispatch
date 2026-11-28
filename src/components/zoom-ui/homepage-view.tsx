@@ -1,22 +1,18 @@
 import "./zoom-homepage.css";
 import { HeroSection } from "./hero-section";
-import { TrustStrip } from "./trust-strip";
 import { ServicesSection } from "./services-section";
 import { HowItWorksSection } from "./how-it-works-section";
 import { TrackingExplainerSection } from "./tracking-explainer-section";
 import { VendorCtaSection } from "./vendor-cta-section";
-import { ContactStripSection } from "./contact-strip-section";
 
 export function HomepageView() {
   return (
     <div className="zoom-home">
       <HeroSection />
-      <TrustStrip />
       <ServicesSection />
       <HowItWorksSection />
       <TrackingExplainerSection />
       <VendorCtaSection />
-      <ContactStripSection />
     </div>
   );
 }
