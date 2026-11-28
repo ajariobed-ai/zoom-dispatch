@@ -41,3 +41,15 @@
   .header-navigation .nav-full-label { display: inline; }
   .header-navigation .nav-short-label { display: none; }
 }
+
+@media (width < 768px) and (prefers-reduced-motion: no-preference) {
+  .header-navigation[data-open="true"] {
+    animation: mobile-menu-open 550ms ease-in-out;
+  }
+  .header-navigation:focus-within { animation: none; }
+}
+
+@keyframes mobile-menu-open {
+  from { clip-path: inset(0 0 100%); }
+  to { clip-path: inset(0 0 -1rem); }
+}

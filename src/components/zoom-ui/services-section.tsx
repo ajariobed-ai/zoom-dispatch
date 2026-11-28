@@ -2,7 +2,6 @@ import { DispatchContact } from "@/components/dispatch-contact";
 import Image from "next/image";
 import Link from "next/link";
 
-import { deliveryPrices, naira } from "@/lib/delivery-prices";
 
 export function ServicesSection() {
   const services = [
@@ -70,22 +69,8 @@ export function ServicesSection() {
           <p className="text-sm sm:text-base text-slate-600 mt-2">
             Whether you run an active social commerce brand or need a single package delivered across town, Zoom Dispatch delivers with accountability.
           </p>
+          <Link className="text-link mt-4 inline-block" href="/pricing">View pricing</Link>
         </div>
-
-        <section className="zh-card mb-6" aria-labelledby="delivery-prices-heading">
-          <h3 id="delivery-prices-heading" className="text-lg font-bold text-[#102539]">
-            Delivery prices
-          </h3>
-          <dl className="mt-3 divide-y divide-slate-200">
-            {Object.entries(deliveryPrices).map(([key, { service, fee }]) => (
-              <div key={service} className="flex flex-col gap-1 py-3 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between">
-                <dt className="text-sm text-slate-700">{service}</dt>
-                <dd className="whitespace-nowrap font-bold text-[#102539]">From {naira(fee)}{key === "vendor" ? " per parcel" : ""}</dd>
-              </div>
-            ))}
-          </dl>
-          <Link className="text-link mt-4 inline-block" href="/services">View full services and pricing</Link>
-        </section>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {services.map((svc) => (

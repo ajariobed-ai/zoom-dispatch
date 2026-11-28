@@ -3,7 +3,6 @@ import { AccountTrigger } from "@/components/account-popup";
 import Link from "next/link";
 import { randomUUID } from "node:crypto";
 import { getProfile } from "@/lib/auth";
-import { deliveryPrices, naira } from "@/lib/delivery-prices";
 import { BookingForm } from "./booking-form";
 
 export const metadata = { title: "Send a parcel" };
@@ -18,13 +17,13 @@ export default async function SendParcel({ searchParams }: { searchParams: Promi
       <Link className="text-link" href="/deliveries">My deliveries</Link>
       <BookingForm id={randomUUID()} />
     </> : <div className="form-card">
-      <p>Ring Road from {naira(deliveryPrices.ring.fee)} · Across Benin City from {naira(deliveryPrices.city.fee)}</p>
+      <p><Link className="text-link" href="/pricing">View pricing</Link></p>
       <AccountTrigger className="button" booking>Sign in to request a rider</AccountTrigger>
       <AccountTrigger className="text-link" mode="sign-up" profile="client" booking>Create a customer account</AccountTrigger>
       <AccountArrival query={await searchParams} booking />
     </div>}
     {(!profile || profile === "vendor") && (
-      <p className="my-4"><Link className="text-link" href="/vendors/signup">Vendor batch pickup from {naira(deliveryPrices.vendor.fee)} per parcel</Link></p>
+      <p className="my-4"><Link className="text-link" href="/vendors/signup">Arrange vendor batch pickup</Link></p>
     )}
   </section>;
 }
