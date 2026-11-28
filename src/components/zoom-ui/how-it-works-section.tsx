@@ -1,5 +1,4 @@
 import { DispatchContact } from "@/components/dispatch-contact";
-import Link from "next/link";
 
 export function HowItWorksSection() {
   const steps = [
@@ -82,14 +81,6 @@ export function HowItWorksSection() {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/support" className="zh-btn zh-btn-primary">
-            Contact Dispatch to Book
-          </Link>
-          <Link href="/vendors/signup" className="zh-btn zh-btn-outline-dark">
-            Vendor Sign-up Form
-          </Link>
-        </div>
       </div>
     </section>
   );
