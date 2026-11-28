@@ -8,19 +8,32 @@ body:has(.account-popup[open]) { overflow: hidden; }
   padding: 0;
   border: 0;
   border-radius: 1.25rem;
-  color: #102539;
-  background: white;
+  color: white;
+  color-scheme: dark;
+  background: #102539;
   overflow-y: auto;
   overscroll-behavior: contain;
   box-shadow: 0 24px 80px #07162640;
 }
-.account-popup::backdrop { background: #08192acc; }
+.account-popup::backdrop { background: #08192a45; }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .account-popup {
+    background: rgb(10 29 47 / 82%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+.account-popup .field input { background: #102539; color: white; }
+.account-popup .form-card p { color: #e0eaf0; }
+.account-popup .form-card .error-summary { background: #592e36; color: #fff2ef; }
+.account-popup .text-link { color: #d7f36a; }
+.account-popup :is(button, input:not([type=radio])):focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .account-popup-inner { padding: clamp(1rem, 3vw, 2rem); }
 .account-popup:has(form) { max-width: 32rem; }
-.account-popup .form-card { margin-top: 1rem; border: 0; padding: 0; }
-.account-switch { display: inline-flex; padding: .2rem; background: #edf1f3; border-radius: .65rem; }
+.account-popup .form-card { margin-top: 1rem; border: 0; padding: 0; background: transparent; }
+.account-switch { display: inline-flex; padding: .2rem; background: #071a2a; border-radius: .65rem; }
 .account-switch button, .account-close { min-height: 2.75rem; padding: .45rem .9rem; border-radius: .5rem; font-weight: 650; cursor: pointer; }
-.account-switch button[aria-pressed=true] { color: white; background: #102539; }
+.account-switch button[aria-pressed=true] { color: #102539; background: #d7f36a; }
 .account-close { text-decoration: underline; }
 @media (max-width: 47.99rem) {
   .account-popup, .account-popup:has(form) { inset: auto 0 var(--keyboard-gap, 0px); margin: 0; width: 100%; max-width: 100%; max-height: min(94dvh, var(--visible-height, 94dvh)); border-radius: 1.1rem 1.1rem 0 0; }

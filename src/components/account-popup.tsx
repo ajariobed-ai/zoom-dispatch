@@ -18,7 +18,7 @@ export function AccountTrigger({ children, className, mode = "sign-in", profile,
 export function AccountEntry({ signedIn }: { signedIn: boolean }) {
   const path = usePathname();
   return signedIn ? <SignOutButton />
-    : <AccountTrigger className="header-signup min-h-11" booking={path === "/send"}>Sign up / Sign in</AccountTrigger>;
+    : <AccountTrigger className="header-signup min-h-11" booking={path === "/send"}>Sign up / Login</AccountTrigger>;
 }
 
 export function OpenAccountOnArrival({ mode, profile, booking, created }: Options) {
@@ -84,13 +84,13 @@ function Popup({ initial, onClose }: {initial: Options; onClose: () => void}) {
       <div className="flex items-center justify-between gap-3">
         <div className="account-switch" role="group" aria-label="Account access">
           {(["sign-in","sign-up"] as const).map(m => <button type="button" key={m} aria-pressed={m === mode}
-            onClick={() => { setMode(m); choose(); }}>{m === "sign-in" ? "Sign in" : "Sign up"}</button>)}
+            onClick={() => { setMode(m); choose(); }}>{m === "sign-in" ? "Login" : "Sign up"}</button>)}
         </div>
         <button type="button" className="account-close" onClick={() => dialog.current?.close()}>Close</button>
       </div>
-      <h2 id="account-title" ref={title} tabIndex={-1} className="mt-5 text-2xl font-bold">{form ? name + (action === "sign-in" ? " sign-in" : " sign-up") : "Choose your profile"}</h2>
+      <h2 id="account-title" ref={title} tabIndex={-1} className="mt-5 text-2xl font-bold">{form ? name + (action === "sign-in" ? " login" : " sign-up") : "Choose your profile"}</h2>
       {form ? <>
-        {created && <p role="status">Your account is ready. Sign in to continue.</p>}
+        {created && <p role="status">Your account is ready. Log in to continue.</p>}
         <AccountAuthForm key={profile + action} mode={action} selectedProfile={profile}
           accountType={profile === "client" ? "customer" : "vendor"} next={initial.booking && profile !== "admin" ? "send" : undefined}
           onChoose={choose} onRegistered={() => {setCreated(true); setMode("sign-in");}} />
@@ -98,7 +98,7 @@ function Popup({ initial, onClose }: {initial: Options; onClose: () => void}) {
       </> : <>
         <ProfilePicker mode={mode} selected={profile} onSelect={setProfile} />
         <button className="button mt-5" onClick={() => {if (profile === "admin") setMode("sign-in"); setForm(true);}}>
-          {action === "sign-in" ? "Sign in" : "Sign up"} as {name}
+          {action === "sign-in" ? "Log in" : "Sign up"} as {name}
         </button>
       </>}
     </div>
