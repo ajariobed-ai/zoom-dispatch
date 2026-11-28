@@ -3,7 +3,7 @@ import { deliveryPrices, naira } from "@/lib/delivery-prices";
 import { orderStatuses, statusLabels } from "@/lib/dispatch";
 
 export const metadata = {
-  title: "Services and pricing",
+  title: "Pricing",
   description: "Compare starting prices for Ring Road deliveries, parcels across Benin City, and vendor batch pickups. See how to book and track a delivery.",
 };
 
@@ -13,10 +13,10 @@ const descriptions = {
   vendor: "Arrange recurring collections from your business when you have several customer orders to send.",
 };
 
-export default function ServicesPage() {
+export default function PricingPage() {
   return (
     <div className="wrap py-12 sm:py-16">
-      <h1 className="mb-8 text-4xl font-extrabold sm:text-5xl">Services and pricing</h1>
+      <h1 className="mb-8 text-4xl font-extrabold sm:text-5xl">Pricing</h1>
       <div className="grid gap-4 md:grid-cols-3">
         {(["ring", "city", "vendor"] as const).map(key => {
           const { service, fee } = deliveryPrices[key];

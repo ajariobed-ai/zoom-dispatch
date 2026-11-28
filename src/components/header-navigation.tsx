@@ -6,7 +6,7 @@ import { AccountEntry } from "./account-popup";
 import "./header-navigation.css";
 
 const links = [
-  ["/services", "Services", "Services and pricing"],
+  ["/pricing", "Pricing", "Pricing"],
   ["/areas", "Areas", "Areas"],
   ["/track", "Track", "Track a parcel"],
   ["/faq", "FAQ", "FAQ"],
