@@ -14,11 +14,11 @@ Open Track and enter your order code there. The timeline shows the latest delive
 
 ## How much will it cost?
 
-Call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936) for a quote. Have your pickup and drop-off areas, nearby landmarks, and a general description of the parcel ready.
+See the Pricing page at https://zoom-dispatch-two.vercel.app/pricing for starting prices. For a route-specific quote, call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936). Have your pickup and drop-off areas, nearby landmarks, and a general description of the parcel ready.
 
 ## How do I send a package?
 
-Call 0911 405 3936 or [Chat on WhatsApp](https://wa.me/2349114053936) to arrange a pickup. Prepare the pickup and drop-off details, a clear landmark and reachable contact number at each stop, and a brief parcel description. Vendors can use Vendor sign-up to enquire about recurring pickups.
+Start a booking on the Send a Parcel page at https://zoom-dispatch-two.vercel.app/send. Prepare the pickup and drop-off details, a clear landmark and reachable contact number at each stop, and a brief parcel description. Vendors can use Vendor sign-up to enquire about recurring pickups.
 
 ## Can I pay on delivery?
 
