@@ -32,9 +32,9 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
       if (response.status === 429) setError("Too many attempts. Wait a minute and try again.");
       else if (response.status >= 500) setError("Account access is temporarily unavailable. Try again shortly.");
       else if (!signingUp && response.status === 403 && (await response.json()).code === "PROFILE_MISMATCH") {
-        setError("This account belongs to a different profile. Choose your registered profile to sign in.");
+        setError("This account belongs to a different profile. Choose your registered profile to log in.");
       }
-      else if (signingUp) setError("We couldn’t create your account. Check the details or sign in if you already registered.");
+      else if (signingUp) setError("We couldn’t create your account. Check the details or log in if you already registered.");
       else setError("Check your email and password and try again.");
     } catch {
       setError("We couldn’t reach the account service. Try again.");
@@ -62,7 +62,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
         </div>
       </div>
       <button className="button" type="submit" disabled={!ready || pending}>
-        {signingUp ? (pending ? "Creating account…" : "Create account") : (pending ? "Signing in…" : "Sign in")}
+        {signingUp ? (pending ? "Creating account…" : "Sign up") : (pending ? "Logging in…" : "Log in")}
       </button>
     </form>
   );
