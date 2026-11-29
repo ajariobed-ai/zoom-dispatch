@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next, onChoose, onRegistered }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin"; next?: "send"; onChoose: () => void; onRegistered: () => void }) {
+export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next, onChoose, onRegistered }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin"; next?: "send"; onChoose?: () => void; onRegistered?: () => void }) {
   const signingUp = mode === "sign-up";
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -25,14 +25,15 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
         }),
       });
       if (response.ok) {
-        if (signingUp) onRegistered();
+        if (signingUp) onRegistered?.();
+        else if (selectedProfile === "admin") window.location.replace("/owner");
         else window.location.replace(next === "send" ? "/send" : "/account");
         return;
       }
       if (response.status === 429) setError("Too many attempts. Wait a minute and try again.");
       else if (response.status >= 500) setError("Account access is temporarily unavailable. Try again shortly.");
       else if (!signingUp && response.status === 403 && (await response.json()).code === "PROFILE_MISMATCH") {
-        setError("This account belongs to a different profile. Choose your registered profile to log in.");
+        setError(selectedProfile === "admin" ? "This account doesn’t have staff access." : "This account belongs to a different profile. Choose your registered profile to log in.");
       }
       else if (signingUp) setError("We couldn’t create your account. Check the details or log in if you already registered.");
       else setError("Check your email and password and try again.");
@@ -44,7 +45,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
 
   return (
     <form className="form-card" method="post" onSubmit={submit} aria-busy={pending}>
-      {error && <p className="error-summary" role="alert">{error} {!signingUp && <button type="button" className="text-link" onClick={onChoose}>Choose profile</button>}</p>}
+      {error && <p className="error-summary" role="alert">{error} {!signingUp && onChoose && <button type="button" className="text-link" onClick={onChoose}>Choose profile</button>}</p>}
       <div className="field-grid">
         {signingUp && <div className="field">
           <label htmlFor="account-name">Your name</label>

@@ -31,6 +31,6 @@ export const getOwner = cache(async function getOwner() {
 
 export async function requireOwner() {
   const owner = await getOwner();
-  if (!owner) redirect(await getUser() ? "/account" : "/sign-in");
+  if (!owner) redirect(await getUser() ? "/account" : "/owner/login");
   return owner;
 }
