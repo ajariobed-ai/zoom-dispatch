@@ -1,13 +1,32 @@
 import { getAuth } from "@/lib/auth";
 
+import { verificationRequired } from "@/lib/verification-email.mjs";
+
 const getEndpoints = new Set(["/api/auth/get-session"]);
 const postEndpoints = new Set(["/api/auth/sign-in/email", "/api/auth/sign-up/email", "/api/auth/sign-out"]);
 
-function handle(request: Request, allowed: Set<string>) {
-  if (!allowed.has(new URL(request.url).pathname)) {
+async function handle(request: Request, allowed: Set<string>) {
+  const path = new URL(request.url).pathname;
+  const verificationEndpoint = verificationRequired() && (request.method === "GET"
+    ? path === "/api/auth/verify-email" : path === "/api/auth/send-verification-email");
+  if (!allowed.has(path) && !verificationEndpoint) {
     return new Response(null, { status: 404 });
   }
-  return getAuth().handler(request);
+  if (path === "/api/auth/send-verification-email") {
+    // Handle resend anonymously, even when the browser holds an old session.
+    const headers = new Headers(request.headers);
+    headers.delete("cookie");
+    request = new Request(request, { headers });
+  }
+  const response = await getAuth().handler(request);
+  if (verificationRequired() && path === "/api/auth/sign-up/email" && response.ok) {
+    response.headers.set("X-Verify-Email", "required");
+  }
+  if (path === "/api/auth/send-verification-email" && response.status >= 500) {
+    // Give the same public response for delivery failures and unknown accounts.
+    return Response.json({ status: true });
+  }
+  return response;
 }
 
 export function GET(request: Request) {

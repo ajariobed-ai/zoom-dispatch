@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSessionCookie } from "better-auth/cookies";
 import { getAccountProfile } from "./account-profile.mjs";
+import { verificationRequired } from "./verification-email.mjs";
 import { createAuth } from "./auth-config.mjs";
 import { getDatabase } from "./db";
 
@@ -17,6 +18,7 @@ export const getUser = cache(async function getUser() {
   const requestHeaders = await headers();
   if (!getSessionCookie(requestHeaders)) return null;
   const session = await getAuth().api.getSession({ headers: requestHeaders });
+  if (verificationRequired() && !session?.user.emailVerified) return null;
   return session?.user ?? null;
 });
 

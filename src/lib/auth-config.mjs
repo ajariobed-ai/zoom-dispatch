@@ -1,4 +1,5 @@
 import { getAccountProfile } from "./account-profile.mjs";
+import { verificationRequired, sendVerificationEmail } from "./verification-email.mjs";
 import { z } from "zod";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
@@ -21,7 +22,18 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
       },
     },
     appName: "Zoom Dispatch",
+    emailVerification: verificationRequired() ? {
+      expiresIn: 3600,
+      sendOnSignUp: true,
+      sendOnSignIn: true,
+      autoSignInAfterVerification: false,
+      sendVerificationEmail,
+      beforeEmailVerification: async (user) => {
+        await database.query('DELETE FROM "session" WHERE "userId" = $1', [user.id]);
+      },
+    } : undefined,
     emailAndPassword: {
+      requireEmailVerification: verificationRequired(),
       enabled: true,
       autoSignIn: false,
       minPasswordLength: 12,
@@ -56,6 +68,7 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
       storage: "database",
       customRules: {
         "/sign-in/email": { window: 60, max: 6 },
+        "/send-verification-email": { window: 60, max: 2 },
         "/sign-up/email": { window: 60, max: 5 },
       },
     },
