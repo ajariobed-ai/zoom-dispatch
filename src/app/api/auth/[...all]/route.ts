@@ -8,7 +8,7 @@ const postEndpoints = new Set(["/api/auth/sign-in/email", "/api/auth/sign-up/ema
 async function handle(request: Request, allowed: Set<string>) {
   const path = new URL(request.url).pathname;
   const verificationEndpoint = verificationRequired() && (request.method === "GET"
-    ? path === "/api/auth/verify-email" : path === "/api/auth/send-verification-email");
+    ? path === "/api/auth/verify-email" : ["/api/auth/send-verification-email", "/api/auth/request-password-reset", "/api/auth/reset-password"].includes(path));
   if (!allowed.has(path) && !verificationEndpoint) {
     return new Response(null, { status: 404 });
   }
@@ -22,7 +22,7 @@ async function handle(request: Request, allowed: Set<string>) {
   if (verificationRequired() && path === "/api/auth/sign-up/email" && response.ok) {
     response.headers.set("X-Verify-Email", "required");
   }
-  if (path === "/api/auth/send-verification-email" && response.status >= 500) {
+  if (["/api/auth/send-verification-email", "/api/auth/request-password-reset"].includes(path) && response.status >= 500) {
     // Give the same public response for delivery failures and unknown accounts.
     return Response.json({ status: true });
   }
