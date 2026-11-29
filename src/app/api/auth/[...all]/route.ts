@@ -12,6 +12,12 @@ async function handle(request: Request, allowed: Set<string>) {
   if (!allowed.has(path) && !verificationEndpoint) {
     return new Response(null, { status: 404 });
   }
+  if (path === "/api/auth/send-verification-email") {
+    // Handle resend anonymously, even when the browser holds an old session.
+    const headers = new Headers(request.headers);
+    headers.delete("cookie");
+    request = new Request(request, { headers });
+  }
   const response = await getAuth().handler(request);
   if (verificationRequired() && path === "/api/auth/sign-up/email" && response.ok) {
     response.headers.set("X-Verify-Email", "required");

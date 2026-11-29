@@ -22,7 +22,6 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
     try {
       const response = await fetch("/api/auth/send-verification-email", {
         method: "POST",
-        credentials: "omit",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: verificationEmail, callbackURL }),
       });
