@@ -3,17 +3,30 @@ export function verificationRequired() {
 }
 
 export async function sendVerificationEmail({ user, url }) {
+  return sendAccountEmail(user.email, url, false);
+}
+
+export function sendClientResetEmail({ user, token, url }) {
+  const link = new URL("/reset-password", process.env.BETTER_AUTH_URL);
+  const callback = new URL(url).searchParams.get("callbackURL");
+  if (callback === "/reset-password?next=send") link.searchParams.set("next", "send");
+  link.hash = new URLSearchParams({ token }).toString();
+  return sendAccountEmail(user.email, link.href, true);
+}
+
+async function sendAccountEmail(recipient, url, reset) {
   const inbox = process.env.VERIFICATION_TEST_INBOX?.trim().toLowerCase();
   if (process.env.VERCEL_ENV === "preview" && !inbox) {
     throw new Error("Configure the preview verification inbox.");
   }
-  if (inbox && user.email.toLowerCase() !== inbox) return;
+  if (inbox && recipient.toLowerCase() !== inbox) return;
 
   const link = new URL(url).href;
   const escaped = link.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
-  const subject = "Verify your Zoom Dispatch email";
-  const text = `Verify your email to log in to Zoom Dispatch. This link expires in one hour.\n\n${link}\n\nIf you didn't request this, you can ignore this email.`;
-  const html = `<h1>Verify your Zoom Dispatch email</h1><p>Confirm your address to log in. This link expires in one hour.</p><p><a href="${escaped}">Verify my email</a></p><p>If you didn’t request this, you can ignore this email.</p>`;
+  const subject = reset ? "Reset your Zoom Dispatch password" : "Verify your Zoom Dispatch email";
+  const message = reset ? "Choose a new password for your client account. This link expires in 30 minutes." : "Confirm your address to log in. This link expires in one hour.";
+  const text = `${message}\n\n${link}\n\nIf you didn't request this, you can ignore this email.`;
+  const html = `<h1>${subject}</h1><p>${message}</p><p><a href="${escaped}">${reset ? "Reset my password" : "Verify my email"}</a></p><p>If you didn’t request this, you can ignore this email.</p>`;
 
   const provider = process.env.VERIFICATION_EMAIL_PROVIDER || "resend";
   if (provider === "brevo") {
@@ -25,7 +38,7 @@ export async function sendVerificationEmail({ user, url }) {
       connectionTimeout: 10000, socketTimeout: 20000,
       auth: { user: userName, pass },
     });
-    await transport.sendMail({ from: { name: "Zoom Dispatch", address }, to: user.email, subject, text, html });
+    await transport.sendMail({ from: { name: "Zoom Dispatch", address }, to: recipient, subject, text, html });
     return;
   }
   if (provider !== "resend") throw new Error("Unknown verification email provider.");
@@ -34,7 +47,7 @@ export async function sendVerificationEmail({ user, url }) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [user.email], subject, text, html }),
+    body: JSON.stringify({ from, to: [recipient], subject, text, html }),
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error("Resend delivery failed (HTTP " + response.status + ").");

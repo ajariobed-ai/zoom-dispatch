@@ -1,5 +1,5 @@
 import { getAccountProfile } from "./account-profile.mjs";
-import { verificationRequired, sendVerificationEmail } from "./verification-email.mjs";
+import { verificationRequired, sendVerificationEmail, sendClientResetEmail } from "./verification-email.mjs";
 import { z } from "zod";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
@@ -36,6 +36,13 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
       requireEmailVerification: verificationRequired(),
       enabled: true,
       autoSignIn: false,
+      resetPasswordTokenExpiresIn: 30 * 60,
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: async (data) => {
+        if (data.user.emailVerified && await getAccountProfile(database, data.user.id) === "client") {
+          await sendClientResetEmail(data);
+        }
+      },
       minPasswordLength: 12,
     },
     databaseHooks: {
@@ -68,6 +75,8 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
       storage: "database",
       customRules: {
         "/sign-in/email": { window: 60, max: 6 },
+        "/request-password-reset": { window: 60, max: 2 },
+        "/reset-password": { window: 60, max: 5 },
         "/send-verification-email": { window: 60, max: 2 },
         "/sign-up/email": { window: 60, max: 5 },
       },

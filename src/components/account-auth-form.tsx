@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next, onChoose, onRegistered }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin"; next?: "send"; onChoose?: () => void; onRegistered?: () => void }) {
+  const [recover, setRecover] = useState(false);
+  const [address, setAddress] = useState("");
   const signingUp = mode === "sign-up";
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -42,6 +44,15 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
     setPending(true);
     setError("");
     try {
+      if (recover) {
+        const response = await fetch("/api/auth/request-password-reset", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, redirectTo: next === "send" ? "/reset-password?next=send" : "/reset-password" }),
+        });
+        if (response.ok) setNotice("If there’s a verified account for this email, we’ll send a reset link.");
+        else setError(response.status === 429 ? "Wait a minute before requesting another link." : "Please try again shortly.");
+        return;
+      }
       const response = await fetch(`/api/auth/${mode}/email`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(!signingUp && selectedProfile ? { "x-dispatch-profile": selectedProfile } : {}) },
@@ -90,6 +101,8 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
   return (
     <form className="form-card" method="post" onSubmit={submit} aria-busy={pending}>
       {error && <p className="error-summary" role="alert">{error} {!signingUp && onChoose && <button type="button" className="text-link" onClick={onChoose}>Choose profile</button>}</p>}
+      {recover && <h3 className="text-xl font-bold">Reset your password</h3>}
+      {recover && notice && <p role="status">{notice}</p>}
       <div className="field-grid">
         {signingUp && <div className="field">
           <label htmlFor="account-name">Your name</label>
@@ -97,18 +110,20 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
         </div>}
         <div className="field">
           <label htmlFor="email">Email</label>
-          <input id="email" name="email" type="email" autoComplete="username" maxLength={254} required />
+          <input id="email" name="email" value={address} onChange={e => {setAddress(e.target.value); setNotice("");}} type="email" autoComplete="username" maxLength={254} required />
         </div>
-        <div className="field">
+        {!recover && <div className="field">
           <label htmlFor="password">Password</label>
           <input id="password" name="password" type="password" autoComplete={signingUp ? "new-password" : "current-password"}
             minLength={signingUp ? 12 : undefined} maxLength={128} aria-describedby={signingUp ? "account-password-hint" : undefined} required />
           {signingUp && <p id="account-password-hint">Use at least 12 characters.</p>}
-        </div>
+          {!signingUp && selectedProfile === "client" && <button type="button" className="text-link w-fit" onClick={() => {setError(""); setRecover(true);}}>Forgot password?</button>}
+        </div>}
       </div>
       <button className="button" type="submit" disabled={!ready || pending}>
-        {signingUp ? (pending ? "Creating account…" : "Sign up") : (pending ? "Logging in…" : "Log in")}
+        {recover ? "Send reset link" : signingUp ? (pending ? "Creating account…" : "Sign up") : (pending ? "Logging in…" : "Log in")}
       </button>
+      {recover && <button type="button" className="text-link ml-4" onClick={() => {setNotice(""); setError(""); setRecover(false);}}>Back to login</button>}
     </form>
   );
 }
