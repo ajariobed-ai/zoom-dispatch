@@ -55,9 +55,9 @@ export function HeaderNavigation({ signedIn }: { signedIn: boolean }) {
           <span className="nav-short-label">{desktop}</span><span className="nav-full-label">{mobile}</span>
         </Link>)}
       </nav>
-      <nav className="header-account" aria-label="Account" onClick={() => { if (!signedIn) setOpen(false); }}>
-        <AccountEntry signedIn={signedIn} />
-      </nav>
     </div>
+    <nav className="header-account" aria-label="Account">
+      <AccountEntry signedIn={signedIn} />
+    </nav>
   </>;
 }

@@ -73,7 +73,7 @@
   --header-height: calc(3.75rem + 1px);
   position: relative;
   display: grid;
-  align-items: center;
+  grid-template-rows: minmax(12rem, 1fr) auto;
   min-height: calc(100dvh - var(--header-height));
   color: white;
   background: var(--zh-navy-deep);
@@ -81,43 +81,60 @@
 
 .zh-hero-photo {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 68%;
+  grid-row: 1 / 2;
+  inset: 0 0 -3rem;
+  overflow: hidden;
 }
 
 .zh-hero-photo img {
-  object-position: 41% top;
+  object-position: 42% top;
 }
 
 .zh-hero-photo::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to right, var(--zh-navy-deep), rgb(11 27 43 / 92%) 28%, transparent 75%);
+  background:
+    linear-gradient(to top, var(--zh-navy-deep), transparent 45%),
+    linear-gradient(to right, rgb(11 27 43 / 75%), transparent 68%);
 }
 
 .zh-hero-content {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 61%);
+  grid-row: 2;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   justify-items: start;
-  padding-block: 2rem;
+  width: calc(100% - 40px);
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+@media (width < 48rem) {
+  .zh-hero-photo img { scale: 1.35; transform-origin: left top; }
 }
 
 @media (min-width: 48rem) {
   .zh-hero {
     --header-height: calc(4.5rem + 1px);
+    grid-template-rows: auto;
+    align-items: center;
   }
 
   .zh-hero-photo {
+    inset: 0 0 0 auto;
     width: 60%;
   }
+
+  .zh-hero-photo img { object-position: 41% top; }
 
   .zh-hero-photo::after {
     background: linear-gradient(to right, var(--zh-navy-deep), transparent 38%);
   }
 
   .zh-hero-content {
+    grid-row: 1;
+    width: min(100% - 2rem, 72rem);
     grid-template-columns: minmax(0, 48%);
     padding-block: clamp(3rem, 7vw, 7rem);
   }
@@ -140,6 +157,24 @@
   line-height: 1.5;
   color: #cfdce7;
   max-width: 44ch;
+}
+
+.zh-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: 1rem;
+}
+
+.zh-hero-actions .zh-btn {
+  padding-inline: clamp(.75rem, 3vw, 1.35rem);
+}
+
+@media (width < 48rem) and (height <= 640px) {
+  .zh-hero { grid-template-rows: minmax(5.5rem, 1fr) auto; }
+  .zh-hero-content { width: calc(100% - 2rem); }
+  .zh-hero-title { margin-block: .65rem; font-size: clamp(1.875rem, 6.5vw, 2.15rem); }
+  .zh-hero-subtitle { font-size: .875rem; }
 }
 
 /* Action Buttons */
