@@ -7,6 +7,7 @@ import { getUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/db";
 import { addressSchema } from "@/lib/dispatch";
 import { deliveryPrices } from "@/lib/delivery-prices";
+import { parseOrderCode } from "@/lib/tracking";
 
 export async function submitRequest(id: string, _state: string, form: FormData) {
   const user = await getUser();
@@ -22,12 +23,40 @@ export async function submitRequest(id: string, _state: string, form: FormData) 
   if (!dropoff.success) return "Drop-off: " + dropoff.error.issues[0].message;
   if (!details.success) return "Check your delivery service, recipient name and parcel description.";
   const { category, recipient, parcel } = details.data;
+  const retryMessage = "We couldn’t save your booking and tracking code. Please try again.";
   try {
-    await getDatabase().query(`
-      INSERT INTO rider_requests (id,user_id,category,starting_fee,pickup,dropoff,recipient,parcel)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING
-    `, [id,user.id,category,deliveryPrices[category].fee,pickup.data,dropoff.data,recipient,parcel]);
-  } catch { return "Your request couldn’t be saved. Please try again."; }
+    const connection = await getDatabase().connect();
+    try {
+      await connection.query("BEGIN ISOLATION LEVEL READ COMMITTED");
+      await connection.query(`
+        INSERT INTO rider_requests (id,user_id,category,starting_fee,pickup,dropoff,recipient,parcel)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING
+      `, [id,user.id,category,deliveryPrices[category].fee,pickup.data,dropoff.data,recipient,parcel]);
+
+      // The AFTER INSERT trigger's updates are visible to a separate statement.
+      const { rows } = await connection.query<{ order_code: string }>(`
+        SELECT o.order_code
+        FROM rider_requests r JOIN orders o ON o.id = r.order_id
+        WHERE r.id = $1 AND r.user_id = $2 AND r.status = 'accepted'
+          AND EXISTS (
+            SELECT 1 FROM status_updates s
+            WHERE s.order_id = o.id AND s.status = 'order_received'
+          )
+      `, [id, user.id]);
+      const code = rows[0]?.order_code;
+      if (!code || parseOrderCode(code) !== code) {
+        throw new Error("Booking has no trackable order.");
+      }
+      await connection.query("COMMIT");
+    } catch (error) {
+      await connection.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      connection.release();
+    }
+  } catch {
+    return retryMessage;
+  }
   revalidatePath("/deliveries");
   revalidatePath("/owner");
   revalidatePath("/owner/orders");

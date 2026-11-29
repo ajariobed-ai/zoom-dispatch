@@ -1,7 +1,7 @@
--- Run the backfill and install the booking trigger under the same writer lock.
+-- Install or restore the trigger without confirming existing requests.
 LOCK TABLE rider_requests IN SHARE ROW EXCLUSIVE MODE;
 
-CREATE FUNCTION create_booked_order() RETURNS trigger LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION create_booked_order() RETURNS trigger LANGUAGE plpgsql AS $$
 DECLARE
   booked_order uuid;
 BEGIN
@@ -21,9 +21,8 @@ END;
 $$;
 
 -- AFTER INSERT fires only for the winning insert on an idempotency-key conflict.
+DROP TRIGGER IF EXISTS book_customer_order ON rider_requests;
 CREATE TRIGGER book_customer_order
 AFTER INSERT OR UPDATE OF status ON rider_requests
 FOR EACH ROW WHEN (NEW.status = 'pending')
 EXECUTE FUNCTION create_booked_order();
-
-UPDATE rider_requests SET status = 'pending' WHERE status = 'pending';
