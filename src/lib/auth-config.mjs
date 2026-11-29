@@ -1,4 +1,5 @@
 import { getAccountProfile } from "./account-profile.mjs";
+import { z } from "zod";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
 
@@ -10,7 +11,15 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
     database,
     secret,
     baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-    user: { additionalFields: { accountType: { type: ["vendor", "customer"], required: false } } },
+    user: {
+      additionalFields: {
+        accountType: {
+          type: ["vendor", "customer"],
+          required: false,
+          validator: { input: z.enum(["vendor", "customer"]) },
+        },
+      },
+    },
     appName: "Zoom Dispatch",
     emailAndPassword: {
       enabled: true,
