@@ -24,6 +24,7 @@ const stageDescriptions: Record<OrderStatus, string> = {
 export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingViewProps) {
   const isLoading = state.status === "loading";
   const isFound = state.status === "found";
+  const isInvalidFormat = state.status === "invalid_format";
   const isUnknown = state.status === "unknown";
   const isError = state.status === "error";
   const input = useRef<HTMLInputElement>(null);
@@ -70,7 +71,8 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
                 spellCheck={false}
                 maxLength={64}
                 required
-                aria-describedby="tracking-code-hint"
+                aria-invalid={isInvalidFormat || undefined}
+                aria-describedby={isInvalidFormat ? "tracking-code-error" : "tracking-code-hint"}
                 onChange={(e) => onCodeChange(e.target.value)}
               />
               {code && !isLoading && (
@@ -84,9 +86,15 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
                 </button>
               )}
             </div>
-            <p id="tracking-code-hint" className="text-[11px] text-slate-500 mt-1.5">
-              Enter the full order code, starting with <strong>ZD-</strong>.
-            </p>
+            {isInvalidFormat ? (
+              <p id="tracking-code-error" role="alert" className="mt-1.5 text-xs text-rose-800">
+                Enter the full order code. It starts with <strong>ZD-</strong> followed by 20 characters, using digits 0–9 and letters A–F.
+              </p>
+            ) : (
+              <p id="tracking-code-hint" className="text-[11px] text-slate-500 mt-1.5">
+                Enter the full order code, starting with <strong>ZD-</strong>.
+              </p>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5">
