@@ -14,7 +14,7 @@ export type TrackingResult = {
 };
 
 export type TrackingState =
-  | { status: "idle" | "loading" | "unknown" }
+  | { status: "idle" | "loading" | "invalid_format" | "unknown" }
   | { status: "found"; result: TrackingResult }
   | { status: "error"; message: string };
 

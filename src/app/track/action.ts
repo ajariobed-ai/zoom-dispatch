@@ -7,7 +7,7 @@ import { parseOrderCode, type TrackingState } from "@/lib/tracking";
 
 export async function lookupOrder(input: string): Promise<TrackingState> {
   const code = parseOrderCode(input);
-  if (!code) return { status: "unknown" };
+  if (!code) return { status: "invalid_format" };
 
   try {
     if (!await allowPublicRequest("tracking")) {
