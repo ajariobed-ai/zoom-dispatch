@@ -117,7 +117,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
           <input id="password" name="password" type="password" autoComplete={signingUp ? "new-password" : "current-password"}
             minLength={signingUp ? 12 : undefined} maxLength={128} aria-describedby={signingUp ? "account-password-hint" : undefined} required />
           {signingUp && <p id="account-password-hint">Use at least 12 characters.</p>}
-          {!signingUp && selectedProfile === "client" && <button type="button" className="text-link w-fit" onClick={() => {setError(""); setRecover(true);}}>Forgot password?</button>}
+          {!signingUp && (selectedProfile === "client" || selectedProfile === "vendor") && <button type="button" className="text-link w-fit" onClick={() => {setError(""); setRecover(true);}}>Forgot password?</button>}
         </div>}
       </div>
       <button className="button" type="submit" disabled={!ready || pending}>

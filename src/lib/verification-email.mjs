@@ -6,8 +6,9 @@ export async function sendVerificationEmail({ user, url }) {
   return sendAccountEmail(user.email, url, false);
 }
 
-export function sendClientResetEmail({ user, token, url }) {
+export function sendAccountResetEmail({ user, token, url }, profile) {
   const link = new URL("/reset-password", process.env.BETTER_AUTH_URL);
+  link.searchParams.set("profile", profile);
   const callback = new URL(url).searchParams.get("callbackURL");
   if (callback === "/reset-password?next=send") link.searchParams.set("next", "send");
   link.hash = new URLSearchParams({ token }).toString();
@@ -24,7 +25,7 @@ async function sendAccountEmail(recipient, url, reset) {
   const link = new URL(url).href;
   const escaped = link.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   const subject = reset ? "Reset your Zoom Dispatch password" : "Verify your Zoom Dispatch email";
-  const message = reset ? "Choose a new password for your client account. This link expires in 30 minutes." : "Confirm your address to log in. This link expires in one hour.";
+  const message = reset ? "Choose a new password for your Zoom Dispatch account. This link expires in 30 minutes." : "Confirm your address to log in. This link expires in one hour.";
   const text = `${message}\n\n${link}\n\nIf you didn't request this, you can ignore this email.`;
   const html = `<h1>${subject}</h1><p>${message}</p><p><a href="${escaped}">${reset ? "Reset my password" : "Verify my email"}</a></p><p>If you didn’t request this, you can ignore this email.</p>`;
 

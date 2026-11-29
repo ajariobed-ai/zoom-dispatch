@@ -13,7 +13,9 @@ export default function ResetPasswordPage() {
   useEffect(() => {
     const url = new URL(window.location.href);
     setToken(new URLSearchParams(url.hash.slice(1)).get("token") ?? "");
-    if (url.searchParams.get("next") === "send") setLogin("/sign-in?profile=client&next=send");
+    const params = new URLSearchParams({ profile: url.searchParams.get("profile") === "vendor" ? "vendor" : "client" });
+    if (url.searchParams.get("next") === "send") params.set("next", "send");
+    setLogin("/sign-in?" + params);
     setReady(true);
   }, []);
 

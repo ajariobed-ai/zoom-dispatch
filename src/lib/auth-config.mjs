@@ -1,5 +1,5 @@
 import { getAccountProfile } from "./account-profile.mjs";
-import { verificationRequired, sendVerificationEmail, sendClientResetEmail } from "./verification-email.mjs";
+import { verificationRequired, sendVerificationEmail, sendAccountResetEmail } from "./verification-email.mjs";
 import { z } from "zod";
 import { betterAuth } from "better-auth";
 import { APIError } from "better-auth/api";
@@ -39,8 +39,10 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
       resetPasswordTokenExpiresIn: 30 * 60,
       revokeSessionsOnPasswordReset: true,
       sendResetPassword: async (data) => {
-        if (data.user.emailVerified && await getAccountProfile(database, data.user.id) === "client") {
-          await sendClientResetEmail(data);
+        if (!data.user.emailVerified) return;
+        const profile = await getAccountProfile(database, data.user.id);
+        if (profile === "client" || profile === "vendor") {
+          await sendAccountResetEmail(data, profile);
         }
       },
       minPasswordLength: 12,
