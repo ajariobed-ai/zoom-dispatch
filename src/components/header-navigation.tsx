@@ -54,6 +54,11 @@ export function HeaderNavigation({ signedIn }: { signedIn: boolean }) {
         {links.map(([href, desktop, mobile]) => <Link key={href} href={href} onClick={() => setOpen(false)}>
           <span className="nav-short-label">{desktop}</span><span className="nav-full-label">{mobile}</span>
         </Link>)}
+        {signedIn && (
+          <Link className="whitespace-nowrap" href="/deliveries" onClick={() => setOpen(false)}>
+            My deliveries
+          </Link>
+        )}
       </nav>
     </div>
     <nav className="header-account" aria-label="Account">
