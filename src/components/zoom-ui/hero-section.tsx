@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export function HeroSection() {
   return (
@@ -26,6 +27,10 @@ export function HeroSection() {
           Doorstep deliveries and scheduled vendor pickups built around the
           Benin landmarks you know, with phone support when you need a delivery update.
         </p>
+        <div className="zh-hero-actions">
+          <Link className="zh-btn zh-btn-primary" href="/send">Send a parcel</Link>
+          <Link className="zh-btn zh-btn-secondary" href="/track">Track a parcel</Link>
+        </div>
       </div>
     </section>
   );
