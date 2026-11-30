@@ -1,5 +1,3 @@
-import { DispatchContact } from "@/components/dispatch-contact";
-
 export function HowItWorksSection() {
   const steps = [
     {
@@ -10,8 +8,17 @@ export function HowItWorksSection() {
     },
     {
       num: "02",
-      title: "Book & Rider Assignment",
-      desc: <>To arrange a delivery, contact dispatch. <DispatchContact /> Vendors can register their business to discuss recurring pickups.</>,
+      title: "Book a delivery",
+      desc: (
+        <>
+          <span className="block">
+            <strong>Book online</strong> for one pickup and one recipient. Sign in to book. Your tracking code will appear in <strong>My deliveries</strong>.
+          </span>
+          <span className="mt-2 block">
+            Contact dispatch for larger deliveries, multiple stops, a quote, or help booking.
+          </span>
+        </>
+      ),
       tag: "Order code generated",
     },
     {
@@ -65,11 +72,6 @@ export function HowItWorksSection() {
               {i === 0 && (
                 <div className="mt-5 pt-3 border-t border-slate-200/70 text-[11px] text-slate-500">
                   💡 <span className="font-semibold text-slate-700">Tip:</span> Clear landmarks help the rider find each stop.
-                </div>
-              )}
-              {i === 1 && (
-                <div className="mt-5 pt-3 border-t border-slate-200/70 text-[11px] text-slate-500">
-                  📦 <span className="font-semibold text-slate-700">Vendors:</span> Register once to schedule recurring pickups easily.
                 </div>
               )}
               {i === 2 && (
