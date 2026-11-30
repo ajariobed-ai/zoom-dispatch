@@ -27,6 +27,7 @@ export default async function OwnerOrdersPage({ searchParams }: { searchParams: 
               <span className="owner-status" data-status={order.status}>{statusLabels[order.status]}</span>
             </div>
             <dl className="owner-details">
+              {order.dispatch_status && <div><dt>Dispatch</dt><dd>{order.dispatch_status}</dd></div>}
               <div><dt>Vendor</dt><dd>{order.business_name ?? "Direct order"}</dd></div>
               <div><dt>Pickup</dt><dd>{order.pickup_area ?? "Area unavailable"}</dd></div>
               <div><dt>Drop-off</dt><dd>{order.dropoff_area ?? "Area unavailable"}</dd></div>

@@ -81,10 +81,17 @@ export async function getApprovedVendors() {
 }
 
 export async function getOrderPage(page: number) {
-  return (await getDatabase().query<OrderSummary>(`
+  return (await getDatabase().query<OrderSummary & {dispatch_status:string|null}>(`
     SELECT o.id, o.order_code, v.business_name, o.pickup_address->>'area' AS pickup_area,
-           o.dropoff_address->>'area' AS dropoff_area, o.rider_name, o.status, o.created_at
+           o.dropoff_address->>'area' AS dropoff_area, o.rider_name, o.status, o.created_at,
+           CASE WHEN o.status='order_received' AND q.waiting THEN
+             CASE WHEN NOT p.enabled THEN 'Pilot paused'
+               WHEN j.id IS NOT NULL THEN 'Offer pending' ELSE 'Waiting for rider' END
+           END AS dispatch_status
     FROM orders o LEFT JOIN vendors v ON v.id = o.vendor_id
+    LEFT JOIN dispatch_queue q ON q.order_id=o.id
+    LEFT JOIN dispatch_pilot p ON p.singleton
+    LEFT JOIN rider_jobs j ON j.order_id=o.id AND j.state='offered' AND j.expires_at > clock_timestamp()
     ORDER BY o.created_at DESC, o.id DESC LIMIT $1 OFFSET $2
   `, [pageSize + 1, (page - 1) * pageSize])).rows;
 }

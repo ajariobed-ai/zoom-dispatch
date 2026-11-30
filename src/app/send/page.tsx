@@ -1,6 +1,7 @@
 import { AccountArrival, type AccountQuery } from "@/components/account-arrival";
 import { AccountTrigger } from "@/components/account-popup";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
 import { getProfile } from "@/lib/auth";
 import { BookingForm } from "./booking-form";
@@ -9,6 +10,7 @@ export const metadata = { title: "Send a parcel" };
 
 export default async function SendParcel({ searchParams }: { searchParams: Promise<AccountQuery> }) {
   const profile = await getProfile();
+  if (profile === "rider" || profile === "rider-disabled") redirect("/rider");
   return <section className="wrap form-page form-page-narrow">
     <div className="form-intro">
       <h1>Send a parcel</h1>
