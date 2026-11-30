@@ -1,35 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
+import scene from "./motorcycle.module.css";
+import { Motorcycle } from "./motorcycle";
 
 export function HeroSection() {
   return (
-    <section className="zh-hero" aria-labelledby="hero-heading">
-      <div className="zh-hero-photo">
-        <Image
-          src="/images/hero.webp"
-          alt="A parcel courier preparing for a pickup in Benin City"
-          fill
-          loading="eager"
-          fetchPriority="high"
-          sizes="(min-width: 48rem) 60vw, 100vw"
-          className="object-cover object-top"
-        />
-      </div>
-      <div className="zoom-wrap zh-hero-content">
-        <span className="zh-badge zh-badge-lime">
-          <span className="zh-badge-dot" aria-hidden="true" />
-          Ring Road · Benin City
-        </span>
-        <h1 id="hero-heading" className="zh-hero-title">
-          Fast, dependable parcel dispatch in <span>Benin City</span>.
-        </h1>
-        <p className="zh-hero-subtitle">
-          Doorstep deliveries and scheduled vendor pickups built around the
-          Benin landmarks you know, with phone support when you need a delivery update.
-        </p>
-        <div className="zh-hero-actions">
-          <Link className="zh-btn zh-btn-primary" href="/send">Send a parcel</Link>
-          <Link className="zh-btn zh-btn-secondary" href="/track">Track a parcel</Link>
+    <section className={scene.journey} aria-labelledby="delivery-heading">
+      <div className={scene.frame}>
+        <Image className={scene.street} src="/images/ring-road-street.webp" alt="" fill sizes="100vw" priority />
+        <div className={scene.opening}>
+          <p>Ring Road · Benin City</p>
+          <h1 id="delivery-heading">Parcel delivery<br />across <em>Benin City.</em></h1>
+        </div>
+        <p className={scene.arrival}>From pickup<br />to <em>doorstep.</em></p>
+        <Motorcycle />
+        <div className={scene.booking}>
+          <Link className={scene.primary} href="/send">Send a parcel <span aria-hidden="true">→</span></Link>
+          <Link className={scene.secondary} href="/track">Track a parcel</Link>
         </div>
       </div>
     </section>
