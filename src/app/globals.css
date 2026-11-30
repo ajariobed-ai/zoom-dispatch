@@ -98,6 +98,10 @@ section[id] { scroll-margin-top: 1.5rem; }
 body:has(.dispatch-chat-launcher) {
   --chat-right: max(1rem, env(safe-area-inset-right));
   --chat-bottom: calc(1rem + env(safe-area-inset-bottom));
+  --support-launcher-size: 3.25rem;
+}
+body:has(.dispatch-chat-launcher) .site-footer {
+  padding-bottom: calc(var(--chat-bottom) + var(--support-launcher-size));
 }
 .dispatch-chat-launcher {
   position: fixed;
@@ -106,16 +110,110 @@ body:has(.dispatch-chat-launcher) {
   z-index: 51;
   display: grid;
   place-items: center;
-  width: 3.25rem;
-  height: 3.25rem;
-  border: 1px solid var(--navy-deep);
-  border-radius: 50%;
-  background: var(--lime);
-  color: var(--navy-deep);
+  width: var(--support-launcher-size);
+  height: var(--support-launcher-size);
+  border: 1px solid #324658;
+  border-radius: 1.15rem;
+  background: var(--navy-deep);
+  color: var(--lime);
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.2;
   box-shadow: 0 .25rem 1rem #0b1b2b40;
   cursor: pointer;
 }
-.dispatch-chat-launcher:hover { background: #e6f9a0; }
+.dispatch-chat-launcher:hover { background: var(--navy); }
+.dispatch-support-hint {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + .5rem);
+  padding: .45rem .7rem;
+  border: 1px solid #324658;
+  border-radius: .6rem;
+  background: var(--navy-deep);
+  box-shadow: 0 .2rem .65rem #0b1b2b30;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(.5rem, -50%);
+}
+.dispatch-support-hint[data-visible="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+.dispatch-support-headset {
+  position: relative;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #d7f36a19;
+}
+.dispatch-support-headset-band {
+  position: absolute;
+  inset: .42rem .5rem auto;
+  height: .93rem;
+  border: 2px solid currentColor;
+  border-bottom: 0;
+  border-radius: .75rem .75rem 0 0;
+}
+.dispatch-support-headset-band::before,
+.dispatch-support-headset-band::after {
+  position: absolute;
+  top: .55rem;
+  width: .32rem;
+  height: .54rem;
+  border-radius: .16rem;
+  background: currentColor;
+  content: "";
+}
+.dispatch-support-headset-band::before { left: -.19rem; }
+.dispatch-support-headset-band::after { right: -.19rem; }
+.dispatch-support-headset-mic {
+  position: absolute;
+  right: .5rem;
+  bottom: .43rem;
+  width: .65rem;
+  height: .47rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  border-radius: 0 0 .38rem .14rem;
+}
+.dispatch-support-headset-mic::after {
+  position: absolute;
+  bottom: -.16rem;
+  left: -.08rem;
+  width: .32rem;
+  height: .2rem;
+  border-radius: .12rem;
+  background: currentColor;
+  content: "";
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dispatch-support-hint {
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+  }
+  .dispatch-support-hint[data-visible="true"] { transition-delay: 0s; }
+  .dispatch-support-headset { transition: transform .2s ease, background-color .2s ease; }
+  .dispatch-support-headset::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid currentColor;
+    border-radius: inherit;
+    opacity: 0;
+    animation: dispatch-headset-pulse 1.15s ease-out .35s;
+    content: "";
+  }
+  .dispatch-chat-launcher:hover .dispatch-support-headset,
+  .dispatch-chat-launcher:focus-visible .dispatch-support-headset {
+    background: #d7f36a2b;
+    transform: translateY(-2px);
+  }
+  @keyframes dispatch-headset-pulse {
+    from { opacity: .55; transform: scale(.94); }
+    to { opacity: 0; transform: scale(1.35); }
+  }
+}
 .dispatch-chat {
   position: fixed;
   inset: auto var(--chat-right) var(--chat-bottom) auto;
@@ -238,7 +336,7 @@ body:has(.dispatch-chat-launcher) {
     --chat-bottom: calc(6.25rem + env(safe-area-inset-bottom));
   }
   body:has(.dispatch-chat-launcher) .site-footer {
-    padding-bottom: calc(var(--chat-bottom) + 3.25rem);
+    padding-bottom: calc(var(--chat-bottom) + var(--support-launcher-size));
   }
   body:has(.dispatch-chat-launcher) .zoom-track form .zt-btn[type="submit"] {
     width: auto;
