@@ -1,7 +1,5 @@
-import { DispatchContact } from "@/components/dispatch-contact";
 import Image from "next/image";
 import Link from "next/link";
-
 
 export function ServicesSection() {
   const services = [
@@ -11,12 +9,7 @@ export function ServicesSection() {
       badge: "For Sellers & Shops",
       badgeColor: "bg-emerald-100 text-emerald-800 border-emerald-200",
       title: "Vendor Pickups & Scheduled Dispatch",
-      desc: "Register your business to arrange scheduled batch pickups for your customer orders. Ideal for Instagram merchants, boutique fashion stores, and local distributors in Benin City.",
-      highlights: [
-        "Ask about batch collections from your location",
-        "Keep your order code for delivery updates",
-        "Riders familiar with Benin market and boutique hubs",
-      ],
+      desc: "Schedule recurring pickups for your customer orders.",
       ctaText: "Register as a Vendor",
       ctaLink: "/vendors/signup",
       accent: "#102539",
@@ -27,12 +20,7 @@ export function ServicesSection() {
       badge: "Personal & Business",
       badgeColor: "bg-blue-100 text-blue-800 border-blue-200",
       title: "Point-to-Point City Parcel Delivery",
-      desc: "Send a package across Benin City with confidence. Provide sender details, receiver details, and a clear nearby landmark so our rider can navigate directly to the doorstep.",
-      highlights: [
-        "Reliable pickup and drop-off across Benin corridors",
-        "Landmark verification prevents unnecessary phone delays",
-        "Handles documents, parcels, retail goods, and essentials",
-      ],
+      desc: "Send documents, parcels, and retail goods across Benin City.",
       ctaText: "Enquire for Delivery",
       ctaLink: "/send",
       accent: "#24527a",
@@ -43,12 +31,7 @@ export function ServicesSection() {
       badge: "Tracking & Support",
       badgeColor: "bg-amber-100 text-amber-800 border-amber-200",
       title: "Milestone Tracking & Direct Support",
-      desc: "Contact the Ring Road dispatch desk for delivery updates or help with a late, damaged, or missing parcel.",
-      highlights: [
-        "Delivery stages from order received to handover",
-        <DispatchContact key="dispatch-contact" />,
-        "Dedicated enquiry and complaints support desk",
-      ],
+      desc: "Check your parcel’s latest delivery stage or get help with a delivery problem.",
       ctaText: "Track Your Order",
       ctaLink: "/track",
       accent: "#78350f",
@@ -72,60 +55,44 @@ export function ServicesSection() {
           <Link className="text-link mt-4 inline-block" href="/pricing">View pricing</Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
           {services.map((svc) => (
             <article
               key={svc.id}
-              className="zh-card flex flex-col justify-between border-t-4"
+              className="zh-card zh-service-card flex flex-col border-t-4"
               style={{ borderTopColor: svc.accent }}
             >
-              <div>
-                <div className="relative mb-4 aspect-[3/2] overflow-hidden rounded-lg bg-slate-100">
-                  <Image
-                    src={`/images/${svc.image}.webp`}
-                    alt=""
-                    fill
-                    sizes="(min-width: 75rem) 20rem, (min-width: 48rem) 27vw, 90vw"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex items-center justify-between mb-3">
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${svc.badgeColor}`}>
-                    {svc.badge}
-                  </span>
-                </div>
-
-                <h3 className="text-lg font-bold text-[#102539] mb-2 leading-snug">
-                  {svc.title}
-                </h3>
-
-                <p className="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
-                  {svc.desc}
-                </p>
-
-                <ul className="space-y-2 mb-6">
-                  {svc.highlights.map((h, idx) => (
-                    <li key={idx} className="text-xs text-slate-700 flex items-start gap-2">
-                      <svg className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                      </svg>
-                      <span>{h}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="relative mb-3 aspect-[2/1] overflow-hidden rounded-lg bg-slate-100 md:mb-4 md:aspect-[3/2]">
+                <Image
+                  src={`/images/${svc.image}.webp`}
+                  alt=""
+                  fill
+                  sizes="(min-width: 75rem) 20rem, (min-width: 48rem) 27vw, 90vw"
+                  className="object-cover"
+                />
               </div>
 
-              <div className="pt-4 border-t border-slate-100 mt-auto">
-                <Link
-                  href={svc.ctaLink}
-                  className="zh-btn zh-btn-outline-dark w-full text-xs font-bold py-2.5"
-                >
-                  <span>{svc.ctaText}</span>
-                  <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                  </svg>
-                </Link>
-              </div>
+              <span className={`self-start mb-2 text-[11px] font-bold px-2.5 py-0.5 rounded-full border md:mb-3 ${svc.badgeColor}`}>
+                {svc.badge}
+              </span>
+
+              <h3 className="text-lg font-bold text-[#102539] mb-1 leading-snug md:mb-2">
+                {svc.title}
+              </h3>
+
+              <p className="text-slate-600 mb-3">
+                {svc.desc}
+              </p>
+
+              <Link
+                href={svc.ctaLink}
+                className="zh-btn zh-btn-outline-dark w-full md:mt-auto"
+              >
+                <span>{svc.ctaText}</span>
+                <svg aria-hidden="true" className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                </svg>
+              </Link>
             </article>
           ))}
         </div>

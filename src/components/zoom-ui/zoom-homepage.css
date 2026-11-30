@@ -360,6 +360,10 @@
   border-color: var(--zh-border-strong);
 }
 
+@media (width < 48rem) {
+  .zh-service-card { padding: 1rem; }
+}
+
 /* Informational Banner / Callout */
 .zh-callout {
   border-left: 4px solid var(--zh-lime);
