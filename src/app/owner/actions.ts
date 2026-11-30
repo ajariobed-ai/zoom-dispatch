@@ -1,5 +1,7 @@
 "use server";
 
+import { saveDispatchStatus, withDispatch } from "@/lib/rider-dispatch";
+
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -114,19 +116,21 @@ export async function updateOrderStatus(
   }
   const { next, note, riderName } = result.data;
   try {
-    const updated = await getDatabase().query(`
-      WITH changed AS (
-        UPDATE orders SET status = $3, rider_name = COALESCE($5, rider_name)
-        WHERE id = $1 AND status = $2
-        RETURNING id, status
-      )
-      INSERT INTO status_updates (order_id, status, note)
-      SELECT id, status, $4 FROM changed
-    `, [id, previous, next, note || null, riderName || null]);
+    const updated = await withDispatch(async db => {
+      if (next === "rider_assigned") {
+        const { rows: [guard] } = await db.query(`
+          SELECT EXISTS (SELECT 1 FROM dispatch_queue WHERE order_id=$1 AND waiting) AS queued,
+            EXISTS (SELECT 1 FROM dispatch_riders WHERE lower(name)=lower($2)) AS roster
+        `,[id,riderName]);
+        if (guard.queued || guard.roster) return null;
+      }
+      return saveDispatchStatus(db,id,result.data.previous,next,note,riderName);
+    });
+    if (updated === null) return { message: "Use Rider dispatch to manage roster assignments and pending offers." };
     revalidatePath("/owner");
     revalidatePath("/owner/orders");
     revalidatePath(`/owner/orders/${id}`);
-    return updated.rowCount === 1 ? {} : { message: "The order has changed. Check the current stage and try again." };
+    return updated ? {} : { message: "The order has changed. Check the current stage and try again." };
   } catch {
     return { message: "The order status couldn’t be saved. Please try again." };
   }

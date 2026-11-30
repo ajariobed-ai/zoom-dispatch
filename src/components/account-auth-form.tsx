@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 
-export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next, onChoose, onRegistered }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin"; next?: "send"; onChoose?: () => void; onRegistered?: () => void }) {
+export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile, next, onChoose, onRegistered }: { mode: "sign-in" | "sign-up"; accountType?: "customer" | "vendor"; selectedProfile?: "client" | "vendor" | "admin" | "rider"; next?: "send"; onChoose?: () => void; onRegistered?: () => void }) {
   const [recover, setRecover] = useState(false);
   const [address, setAddress] = useState("");
   const signingUp = mode === "sign-up";
@@ -66,6 +66,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
         if (signingUp && response.headers.get("X-Verify-Email") === "required") setVerificationEmail(email);
         else if (signingUp) onRegistered?.();
         else if (selectedProfile === "admin") window.location.replace("/owner");
+        else if (selectedProfile === "rider") window.location.replace("/rider");
         else window.location.replace(next === "send" ? "/send" : "/account");
         return;
       }
@@ -75,7 +76,7 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
         const { code } = await response.json();
         if (code === "EMAIL_NOT_VERIFIED") setVerificationEmail(email);
         else if (code === "PROFILE_MISMATCH")
-          setError(selectedProfile === "admin" ? "This account doesn’t have staff access." : "This account belongs to a different profile. Choose your registered profile to log in.");
+          setError(selectedProfile === "admin" ? "This account doesn’t have staff access." : selectedProfile === "rider" ? "This account doesn’t have rider access." : "This account belongs to a different profile. Choose your registered profile to log in.");
         else setError("We couldn’t log you in. Try again.");
       }
       else if (signingUp) setError("We couldn’t create your account. Check the details or log in if you already registered.");

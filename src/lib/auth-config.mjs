@@ -52,7 +52,8 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
         create: {
           before: async (session, context) => {
             const selected = context?.headers?.get("x-dispatch-profile");
-            if (!selected || selected !== await getAccountProfile(database, session.userId)) {
+            const profile = await getAccountProfile(database, session.userId);
+            if (!selected || profile === "rider-disabled" || selected !== profile) {
               throw new APIError("FORBIDDEN", { code: "PROFILE_MISMATCH", message: "Choose the profile registered to this account." });
             }
           },

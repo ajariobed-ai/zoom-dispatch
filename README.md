@@ -27,6 +27,12 @@ Read-Host -MaskInput 'Owner password' | npm run owner:create
 
 For deployment, set the server environment variables in Vercel and set `BETTER_AUTH_URL` to the actual HTTPS demo origin. Keep the connection string and authentication secret out of Git.
 
+### Rider dispatch pilot
+
+Apply migration `007_rider_dispatch.sql` with `npm run db:migrate` on the target database before deploying the rider release. The migration leaves the client pilot off and adds no old orders to the queue. Rider invitations use the configured verification email provider and the same preview inbox restrictions.
+
+After reviewing the rollout, invite riders from **Owner → Riders**. Once they activate their accounts, enable the client pilot there. Clear each eligible order with **Ready for dispatch** after confirming the fee. A rider must open `/rider` and go online to receive offers. Use **Pause client pilot** to withdraw outstanding offers while preserving accepted jobs and the waiting queue. Vendor and staff-created orders can still be assigned manually.
+
 The Phase 1 homepage uses Antigravity’s design and components under `src/components/zoom-ui/`.
 
 ## Phase 2 owner tools

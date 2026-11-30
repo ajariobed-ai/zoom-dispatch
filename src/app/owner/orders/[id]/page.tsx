@@ -11,6 +11,8 @@ import { OwnerDate, OwnerShell } from "../../owner-shell";
 import { OrderStatusForm } from "./status-form";
 import { FeeForm } from "./fee-form";
 import { RiderSummary } from "./rider-summary";
+import { DispatchForm } from "./dispatch-form";
+import { clientPilotEnabled, freeRiders, orderDispatch } from "@/lib/rider-dispatch";
 
 export const metadata: Metadata = { title: "Order details", robots: { index: false, follow: false } };
 
@@ -18,7 +20,9 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   await requireOwner();
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const [order, history] = await Promise.all([getOrder(id), getOrderHistory(id)]);
+  const [order, history, {rows:[dispatch]}, {rows:riders}, pilot] = await Promise.all([
+    getOrder(id), getOrderHistory(id), orderDispatch(id), freeRiders(), clientPilotEnabled(),
+  ]);
   if (!order) notFound();
 
   const { rows: [booking] } = await getDatabase().query<{recipient:string;parcel:string;starting_fee:number;agreed_fee:number}>(
@@ -54,9 +58,9 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
             <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
           </dl>
-          {booking && order.status === "order_received" && <FeeForm key={booking.agreed_fee} id={order.id} starting={booking.starting_fee} current={booking.agreed_fee} />}
+          {booking && order.status === "order_received" && !dispatch?.waiting && <FeeForm key={booking.agreed_fee} id={order.id} starting={booking.starting_fee} current={booking.agreed_fee} />}
           {nextStatuses[order.status].length > 0 ? (
-            <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} />
+            <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} rosterDispatch={Boolean(dispatch?.waiting || dispatch?.state === "accepted")} />
           ) : <p>This delivery is closed.</p>}
         </section>
         <section className="owner-card">
@@ -64,6 +68,10 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
           <RiderSummary summary={summary} />
         </section>
       </div>
+      {dispatch && (order.status === "order_received" || order.status === "rider_assigned") && (
+        <DispatchForm id={id} fee={booking?.agreed_fee ?? null} assigned={order.status === "rider_assigned"}
+          waiting={dispatch.waiting} state={dispatch.state} offeredTo={dispatch.rider_name} canQueue={dispatch.client && pilot} riders={riders} />
+      )}
       <section className="owner-card owner-history">
         <h2>Status history</h2>
         {history.length ? (

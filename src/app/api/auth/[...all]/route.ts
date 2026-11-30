@@ -1,4 +1,5 @@
-import { getAuth } from "@/lib/auth";
+import { getAuth, getProfile, getUser } from "@/lib/auth";
+import { checkIn, readRider, withDispatch } from "@/lib/rider-dispatch";
 
 import { verificationRequired } from "@/lib/verification-email.mjs";
 
@@ -18,7 +19,16 @@ async function handle(request: Request, allowed: Set<string>) {
     headers.delete("cookie");
     request = new Request(request, { headers });
   }
+  const signingOut = path === "/api/auth/sign-out" && await getProfile() === "rider" ? await getUser() : null;
   const response = await getAuth().handler(request);
+  if (response.ok && signingOut) {
+    await withDispatch(async db => {
+      const {rows:[rider]} = await readRider(db,signingOut.id);
+      if (rider) await checkIn(db,rider.id,false);
+    }).catch(() => {
+      // If dispatch is unavailable, the last heartbeat will expire.
+    });
+  }
   if (verificationRequired() && path === "/api/auth/sign-up/email" && response.ok) {
     response.headers.set("X-Verify-Email", "required");
   }

@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getUser } from "@/lib/auth";
+import { getProfile, getUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/db";
 import { addressSchema } from "@/lib/dispatch";
 import { deliveryPrices } from "@/lib/delivery-prices";
@@ -12,6 +12,8 @@ import { parseOrderCode } from "@/lib/tracking";
 export async function submitRequest(id: string, _state: string, form: FormData) {
   const user = await getUser();
   if (!user) redirect("/sign-in?next=send");
+  const profile = await getProfile();
+  if (profile === "rider" || profile === "rider-disabled") redirect("/rider");
   const address = (stop: string) => addressSchema.safeParse({
     area: "Other area", otherArea: form.get(stop+".area"), street: form.get(stop+".street"),
     landmark: form.get(stop+".landmark"), phone: form.get(stop+".phone"), landmarkDescription: "", locationPin: "",
