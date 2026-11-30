@@ -21,7 +21,7 @@
 
   background-color: var(--zh-paper);
   color: var(--zh-ink);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Container Wrapper */

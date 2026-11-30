@@ -1,0 +1,87 @@
+.journey {
+  --travel: -40vw;
+  --wheel-turn: -300deg;
+  view-timeline: --dispatch-ride block;
+  background: var(--panel, #102539);
+  color: white;
+}
+.frame {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  height: max(38rem, 88svh);
+}
+.street { z-index: -2; object-fit: cover; object-position: center 58%; }
+.frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #071a28d6, #10273962 48%, #0a1c2a9c), linear-gradient(0deg, #091927c9, transparent 37%);
+}
+.opening, .arrival { position: absolute; top: 20%; left: 5%; }
+.opening p { font-weight: 650; margin-bottom: 1rem; }
+.opening h1, .frame .arrival {
+  font-size: clamp(3rem, 7.6vw, 8.5rem);
+  letter-spacing: -.066em;
+  font-weight: 750;
+  line-height: .98;
+}
+.frame em { font-family: Georgia, serif; font-weight: 500; }
+.frame .arrival { left: auto; right: 5%; opacity: 0; text-align: right; }
+.bike {
+  position: absolute;
+  width: min(54vw, 84svh);
+  height: auto;
+  right: 3%;
+  bottom: 11%;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 .45rem .25rem #10151b65);
+  pointer-events: none;
+}
+.booking { position: absolute; bottom: 4%; left: 5%; display: flex; align-items: center; gap: 1.25rem; }
+@media (max-width: 700px) {
+  .journey { --travel: -13vw; --wheel-turn: -62deg; }
+  .frame { height: max(32rem, 82svh); }
+  .opening { top: auto; bottom: calc(22% + 43vw); }
+  .frame .arrival { top: 12%; }
+  .opening h1, .frame .arrival { font-size: clamp(2.9rem, 11vw, 4.5rem); }
+  .bike { width: 83%; right: 1%; bottom: 22%; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
+    .journey { height: 200svh; }
+    .frame { position: sticky; top: 0; height: 100svh; }
+    .bike, .wheel, .opening, .frame .arrival {
+      animation-duration: auto;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-timeline: --dispatch-ride;
+      animation-range: contain 0% contain 100%;
+    }
+    .bike { animation-name: ride; }
+    .wheel { animation-name: roll; transform-origin: 0 0; }
+    .opening { animation-name: departure; }
+    .frame .arrival { animation-name: arrival; }
+  }
+}
+@keyframes roll {
+  0%, 7% { transform: rotate(0deg); }
+  87%, 100% { transform: rotate(var(--wheel-turn)); }
+}
+@keyframes ride {
+  0%, 7% { transform: none; }
+  87%, 100% { transform: translateX(var(--travel)); }
+}
+@keyframes departure {
+  0%, 40% { opacity: 1; }
+  67%, 100% { opacity: 0; }
+}
+@keyframes arrival {
+  0%, 48% { opacity: 0; }
+  87%, 100% { opacity: 1; }
+}
+
+.primary, .secondary { display: inline-flex; align-items: center; min-height: 48px; font-weight: 650; }
+.primary { background: var(--action, #d7f36a); color: var(--action-text, #0b1b2b); border-radius: 2rem; padding: .75rem 1.35rem; gap: 1.1rem; }
+.secondary, .primary:hover { text-decoration: underline; text-underline-offset: .22em; }
