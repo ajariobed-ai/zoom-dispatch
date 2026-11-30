@@ -4,10 +4,10 @@ import { useState, type FormEvent } from "react";
 import { complaintLabels, maxComplaintPhotoBytes } from "@/lib/complaints";
 import type { ComplaintFormState } from "./submit";
 
-export function ComplaintForm({ id }: { id: string }) {
+export function ComplaintForm({ id, initialOrderCode = "" }: { id: string; initialOrderCode?: string }) {
   const [state, setState] = useState<ComplaintFormState>({ status: "idle" });
   const [pending, setPending] = useState(false);
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(initialOrderCode);
   const [type, setType] = useState("");
   const [description, setDescription] = useState("");
   const [fileError, setFileError] = useState("");

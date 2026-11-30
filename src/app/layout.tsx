@@ -1,6 +1,6 @@
 import { AccountPopupProvider } from "@/components/account-popup";
 import { HeaderNavigation } from "@/components/header-navigation";
-import { getUser } from "@/lib/auth";
+import { getProfile, getUser } from "@/lib/auth";
 import { DispatchContact } from "@/components/dispatch-contact";
 import { DispatchEmail } from "@/components/dispatch-email";
 import type { Metadata } from "next";
@@ -16,6 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [user, profile] = await Promise.all([getUser(), getProfile()]);
+
   return (
     <html lang="en">
       <body>
@@ -34,7 +36,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               />
               Zoom<span>Dispatch</span>
             </Link>
-            <HeaderNavigation signedIn={Boolean(await getUser())} />
+            <HeaderNavigation signedIn={Boolean(user)} vendor={profile === "vendor"} />
           </div>
         </header>
         <main id="main-content">{children}</main>

@@ -1,21 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AccountEntry } from "./account-popup";
 import "./header-navigation.css";
 
-const links = [
+const publicLinks = [
   ["/pricing", "Pricing", "Pricing"],
   ["/areas", "Areas", "Areas"],
   ["/track", "Track", "Track a parcel"],
   ["/faq", "FAQ", "FAQ"],
 ] as const;
 
-export function HeaderNavigation({ signedIn }: { signedIn: boolean }) {
+const vendorLinks = [
+  ["/vendors/account", "Home", "Home"],
+  ["/vendors/orders", "Orders", "Orders"],
+  ["/send", "Request", "Request"],
+  ["/support", "Help", "Help"],
+] as const;
+
+export function HeaderNavigation({ signedIn, vendor }: { signedIn: boolean; vendor: boolean }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+  const section = pathname === "/deliveries" || pathname.startsWith("/vendors/orders/")
+    ? "/vendors/orders"
+    : pathname === "/vendors/signup" ? "/vendors/account"
+    : pathname === "/send/batch" ? "/send" : pathname;
 
   useEffect(() => {
     if (!open) return;
@@ -51,10 +64,13 @@ export function HeaderNavigation({ signedIn }: { signedIn: boolean }) {
     </button>
     <div ref={panel} id="header-navigation" className="header-navigation" data-open={open}>
       <nav aria-label="Main navigation">
-        {links.map(([href, desktop, mobile]) => <Link key={href} href={href} onClick={() => setOpen(false)}>
-          <span className="nav-short-label">{desktop}</span><span className="nav-full-label">{mobile}</span>
-        </Link>)}
-        {signedIn && (
+        {(vendor ? vendorLinks : publicLinks).map(([href, desktop, mobile]) => (
+          <Link key={href} href={href} onClick={() => setOpen(false)}
+            aria-current={vendor && section === href ? pathname === href ? "page" : "location" : undefined}>
+            <span className="nav-short-label">{desktop}</span><span className="nav-full-label">{mobile}</span>
+          </Link>
+        ))}
+        {signedIn && !vendor && (
           <Link className="whitespace-nowrap" href="/deliveries" onClick={() => setOpen(false)}>
             My deliveries
           </Link>

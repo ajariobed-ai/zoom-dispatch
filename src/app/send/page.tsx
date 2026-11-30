@@ -10,11 +10,12 @@ export const metadata = { title: "Send a parcel" };
 export default async function SendParcel({ searchParams }: { searchParams: Promise<AccountQuery> }) {
   const profile = await getProfile();
   return <section className="wrap form-page form-page-narrow">
-    <div className="form-intro"><h1>Send a parcel</h1><p>Request a rider for one pickup and one recipient.</p>
-      <p>Planning a large delivery or several stops? <a className="text-link" href="https://wa.me/2349114053936">Chat with dispatch on WhatsApp.</a></p>
+    <div className="form-intro">
+      <h1>Send a parcel</h1>
+      <p>Request a rider for one pickup and one recipient.</p>
     </div>
     {profile ? <>
-      <Link className="text-link" href="/deliveries">My deliveries</Link>
+      {profile !== "vendor" && <Link className="text-link" href="/deliveries">My deliveries</Link>}
       <BookingForm id={randomUUID()} />
     </> : <div className="form-card">
       <p><Link className="text-link" href="/pricing">View pricing</Link></p>
@@ -22,8 +23,11 @@ export default async function SendParcel({ searchParams }: { searchParams: Promi
       <AccountTrigger className="text-link" mode="sign-up" profile="client" booking>Create a customer account</AccountTrigger>
       <AccountArrival query={await searchParams} booking />
     </div>}
-    {(!profile || profile === "vendor") && (
+    {!profile && (
       <p className="my-4"><Link className="text-link" href="/vendors/signup">Arrange vendor batch pickup</Link></p>
+    )}
+    {profile === "vendor" && (
+      <p className="my-4"><Link className="text-link" href="/send/batch">Arrange a batch or recurring pickup</Link></p>
     )}
   </section>;
 }

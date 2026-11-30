@@ -1,5 +1,10 @@
 .header-navigation { display: contents; }
 .mobile-menu-toggle, .nav-full-label { display: none; }
+.site-header .header-navigation a[aria-current] {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: .3em;
+}
 
 @media (width < 768px) {
   .site-header { position: relative; z-index: 60; }
