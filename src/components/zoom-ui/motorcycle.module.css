@@ -40,13 +40,15 @@
   pointer-events: none;
 }
 .booking { position: absolute; bottom: 4%; left: 5%; display: flex; align-items: center; gap: 1.25rem; }
-@media (max-width: 700px) {
-  .journey { --travel: -13vw; --wheel-turn: -62deg; }
+@media (max-width: 767px) {
+  .journey { --travel: -28vw; --wheel-turn: -150deg; }
   .frame { height: max(32rem, 82svh); }
-  .opening { top: auto; bottom: calc(22% + 43vw); }
-  .frame .arrival { top: 12%; }
-  .opening h1, .frame .arrival { font-size: clamp(2.9rem, 11vw, 4.5rem); }
-  .bike { width: 83%; right: 1%; bottom: 22%; }
+  .opening { top: auto; bottom: calc(26% + 39vw); right: 5%; }
+  /* The motorcycle is 68% wide with a 3:2 aspect ratio. */
+  .frame .arrival { top: auto; bottom: calc(26% + 45.333vw + 0.75rem); margin: 0; }
+  .opening h1, .frame .arrival { font-size: clamp(2.4rem, 10vw, 4rem); }
+  .bike { width: 68%; right: 2%; bottom: 26%; }
+  .booking { bottom: max(5.5rem, env(safe-area-inset-bottom)); right: 5%; gap: 1rem; flex-wrap: wrap; }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) and (min-height: 32rem) {
