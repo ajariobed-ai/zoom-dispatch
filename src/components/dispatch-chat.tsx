@@ -119,6 +119,7 @@ export function DispatchChat({ webchatUrl }: { webchatUrl?: string }) {
             <iframe
               src={hostedWebchat}
               title="Zoom Dispatch support chat"
+              allow="microphone 'src'"
               referrerPolicy="strict-origin-when-cross-origin"
               sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             />
