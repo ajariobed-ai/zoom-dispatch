@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState, type ChangeEvent } from "react";
-import { saveVendorAvatar } from "./avatar-action";
-import styles from "./vendor-dashboard.module.css";
+import { saveAccountAvatar } from "./avatar-action";
+import styles from "./dashboard.module.css";
 
 const acceptedTypes = ["image/jpeg", "image/png", "image/webp"];
 
@@ -27,14 +27,14 @@ async function prepareAvatar(file: File) {
   }
 }
 
-export function VendorAvatar({ name, photo }: { name: string; photo?: string | null }) {
+export function AccountAvatar({ name, photo, fallback }: { name: string; photo?: string | null; fallback: "C" | "V" }) {
   const input = useRef<HTMLInputElement>(null);
   const [loadedPhoto, setLoadedPhoto] = useState<string | null>(null);
   const [savedPhoto, setSavedPhoto] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; error?: boolean } | null>(null);
   const initials = name.trim().split(/\s+/).slice(0, 2)
-    .map((word) => Array.from(word)[0]?.toUpperCase()).join("") || "V";
+    .map((word) => Array.from(word)[0]?.toUpperCase()).join("") || fallback;
   const candidate = savedPhoto ?? photo;
   const src = candidate && (
     /^data:image\/webp;base64,[A-Za-z0-9+/]{1,32768}={0,2}$/.test(candidate) ||
@@ -55,7 +55,7 @@ export function VendorAvatar({ name, photo }: { name: string; photo?: string | n
     try {
       const form = new FormData();
       form.set("photo", await prepareAvatar(file), "profile.jpg");
-      const result = await saveVendorAvatar(form);
+      const result = await saveAccountAvatar(form);
       if ("photo" in result) {
         setSavedPhoto(result.photo);
         setFeedback({ text: "Profile photo saved." });

@@ -36,7 +36,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               />
               Zoom<span>Dispatch</span>
             </Link>
-            <HeaderNavigation signedIn={Boolean(user)} vendor={profile === "vendor"} rider={profile === "rider" || profile === "rider-disabled"} />
+            <HeaderNavigation signedIn={Boolean(user)} client={profile === "client"} vendor={profile === "vendor"}
+              rider={profile === "rider" || profile === "rider-disabled"} />
           </div>
         </header>
         <main id="main-content">{children}</main>

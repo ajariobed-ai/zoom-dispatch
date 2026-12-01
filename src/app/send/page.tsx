@@ -16,10 +16,7 @@ export default async function SendParcel({ searchParams }: { searchParams: Promi
       <h1>Send a parcel</h1>
       <p>Request a rider for one pickup and one recipient.</p>
     </div>
-    {profile ? <>
-      {profile !== "vendor" && <Link className="text-link" href="/deliveries">My deliveries</Link>}
-      <BookingForm id={randomUUID()} />
-    </> : <div className="form-card">
+    {profile ? <BookingForm id={randomUUID()} /> : <div className="form-card">
       <p><Link className="text-link" href="/pricing">View pricing</Link></p>
       <AccountTrigger className="button" booking>Sign in to request a rider</AccountTrigger>
       <AccountTrigger className="text-link" mode="sign-up" profile="client" booking>Create a customer account</AccountTrigger>

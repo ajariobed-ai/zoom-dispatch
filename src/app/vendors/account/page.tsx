@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getVendorApplication, requireVendorAccount } from "@/lib/vendor-account";
-import { getVendorDashboard } from "@/lib/vendor-deliveries";
-import { VendorDeliveryList } from "../vendor-delivery-list";
-import { VendorAvatar } from "./vendor-avatar";
-import styles from "./vendor-dashboard.module.css";
+import { getDeliveryDashboard } from "@/lib/account-deliveries";
+import { DeliveryList, DeliveryMetrics } from "@/components/delivery-dashboard/delivery-list";
+import { AccountAvatar } from "@/components/delivery-dashboard/account-avatar";
+import styles from "@/components/delivery-dashboard/dashboard.module.css";
 
 export const metadata: Metadata = { title: "Vendor account", robots: { index: false, follow: false } };
 
@@ -35,7 +35,7 @@ export default async function VendorAccountPage() {
   const user = await requireVendorAccount();
   const [application, dashboard] = await Promise.all([
     getVendorApplication(user.id),
-    getVendorDashboard(user.id),
+    getDeliveryDashboard(user.id, "vendor"),
   ]);
   const status = application?.status ?? "notStarted";
   const { label, description, action } = applicationStates[status];
@@ -50,7 +50,7 @@ export default async function VendorAccountPage() {
             {application && <p className={styles.businessName}>{application.business_name}</p>}
             <p className={styles.email}>{user.email}</p>
           </div>
-          <VendorAvatar name={user.name} photo={user.image} />
+          <AccountAvatar name={user.name} photo={user.image} fallback="V" />
           <Link className={`button ${styles.request}`} href="/send">Request pickup</Link>
         </div>
         {application && (
@@ -73,18 +73,14 @@ export default async function VendorAccountPage() {
         )}
       </header>
 
-      <dl className={styles.metrics} aria-label="Delivery summary">
-        <div><dt>Active deliveries</dt><dd>{dashboard.active}</dd></div>
-        <div><dt>Delivered</dt><dd>{dashboard.delivered}</dd></div>
-        <div><dt>Issues</dt><dd>{dashboard.issues}</dd></div>
-      </dl>
+      <DeliveryMetrics dashboard={dashboard} />
 
       <section className={styles.panel} aria-labelledby="vendor-recent-heading">
         <div className={styles.panelHeading}>
           <h2 id="vendor-recent-heading">Recent deliveries</h2>
           <Link href="/vendors/orders">View all orders</Link>
         </div>
-        <VendorDeliveryList deliveries={dashboard.recent} />
+        <DeliveryList deliveries={dashboard.recent} path="/vendors/orders" />
       </section>
 
       <section className={styles.panel} aria-labelledby="vendor-status-heading">

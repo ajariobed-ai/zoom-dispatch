@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { deliveryPrices, naira } from "@/lib/delivery-prices";
+import { deliveryPrices, naira, parcelPrices, parcelSizes } from "@/lib/delivery-prices";
 import { orderStatuses, statusLabels } from "@/lib/dispatch";
 
 export const metadata = {
@@ -19,13 +19,16 @@ export default function PricingPage() {
       <h1 className="mb-8 text-4xl font-extrabold sm:text-5xl">Pricing</h1>
       <div className="grid gap-4 md:grid-cols-3">
         {(["ring", "city", "vendor"] as const).map(key => {
-          const { service, fee } = deliveryPrices[key];
+          const { service } = deliveryPrices[key];
           const vendor = key === "vendor";
           return (
             <article key={key} className="owner-card flex flex-col items-start gap-4">
               <h2 className="text-xl font-bold">{service}</h2>
               <p className="text-slate-700">{descriptions[key]}</p>
-              <p className="mt-auto whitespace-nowrap font-bold">From {naira(fee)}{vendor && " per parcel"}</p>
+              {vendor ? <p className="mt-auto font-bold">From {naira(deliveryPrices.vendor.fee)} per parcel</p>
+                : <ul className="mt-auto font-bold">
+                  {parcelSizes.map(size => <li key={size}>{parcelPrices[size].label} · From {naira(parcelPrices[size].fee)}</li>)}
+                </ul>}
               <Link className="button" href={vendor ? "/vendors/signup" : "/send"}>
                 {vendor ? "Arrange vendor pickups" : "Send a parcel"}
               </Link>

@@ -20,17 +20,25 @@ const vendorLinks = [
   ["/support", "Help", "Help"],
 ] as const;
 
+const clientLinks = [
+  ["/clients/account", "Home", "Home"],
+  ["/deliveries", "Orders", "Orders"],
+  ["/send", "Request", "Request"],
+  ["/support", "Help", "Help"],
+] as const;
+
 const riderLinks = [["/rider", "Rider portal", "Rider portal"]] as const;
 
-export function HeaderNavigation({ signedIn, vendor, rider }: { signedIn: boolean; vendor: boolean; rider: boolean }) {
+export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn: boolean; client: boolean; vendor: boolean; rider: boolean }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const section = pathname === "/deliveries" || pathname.startsWith("/vendors/orders/")
-    ? "/vendors/orders"
-    : pathname === "/vendors/signup" ? "/vendors/account"
-    : pathname === "/send/batch" ? "/send" : pathname;
+  const links = rider ? riderLinks : vendor ? vendorLinks : client ? clientLinks : publicLinks;
+  const section = vendor && (pathname === "/deliveries" || pathname.startsWith("/vendors/orders/")) ? "/vendors/orders"
+    : vendor && pathname === "/vendors/signup" ? "/vendors/account"
+    : vendor && pathname === "/send/batch" ? "/send"
+    : client && pathname.startsWith("/deliveries/") ? "/deliveries" : pathname;
 
   useEffect(() => {
     if (!open) return;
@@ -66,13 +74,13 @@ export function HeaderNavigation({ signedIn, vendor, rider }: { signedIn: boolea
     </button>
     <div ref={panel} id="header-navigation" className="header-navigation" data-open={open}>
       <nav aria-label="Main navigation">
-        {(rider ? riderLinks : vendor ? vendorLinks : publicLinks).map(([href, desktop, mobile]) => (
+        {links.map(([href, desktop, mobile]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}
-            aria-current={(vendor || rider) && section === href ? pathname === href ? "page" : "location" : undefined}>
+            aria-current={(vendor || client || rider) && section === href ? pathname === href ? "page" : "location" : undefined}>
             <span className="nav-short-label">{desktop}</span><span className="nav-full-label">{mobile}</span>
           </Link>
         ))}
-        {signedIn && !vendor && !rider && (
+        {signedIn && !client && !vendor && !rider && (
           <Link className="whitespace-nowrap" href="/deliveries" onClick={() => setOpen(false)}>
             My deliveries
           </Link>
