@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { DispatchContact } from "@/components/dispatch-contact";
+import { getProfile } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Batch and recurring pickups" };
 
-export default function BatchPickupPage() {
+export default async function BatchPickupPage() {
+  if (await getProfile() === "client") redirect("/send");
   return (
     <section className="wrap form-page form-page-narrow">
       <div className="form-intro">

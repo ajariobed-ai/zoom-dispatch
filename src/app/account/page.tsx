@@ -6,6 +6,6 @@ export default async function AccountPage() {
   if (profile === "rider" || profile === "rider-disabled") redirect("/rider");
   if (profile === "admin") redirect("/owner");
   if (profile === "vendor") redirect("/vendors/account");
-  if (profile === "client") redirect("/deliveries");
+  if (profile === "client") redirect("/clients/account");
   redirect("/sign-in");
 }

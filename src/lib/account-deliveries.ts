@@ -4,25 +4,41 @@ import type { OrderStatus } from "./dispatch";
 
 type RequestStatus = "pending" | "declined";
 
-export type VendorDelivery = {
+export type AccountDelivery = {
   id: string;
   order_code: string | null;
   dropoff_area: string | null;
   status: OrderStatus | RequestStatus;
 };
 
-const ownedOrders = `
-  SELECT o.id
-  FROM orders o JOIN vendors v ON v.id = o.vendor_id
-  WHERE v.account_user_id = $1
-  UNION
-  SELECT r.order_id
+export type ClientDelivery = AccountDelivery & {
+  recipient: string;
+  category: "ring" | "city";
+  starting_fee: number;
+  agreed_fee: number | null;
+  decline_reason: string | null;
+};
+
+type DeliveryProfile = "client" | "vendor";
+
+const clientOrders = `
+  SELECT r.order_id AS id
   FROM rider_requests r
   WHERE r.user_id = $1 AND r.order_id IS NOT NULL
 `;
 
-const vendorLedger = `
-  WITH owned_orders AS (${ownedOrders}),
+const vendorOrders = `
+  SELECT o.id
+  FROM orders o JOIN vendors v ON v.id = o.vendor_id
+  WHERE v.account_user_id = $1
+  UNION
+  ${clientOrders}
+`;
+
+const ownedOrders = (profile: DeliveryProfile) => profile === "vendor" ? vendorOrders : clientOrders;
+
+const deliveryLedger = (profile: DeliveryProfile) => `
+  WITH owned_orders AS (${ownedOrders(profile)}),
   deliveries AS (
     SELECT o.id, o.order_code, o.dropoff_address->>'area' AS dropoff_area, o.status,
            o.created_at, o.status = 'failed' OR EXISTS (
@@ -36,13 +52,13 @@ const vendorLedger = `
   )
 `;
 
-export async function getVendorDashboard(userId: string) {
+export async function getDeliveryDashboard(userId: string, profile: DeliveryProfile) {
   const { rows: [dashboard] } = await getDatabase().query<{
     active: number;
     delivered: number;
     issues: number;
-    recent: VendorDelivery[];
-  }>(`${vendorLedger}
+    recent: AccountDelivery[];
+  }>(`${deliveryLedger(profile)}
     SELECT
       count(*) FILTER (WHERE status IN ('pending','order_received','rider_assigned','picked_up','on_the_way'))::int AS active,
       count(*) FILTER (WHERE status = 'delivered')::int AS delivered,
@@ -59,24 +75,42 @@ export async function getVendorDashboard(userId: string) {
   return dashboard;
 }
 
-export const vendorOrderPageSize = 20;
+export const deliveryPageSize = 20;
+
+export const readDeliveryPage = (value?: string | string[]) =>
+  typeof value === "string" && /^[1-9][0-9]{0,5}$/.test(value) ? Number(value) : 1;
 
 export async function getVendorDeliveries(userId: string, page: number) {
-  const { rows } = await getDatabase().query<VendorDelivery>(`${vendorLedger}
+  const { rows } = await getDatabase().query<AccountDelivery>(`${deliveryLedger("vendor")}
     SELECT id, order_code, dropoff_area, status FROM deliveries
     ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3
-  `, [userId, vendorOrderPageSize + 1, (page - 1) * vendorOrderPageSize]);
+  `, [userId, deliveryPageSize + 1, (page - 1) * deliveryPageSize]);
   return rows;
 }
 
-export async function getVendorDeliveryTimeline(userId: string, orderCode: string) {
-  const { rows } = await getDatabase().query<{
-    order_code: string;
-    dropoff_area: string | null;
-    status: OrderStatus;
-    history: { id: string; status: OrderStatus; recorded_at: string }[];
-  }>(`
-    WITH owned_orders AS (${ownedOrders})
+export async function getClientOrders(userId: string, page: number) {
+  const { rows } = await getDatabase().query<ClientDelivery>(`
+    SELECT r.id, r.recipient, r.category, r.starting_fee, r.agreed_fee, r.decline_reason,
+      o.order_code, COALESCE(o.dropoff_address->>'area', r.dropoff->>'area') AS dropoff_area,
+      COALESCE(o.status, r.status) AS status
+    FROM rider_requests r LEFT JOIN orders o ON o.id=r.order_id
+    WHERE r.user_id=$1
+    ORDER BY COALESCE(o.created_at,r.created_at) DESC, COALESCE(o.id,r.id) DESC
+    LIMIT $2 OFFSET $3
+  `, [userId, deliveryPageSize + 1, (page - 1) * deliveryPageSize]);
+  return rows;
+}
+
+export type DeliveryHistory = {
+  order_code: string;
+  dropoff_area: string | null;
+  status: OrderStatus;
+  history: { id: string; status: OrderStatus; recorded_at: string }[];
+};
+
+export async function getDeliveryTimeline(userId: string, orderCode: string, profile: DeliveryProfile) {
+  const { rows } = await getDatabase().query<DeliveryHistory>(`
+    WITH owned_orders AS (${ownedOrders(profile)})
     SELECT o.order_code, o.dropoff_address->>'area' AS dropoff_area, o.status,
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object('id', u.id, 'status', u.status, 'recorded_at', u.created_at)

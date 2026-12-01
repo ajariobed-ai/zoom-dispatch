@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getProfile, getUser } from "@/lib/auth";
 import { getDatabase } from "@/lib/db";
 import { addressSchema } from "@/lib/dispatch";
-import { deliveryPrices } from "@/lib/delivery-prices";
+import { parcelPrices, parcelSizes } from "@/lib/delivery-prices";
 import { parseOrderCode } from "@/lib/tracking";
 
 export async function submitRequest(id: string, _state: string, form: FormData) {
@@ -24,6 +24,8 @@ export async function submitRequest(id: string, _state: string, form: FormData) 
   if (!pickup.success) return "Pickup: " + pickup.error.issues[0].message;
   if (!dropoff.success) return "Drop-off: " + dropoff.error.issues[0].message;
   if (!details.success) return "Check your delivery service, recipient name and parcel description.";
+  const size = z.enum(parcelSizes).safeParse(form.get("size"));
+  if (!size.success) return "Choose Small or Large to confirm your parcel size.";
   const { category, recipient, parcel } = details.data;
   const retryMessage = "We couldn’t save your booking and tracking code. Please try again.";
   try {
@@ -33,7 +35,7 @@ export async function submitRequest(id: string, _state: string, form: FormData) 
       await connection.query(`
         INSERT INTO rider_requests (id,user_id,category,starting_fee,pickup,dropoff,recipient,parcel)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING
-      `, [id,user.id,category,deliveryPrices[category].fee,pickup.data,dropoff.data,recipient,parcel]);
+      `, [id,user.id,category,parcelPrices[size.data].fee,pickup.data,dropoff.data,recipient,parcel]);
 
       // The AFTER INSERT trigger's updates are visible to a separate statement.
       const { rows } = await connection.query<{ order_code: string }>(`
@@ -60,6 +62,7 @@ export async function submitRequest(id: string, _state: string, form: FormData) 
     return retryMessage;
   }
   revalidatePath("/deliveries");
+  if (profile === "client") revalidatePath("/clients/account");
   revalidatePath("/owner");
   revalidatePath("/owner/orders");
   revalidatePath("/owner/customers/" + user.id);

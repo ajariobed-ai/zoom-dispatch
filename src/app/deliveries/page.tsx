@@ -1,15 +1,58 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getUser } from "@/lib/auth";
+import { getProfile, getUser } from "@/lib/auth";
+import { deliveryPageSize, getClientOrders, readDeliveryPage, type ClientDelivery } from "@/lib/account-deliveries";
+import { DeliveryList } from "@/components/delivery-dashboard/delivery-list";
+import styles from "@/components/delivery-dashboard/dashboard.module.css";
 import { getDatabase } from "@/lib/db";
 import { statusLabels, type OrderStatus } from "@/lib/dispatch";
 import { deliveryPrices, naira } from "@/lib/delivery-prices";
 
 export const metadata = { title: "My deliveries", robots: { index: false } };
 
-export default async function Deliveries() {
+function clientDeliveryDetails(delivery: ClientDelivery) {
+  return (
+    <>
+      <p><strong>Delivery to {delivery.recipient}</strong></p>
+      <p>{deliveryPrices[delivery.category].service} · From {naira(delivery.starting_fee)}</p>
+      {delivery.decline_reason && <p>{delivery.decline_reason}</p>}
+      {delivery.agreed_fee !== null && <p>Confirmed fee {naira(delivery.agreed_fee)}</p>}
+      {delivery.order_code && (
+        <p>Share the order code with the recipient to use on the <Link className="text-link" href="/track">tracking page</Link>.</p>
+      )}
+    </>
+  );
+}
+
+export default async function Deliveries({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   const user = await getUser();
   if (!user) redirect("/sign-in");
+  if (await getProfile() === "client") {
+    const page = readDeliveryPage((await searchParams).page);
+    const deliveries = await getClientOrders(user.id, page);
+    const hasMore = deliveries.length > deliveryPageSize;
+
+    return (
+      <section className={`wrap ${styles.dashboard}`} aria-labelledby="client-orders-heading">
+        <div className={styles.panel}>
+          <div className={styles.panelHeading}>
+            <h1 id="client-orders-heading">My deliveries</h1>
+            <Link className="button" href="/send">Request pickup</Link>
+          </div>
+          <DeliveryList deliveries={deliveries.slice(0, deliveryPageSize)} path="/deliveries"
+            renderDetails={clientDeliveryDetails} emptyMessage={page > 1 ? "No deliveries on this page." : undefined} />
+          {(page > 1 || hasMore) && (
+            <nav className={styles.pagination} aria-label="Order pages">
+              {page > 1 && <Link href={`/deliveries?page=${page - 1}`}>Previous</Link>}
+              <span>Page {page}</span>
+              {hasMore && <Link href={`/deliveries?page=${page + 1}`}>Next</Link>}
+            </nav>
+          )}
+        </div>
+      </section>
+    );
+  }
+
   const { rows } = await getDatabase().query<{
     id: string; recipient: string; category: "ring" | "city"; starting_fee: number; agreed_fee: number | null;
     decline_reason: string | null; order_code: string | null; stage: OrderStatus | null;

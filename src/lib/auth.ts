@@ -36,3 +36,10 @@ export async function requireOwner() {
   if (!owner) redirect(await getUser() ? "/account" : "/owner/login");
   return owner;
 }
+
+export async function requireClientAccount() {
+  const user = await getUser();
+  if (!user) redirect("/sign-in");
+  if (await getProfile() !== "client") redirect("/account");
+  return user;
+}

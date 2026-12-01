@@ -5,9 +5,10 @@ import { headers } from "next/headers";
 import sharp from "sharp";
 import { getAuth, getProfile } from "@/lib/auth";
 
-export async function saveVendorAvatar(form: FormData): Promise<{ error: string } | { photo: string }> {
-  if (await getProfile() !== "vendor") {
-    return { error: "Sign in as a vendor to change your photo." };
+export async function saveAccountAvatar(form: FormData): Promise<{ error: string } | { photo: string }> {
+  const profile = await getProfile();
+  if (profile !== "client" && profile !== "vendor") {
+    return { error: "Sign in to your delivery account to change your photo." };
   }
 
   const file = form.get("photo");
@@ -33,6 +34,6 @@ export async function saveVendorAvatar(form: FormData): Promise<{ error: string 
     return { error: "Your photo couldn’t be saved. Please try again." };
   }
 
-  revalidatePath("/vendors/account");
+  revalidatePath(profile === "vendor" ? "/vendors/account" : "/clients/account");
   return { photo };
 }

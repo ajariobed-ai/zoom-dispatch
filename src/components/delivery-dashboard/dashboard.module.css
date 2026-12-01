@@ -289,6 +289,14 @@ a.deliveryDetails .deliveryCode { text-decoration: underline; text-underline-off
 .deliveryArea { color: var(--muted); font-size: .91rem; overflow-wrap: anywhere; }
 .deliveryDetails .badge { margin-top: .2rem; }
 
+.deliveryMetadata {
+  grid-column: 1 / -1;
+  padding: .35rem .3rem;
+  overflow-wrap: anywhere;
+}
+
+.deliveryMetadata p { margin-block: .2rem; }
+
 .deliverySupport {
   display: flex;
   flex-wrap: wrap;
