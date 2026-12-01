@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireVendorAccount } from "@/lib/vendor-account";
 import { deliveryPageSize, getVendorDeliveries, readDeliveryPage } from "@/lib/account-deliveries";
 import { DeliveryList } from "@/components/delivery-dashboard/delivery-list";
+import { naira } from "@/lib/delivery-prices";
 import styles from "@/components/delivery-dashboard/dashboard.module.css";
 
 export const metadata: Metadata = { title: "Vendor orders", robots: { index: false, follow: false } };
@@ -22,6 +23,7 @@ export default async function VendorOrders({ searchParams }: { searchParams: Pro
           <Link className="button" href="/send">Request pickup</Link>
         </div>
         <DeliveryList deliveries={deliveries.slice(0, deliveryPageSize)} path="/vendors/orders"
+          renderDetails={delivery => delivery.fixed_price !== null ? <p>Price: {naira(delivery.fixed_price)}</p> : null}
           emptyMessage={page > 1 ? "No deliveries on this page." : undefined} />
         {(page > 1 || hasMore) && (
           <nav className={styles.pagination} aria-label="Order pages">
