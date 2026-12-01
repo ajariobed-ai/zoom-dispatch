@@ -31,6 +31,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
     SELECT r.recipient,r.parcel,r.starting_fee,r.agreed_fee,r.price_locked,c.price AS test_amount
     FROM rider_requests r LEFT JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=$1
   `, [id]);
+  const testOrder = process.env.VERCEL_ENV === "production" && booking?.test_amount != null;
   const pickup = addressSummary(order.pickup_address);
   const dropoff = addressSummary(order.dropoff_address);
   const summary = [
@@ -64,16 +65,16 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
           </dl>
           {booking && !booking.price_locked && order.status === "order_received" && !dispatch?.waiting && <FeeForm key={booking.agreed_fee} id={order.id} starting={booking.starting_fee} current={booking.agreed_fee} />}
-          {nextStatuses[order.status].length > 0 ? (
+          {testOrder ? <p>Test booking · Do not dispatch</p> : nextStatuses[order.status].length > 0 ? (
             <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} rosterDispatch={Boolean(dispatch?.waiting || dispatch?.state === "accepted")} />
           ) : <p>This delivery is closed.</p>}
         </section>
-        <section className="owner-card">
+        {!testOrder && <section className="owner-card">
           <h2>Rider address summary</h2>
           <RiderSummary summary={summary} />
-        </section>
+        </section>}
       </div>
-      {dispatch && (order.status === "order_received" || order.status === "rider_assigned") && (
+      {!testOrder && dispatch && (order.status === "order_received" || order.status === "rider_assigned") && (
         <DispatchForm id={id} fee={booking?.agreed_fee ?? null} assigned={order.status === "rider_assigned"}
           waiting={dispatch.waiting} state={dispatch.state} offeredTo={dispatch.rider_name} canQueue={dispatch.client && pilot} riders={riders} />
       )}

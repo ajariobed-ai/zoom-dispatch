@@ -134,15 +134,19 @@ async function recordAssignment(db: PoolClient, order: string, name: string) {
 
 export async function manageDispatch(db: PoolClient, id: string, command: string, riderId: string, confirmedFee: number | null) {
   await expireOffers(db);
-  const {rows:[order]} = await db.query<{status:OrderStatus; fee:number|null; client:boolean; waiting:boolean|null; live:string|null}>(`
+  const {rows:[order]} = await db.query<{status:OrderStatus; fee:number|null; client:boolean; waiting:boolean|null; live:string|null; test_paid:boolean}>(`
     SELECT o.status,b.agreed_fee AS fee,${clientBooking} AS client,
-      q.waiting,j.state AS live
+      q.waiting,j.state AS live,
+      EXISTS (SELECT 1 FROM parcel_checkouts c WHERE c.booking_id=b.id) AS test_paid
     FROM orders o LEFT JOIN rider_requests b ON b.order_id=o.id AND b.status='accepted'
     LEFT JOIN "user" u ON u.id=b.user_id LEFT JOIN dispatch_queue q ON q.order_id=o.id
     LEFT JOIN rider_jobs j ON j.order_id=o.id AND j.state IN ('offered','accepted')
     WHERE o.id=$1
   `,[id]);
   if (!order || !["order_received","rider_assigned"].includes(order.status)) return "This order can no longer be dispatched.";
+  if (process.env.VERCEL_ENV === "production" && order.test_paid && command !== "withdraw") {
+    return "Paystack test bookings are excluded from rider dispatch.";
+  }
   const feeConfirmed = order.fee !== null && order.fee === confirmedFee;
   if (command === "withdraw") {
     if (order.status !== "order_received" || !order.waiting) return "This order is no longer waiting for dispatch.";
@@ -187,9 +191,11 @@ export async function saveDispatchStatus(db: PoolClient, id: string, previous: O
     UPDATE orders SET status=$3,rider_name=CASE WHEN EXISTS (
       SELECT 1 FROM rider_jobs WHERE order_id=$1 AND state='accepted'
     ) THEN rider_name ELSE COALESCE($5,rider_name) END
-    WHERE id=$1 AND status=$2 RETURNING id,status
+    WHERE id=$1 AND status=$2 AND NOT ($6::boolean AND EXISTS (
+      SELECT 1 FROM rider_requests b JOIN parcel_checkouts c ON c.booking_id=b.id WHERE b.order_id=$1
+    )) RETURNING id,status
   ) INSERT INTO status_updates(order_id,status,note) SELECT id,status,$4 FROM changed`,
-  [id,previous,next,note || null,name || null]);
+  [id,previous,next,note || null,name || null,process.env.VERCEL_ENV === "production"]);
   if (!result.rowCount) return false;
   if (next === "failed" || next === "delivered" || (next === "rider_assigned" && previous === "order_received")) {
     await closeJobs(db,"order_id",id,next === "rider_assigned" ? "withdrawn" : "completed");

@@ -17,6 +17,7 @@ function clientDeliveryDetails(delivery: ClientDelivery) {
       <p>{deliveryPrices[delivery.category].service} · {delivery.price_locked ? "Price:" : "From"} {naira(delivery.starting_fee)}</p>
       {delivery.decline_reason && <p>{delivery.decline_reason}</p>}
       {!delivery.price_locked && delivery.agreed_fee !== null && <p>Confirmed fee {naira(delivery.agreed_fee)}</p>}
+      {delivery.test_paid && <p>Paystack test payment · No money collected</p>}
       {delivery.order_code && (
         <p>Share the order code with the recipient to use on the <Link className="text-link" href="/track">tracking page</Link>.</p>
       )}
@@ -69,6 +70,7 @@ export default async function Deliveries({ searchParams }: { searchParams: Promi
       {r.stage ? <DeliveryStatus status={r.stage} testPaid={r.test_paid} /> : <strong>{r.decline_reason ? "Declined" : "Tracking unavailable"}</strong>}
       {r.decline_reason && <p>{r.decline_reason}</p>}
       {!r.price_locked && r.agreed_fee && <p>Confirmed fee {naira(r.agreed_fee)}</p>}
+      {r.test_paid && <p>Paystack test payment · No money collected</p>}
       {r.order_code && <p>Share tracking code <strong className="owner-code">{r.order_code}</strong> with the recipient to use on the <Link className="text-link" href="/track">tracking page</Link>.</p>}
     </article>) : <p>You haven’t requested a delivery yet.</p>}</div>
   </section>;

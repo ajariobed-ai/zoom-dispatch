@@ -3,15 +3,19 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
 export function paystackTestRequested() {
-  return process.env.VERCEL_ENV !== "production" && process.env.PAYSTACK_TEST_CHECKOUT === "true";
+  return process.env.VERCEL_ENV === "production"
+    ? process.env.PAYSTACK_PRODUCTION_TEST_CHECKOUT === "true"
+    : process.env.PAYSTACK_TEST_CHECKOUT === "true";
 }
 
 export function paystackTestConfig() {
   const secret = process.env.PAYSTACK_TEST_SECRET_KEY?.trim();
   if (!paystackTestRequested() || !secret?.startsWith("sk_test_")) return null;
   try {
-    const origin = new URL(process.env.BETTER_AUTH_URL ?? "");
-    if (origin.protocol !== "https:" && !(origin.protocol === "http:" && origin.hostname === "localhost")) return null;
+    const production = process.env.VERCEL_ENV === "production";
+    const origin = new URL((production ? process.env.PAYSTACK_PRODUCTION_TEST_ORIGIN : process.env.BETTER_AUTH_URL) ?? "");
+    const localPreview = !production && origin.protocol === "http:" && origin.hostname === "localhost";
+    if (origin.protocol !== "https:" && !localPreview) return null;
     return { secret, origin: origin.origin };
   } catch {
     return null;
