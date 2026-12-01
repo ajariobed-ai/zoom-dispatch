@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { deliveryPrices, naira, parcelPrices, parcelSizes, suggestParcelSize } from "@/lib/delivery-prices";
 import { submitRequest } from "./actions";
 
-export function BookingForm({ id }: { id: string }) {
+export function BookingForm({ id, testCheckout }: { id: string; testCheckout: boolean }) {
   const [category, setCategory] = useState<"ring" | "city">("ring");
   const [error, submit, pending] = useActionState(submitRequest.bind(null, id), "");
   // React resets uncontrolled fields when a form action returns, including validation errors.
@@ -38,15 +38,15 @@ export function BookingForm({ id }: { id: string }) {
       {parcelSizes.map(option => <label key={option} className="flex min-h-11 cursor-pointer items-center gap-2">
         <input type="radio" name="size" value={option} checked={size === option} required
           onChange={() => setSize(option)} />
-        {parcelPrices[option].label} · From {naira(parcelPrices[option].fee)}
+        {parcelPrices[option].label} · {naira(parcelPrices[option].fee)}
       </label>)}
     </fieldset>
     <p id="parcel-quote" aria-live="polite" aria-atomic="true">
-      {size ? <strong>Starting price {naira(parcelPrices[size].fee)}</strong>
+      {size ? <strong>Price: {naira(parcelPrices[size].fee)}</strong>
         : suggestion ? `Suggested size: ${parcelPrices[suggestion].label}. Please confirm your parcel size.`
-          : "Choose a parcel size to see the starting price."}
+          : "Choose a parcel size to see the price."}
     </p>
-    <p>If your delivery costs more than the starting price, dispatch will contact you by phone or WhatsApp to agree the fee before assigning a rider.</p>
+    {testCheckout && <p>Paystack test checkout. No real money will be collected.</p>}
     {error && <p className="error-summary" role="alert">{error}</p>}
     <button className="button" disabled={pending}>{pending ? "Sending…" : "Request a rider"}</button>
   </form>;

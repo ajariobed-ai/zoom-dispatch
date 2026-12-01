@@ -17,8 +17,9 @@ export function DeliveryMetrics({ dashboard }: { dashboard: { active: number; de
   );
 }
 
-export function DeliveryStatus({ status }: { status: AccountDelivery["status"] }) {
-  const label = status === "pending" ? "Pickup pending" : status === "declined" ? "Declined" : statusLabels[status];
+export function DeliveryStatus({ status, testPaid }: { status: AccountDelivery["status"]; testPaid?: boolean }) {
+  const label = status === "order_received" && testPaid ? "Pending dispatch"
+    : status === "pending" ? "Pickup pending" : status === "declined" ? "Declined" : statusLabels[status];
   return <span className={styles.badge} data-status={status}>{label}</span>;
 }
 
@@ -57,7 +58,7 @@ export function DeliveryList<T extends AccountDelivery>({ deliveries, emptyMessa
           <>
             <span className={styles.deliveryCode}>{code ?? "Pickup request"}</span>
             <span className={styles.deliveryArea}>{area ? `Drop-off: ${area}` : "Drop-off area unavailable"}</span>
-            <DeliveryStatus status={status} />
+            <DeliveryStatus status={status} testPaid={delivery.test_paid} />
           </>
         );
 

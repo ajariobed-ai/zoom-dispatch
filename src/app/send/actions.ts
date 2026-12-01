@@ -4,10 +4,11 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getProfile, getUser } from "@/lib/auth";
-import { getDatabase } from "@/lib/db";
+import { bookParcel, withBookingTransaction, type ParcelBooking } from "@/lib/book-parcel";
 import { addressSchema } from "@/lib/dispatch";
 import { parcelPrices, parcelSizes } from "@/lib/delivery-prices";
-import { parseOrderCode } from "@/lib/tracking";
+import { openCheckout, saveCheckout } from "@/lib/parcel-checkout";
+import { paystackTestConfig, paystackTestRequested } from "@/lib/paystack";
 
 export async function submitRequest(id: string, _state: string, form: FormData) {
   const user = await getUser();
@@ -27,37 +28,28 @@ export async function submitRequest(id: string, _state: string, form: FormData) 
   const size = z.enum(parcelSizes).safeParse(form.get("size"));
   if (!size.success) return "Choose Small or Large to confirm your parcel size.";
   const { category, recipient, parcel } = details.data;
+  const booking: ParcelBooking = {
+    id, user_id: user.id, category, price: parcelPrices[size.data].fee,
+    pickup: pickup.data, dropoff: dropoff.data, recipient, parcel,
+  };
+  if ((profile === "client" || profile === "vendor") && paystackTestRequested()) {
+    if (!paystackTestConfig()) return "Test checkout is unavailable. Please try again later.";
+    try {
+      await saveCheckout(booking);
+    } catch {
+      return "We couldn’t save your checkout. Please try again.";
+    }
+    let destination: string;
+    try {
+      destination = await openCheckout(id, user.id, user.email);
+    } catch {
+      destination = `/send/checkout/${id}?result=unavailable`;
+    }
+    redirect(destination);
+  }
   const retryMessage = "We couldn’t save your booking and tracking code. Please try again.";
   try {
-    const connection = await getDatabase().connect();
-    try {
-      await connection.query("BEGIN ISOLATION LEVEL READ COMMITTED");
-      await connection.query(`
-        INSERT INTO rider_requests (id,user_id,category,starting_fee,pickup,dropoff,recipient,parcel)
-        VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING
-      `, [id,user.id,category,parcelPrices[size.data].fee,pickup.data,dropoff.data,recipient,parcel]);
-
-      // The AFTER INSERT trigger's updates are visible to a separate statement.
-      const { rows } = await connection.query<{ order_code: string }>(`
-        SELECT o.order_code
-        FROM rider_requests r JOIN orders o ON o.id = r.order_id
-        WHERE r.id = $1 AND r.user_id = $2 AND r.status = 'accepted'
-          AND EXISTS (
-            SELECT 1 FROM status_updates s
-            WHERE s.order_id = o.id AND s.status = 'order_received'
-          )
-      `, [id, user.id]);
-      const code = rows[0]?.order_code;
-      if (!code || parseOrderCode(code) !== code) {
-        throw new Error("Booking has no trackable order.");
-      }
-      await connection.query("COMMIT");
-    } catch (error) {
-      await connection.query("ROLLBACK").catch(() => {});
-      throw error;
-    } finally {
-      connection.release();
-    }
+    await withBookingTransaction(connection => bookParcel(connection, booking));
   } catch {
     return retryMessage;
   }

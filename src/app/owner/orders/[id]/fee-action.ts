@@ -14,11 +14,11 @@ export async function saveFee(id: string, _message: string, form: FormData) {
       SELECT id FROM orders WHERE id = $1 AND status = 'order_received' FOR UPDATE
     )
     UPDATE rider_requests r SET agreed_fee = $2, higher_fee_confirmed = ($2 > r.starting_fee)
-    FROM available WHERE r.order_id = available.id AND $2 >= r.starting_fee
+    FROM available WHERE r.order_id = available.id AND NOT r.price_locked AND $2 >= r.starting_fee
       AND ($2 = r.starting_fee OR $3::boolean)
       AND NOT EXISTS (SELECT 1 FROM dispatch_queue WHERE order_id=$1 AND waiting)
   `, [id, fee, confirmed]));
-  if (!result.rowCount) return "Check the starting price, confirm agreement for any increase, and save before assigning the rider.";
+  if (!result.rowCount) return "Only an adjustable fee can be changed before dispatch. Confirm the customer agreed to any increase.";
   revalidatePath("/owner/orders/" + id);
   revalidatePath("/deliveries");
   return "Delivery fee saved.";

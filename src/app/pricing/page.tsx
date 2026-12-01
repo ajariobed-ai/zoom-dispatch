@@ -4,7 +4,7 @@ import { orderStatuses, statusLabels } from "@/lib/dispatch";
 
 export const metadata = {
   title: "Pricing",
-  description: "Compare starting prices for Ring Road deliveries, parcels across Benin City, and vendor batch pickups. See how to book and track a delivery.",
+  description: "Compare parcel prices for Ring Road deliveries, parcels across Benin City, and vendor batch pickups. See how to book and track a delivery.",
 };
 
 const descriptions = {
@@ -27,7 +27,7 @@ export default function PricingPage() {
               <p className="text-slate-700">{descriptions[key]}</p>
               {vendor ? <p className="mt-auto font-bold">From {naira(deliveryPrices.vendor.fee)} per parcel</p>
                 : <ul className="mt-auto font-bold">
-                  {parcelSizes.map(size => <li key={size}>{parcelPrices[size].label} · From {naira(parcelPrices[size].fee)}</li>)}
+                  {parcelSizes.map(size => <li key={size}>{parcelPrices[size].label} · {naira(parcelPrices[size].fee)}</li>)}
                 </ul>}
               <Link className="button" href={vendor ? "/vendors/signup" : "/send"}>
                 {vendor ? "Arrange vendor pickups" : "Send a parcel"}
@@ -37,8 +37,7 @@ export default function PricingPage() {
         })}
       </div>
       <div className="my-6 grid gap-2">
-        <p>If your delivery costs more than the starting price, dispatch will contact you to agree the fee before assigning a rider.</p>
-        <p>Planning a large delivery or several stops? <a className="text-link" href="https://wa.me/2349114053936">Chat with dispatch on WhatsApp.</a></p>
+        <p>Planning a delivery with several stops? <a className="text-link" href="https://wa.me/2349114053936">Chat with dispatch on WhatsApp.</a></p>
       </div>
       <section className="owner-card mt-8" aria-labelledby="delivery-stages">
         <h2 id="delivery-stages" className="mb-3 text-2xl font-bold">Delivery stages</h2>

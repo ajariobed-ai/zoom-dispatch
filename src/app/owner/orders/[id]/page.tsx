@@ -25,8 +25,12 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   ]);
   if (!order) notFound();
 
-  const { rows: [booking] } = await getDatabase().query<{recipient:string;parcel:string;starting_fee:number;agreed_fee:number}>(
-    "SELECT recipient,parcel,starting_fee,agreed_fee FROM rider_requests WHERE order_id=$1",[id]);
+  const { rows: [booking] } = await getDatabase().query<{
+    recipient: string; parcel: string; starting_fee: number; agreed_fee: number; price_locked: boolean; test_amount: number | null;
+  }>(`
+    SELECT r.recipient,r.parcel,r.starting_fee,r.agreed_fee,r.price_locked,c.price AS test_amount
+    FROM rider_requests r LEFT JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=$1
+  `, [id]);
   const pickup = addressSummary(order.pickup_address);
   const dropoff = addressSummary(order.dropoff_address);
   const summary = [
@@ -52,13 +56,14 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
             {booking && <>
               <div><dt>Recipient</dt><dd>{booking.recipient}</dd></div>
               <div><dt>Parcel</dt><dd>{booking.parcel}</dd></div>
-              <div><dt>Starting price</dt><dd>{naira(booking.starting_fee)}</dd></div>
-              <div><dt>Delivery fee</dt><dd>{naira(booking.agreed_fee)}</dd></div>
+              <div><dt>{booking.price_locked ? "Price" : "Starting price"}</dt><dd>{naira(booking.starting_fee)}</dd></div>
+              {!booking.price_locked && <div><dt>Delivery fee</dt><dd>{naira(booking.agreed_fee)}</dd></div>}
+              {booking.test_amount !== null && <div><dt>Paystack test amount paid</dt><dd>{naira(booking.test_amount)}</dd></div>}
             </>}
             <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
             <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
           </dl>
-          {booking && order.status === "order_received" && !dispatch?.waiting && <FeeForm key={booking.agreed_fee} id={order.id} starting={booking.starting_fee} current={booking.agreed_fee} />}
+          {booking && !booking.price_locked && order.status === "order_received" && !dispatch?.waiting && <FeeForm key={booking.agreed_fee} id={order.id} starting={booking.starting_fee} current={booking.agreed_fee} />}
           {nextStatuses[order.status].length > 0 ? (
             <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} rosterDispatch={Boolean(dispatch?.waiting || dispatch?.state === "accepted")} />
           ) : <p>This delivery is closed.</p>}
