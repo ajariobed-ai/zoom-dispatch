@@ -26,8 +26,11 @@ export default function PricingPage() {
               <h2 className="text-xl font-bold">{service}</h2>
               <p className="text-slate-700">{descriptions[key]}</p>
               {vendor ? <p className="mt-auto font-bold">From {naira(deliveryPrices.vendor.fee)} per parcel</p>
-                : <ul className="mt-auto font-bold">
-                  {parcelSizes.map(size => <li key={size}>{parcelPrices[size].label} · {naira(parcelPrices[size].fee)}</li>)}
+                : <ul className="mt-auto space-y-3">
+                  {parcelSizes.map(size => <li key={size}>
+                    <strong>{parcelPrices[size].label} · {naira(parcelPrices[size].fee)}</strong>
+                    <span className="block text-sm font-normal text-slate-700">{parcelPrices[size].example}</span>
+                  </li>)}
                 </ul>}
               <Link className="button" href={vendor ? "/vendors/signup" : "/send"}>
                 {vendor ? "Arrange vendor pickups" : "Send a parcel"}

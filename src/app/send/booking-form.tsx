@@ -38,10 +38,12 @@ export function BookingForm({ id, testCheckout }: {
     {field("parcel","Parcel description",300)}
     <fieldset className="my-4 grid gap-2" aria-describedby="parcel-quote">
       <legend className="font-bold">Confirm parcel size</legend>
-      {parcelSizes.map(option => <label key={option} className="flex min-h-11 cursor-pointer items-center gap-2">
-        <input type="radio" name="size" value={option} checked={size === option} required
+      {parcelSizes.map(option => <label key={option} className="flex min-h-11 cursor-pointer items-start gap-2">
+        <input className="mt-1" type="radio" name="size" value={option} checked={size === option} required
           onChange={() => setSize(option)} />
-        {parcelPrices[option].label} · {naira(parcelPrices[option].fee)}
+        <span><strong>{parcelPrices[option].label} · {naira(parcelPrices[option].fee)}</strong>
+          <span className="block text-sm font-normal text-slate-700">{parcelPrices[option].example}</span>
+        </span>
       </label>)}
     </fieldset>
     <p id="parcel-quote" aria-live="polite" aria-atomic="true">
