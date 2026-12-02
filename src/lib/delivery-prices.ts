@@ -6,8 +6,8 @@ export const deliveryPrices = {
 
 export const parcelSizes = ["small", "large"] as const;
 export const parcelPrices = {
-  small: { label: "Small", fee: 1500 },
-  large: { label: "Large", fee: 6000 },
+  small: { label: "Small", fee: 1500, example: "Phone, documents, or a rolled banner." },
+  large: { label: "Large", fee: 6000, example: "A fridge or one piece of furniture." },
 } as const;
 
 export function suggestParcelSize(description: string): keyof typeof parcelPrices | null {
