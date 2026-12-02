@@ -4,7 +4,10 @@ import { useActionState, useState } from "react";
 import { deliveryPrices, naira, parcelPrices, parcelSizes, suggestParcelSize } from "@/lib/delivery-prices";
 import { submitRequest } from "./actions";
 
-export function BookingForm({ id, testCheckout }: { id: string; testCheckout: boolean }) {
+export function BookingForm({ id, testCheckout }: {
+  id: string;
+  testCheckout: boolean;
+}) {
   const [category, setCategory] = useState<"ring" | "city">("ring");
   const [error, submit, pending] = useActionState(submitRequest.bind(null, id), "");
   // React resets uncontrolled fields when a form action returns, including validation errors.
@@ -46,8 +49,9 @@ export function BookingForm({ id, testCheckout }: { id: string; testCheckout: bo
         : suggestion ? `Suggested size: ${parcelPrices[suggestion].label}. Please confirm your parcel size.`
           : "Choose a parcel size to see the price."}
     </p>
-    {testCheckout && <p>Paystack test checkout. No real money will be collected.</p>}
     {error && <p className="error-summary" role="alert">{error}</p>}
-    <button className="button" disabled={pending}>{pending ? "Sending…" : "Request a rider"}</button>
+    <button className="button" disabled={pending}>
+      {pending ? "Sending…" : testCheckout ? "Continue to test payment" : "Request a rider"}
+    </button>
   </form>;
 }

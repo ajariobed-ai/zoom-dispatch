@@ -27,7 +27,7 @@ export function OpenAccountOnArrival({ mode, profile, booking, created }: Option
     const url = new URL(window.location.href);
     if (!url.searchParams.has("account")) return;
     open?.({mode, profile, booking, created}, document.querySelector(".header-account button"));
-    for (const key of ["account","profile","created"]) url.searchParams.delete(key);
+    for (const key of ["account","profile","created","next"]) url.searchParams.delete(key);
     window.history.replaceState(null, "", url.pathname + url.search + url.hash);
   }, [mode, profile, booking, created, open]);
   return null;

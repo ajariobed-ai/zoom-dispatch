@@ -17,7 +17,6 @@ function clientDeliveryDetails(delivery: ClientDelivery) {
       <p>{deliveryPrices[delivery.category].service} · {delivery.price_locked ? "Price:" : "From"} {naira(delivery.starting_fee)}</p>
       {delivery.decline_reason && <p>{delivery.decline_reason}</p>}
       {!delivery.price_locked && delivery.agreed_fee !== null && <p>Confirmed fee {naira(delivery.agreed_fee)}</p>}
-      {delivery.test_paid && <p>Paystack test payment · No money collected</p>}
       {delivery.order_code && (
         <p>Share the order code with the recipient to use on the <Link className="text-link" href="/track">tracking page</Link>.</p>
       )}

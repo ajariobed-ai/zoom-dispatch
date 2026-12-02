@@ -81,9 +81,10 @@ export async function getApprovedVendors() {
 }
 
 export async function getOrderPage(page: number) {
-  return (await getDatabase().query<OrderSummary & {dispatch_status:string|null}>(`
+  return (await getDatabase().query<OrderSummary & {dispatch_status:string|null; test_paid:boolean}>(`
     SELECT o.id, o.order_code, v.business_name, o.pickup_address->>'area' AS pickup_area,
            o.dropoff_address->>'area' AS dropoff_area, o.rider_name, o.status, o.created_at,
+           EXISTS (SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id) AS test_paid,
            CASE WHEN o.status='order_received' AND q.waiting THEN
              CASE WHEN NOT p.enabled THEN 'Pilot paused'
                WHEN j.id IS NOT NULL THEN 'Offer pending' ELSE 'Waiting for rider' END
@@ -97,11 +98,12 @@ export async function getOrderPage(page: number) {
 }
 
 export async function getDashboardOrders(status: "active" | "failed") {
-  return (await getDatabase().query<Pick<OrderSummary, "id" | "order_code" | "status" | "dropoff_area">>(`
-    SELECT id, order_code, status, dropoff_address->>'area' AS dropoff_area
-    FROM orders
-    WHERE CASE WHEN $1 = 'failed' THEN status = 'failed' ELSE status NOT IN ('delivered', 'failed') END
-    ORDER BY created_at DESC, id DESC LIMIT 5
+  return (await getDatabase().query<Pick<OrderSummary, "id" | "order_code" | "status" | "dropoff_area"> & {test_paid:boolean}>(`
+    SELECT o.id, o.order_code, o.status, o.dropoff_address->>'area' AS dropoff_area,
+      EXISTS (SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id) AS test_paid
+    FROM orders o
+    WHERE CASE WHEN $1 = 'failed' THEN o.status = 'failed' ELSE o.status NOT IN ('delivered', 'failed') END
+    ORDER BY o.created_at DESC, o.id DESC LIMIT 5
   `, [status])).rows;
 }
 
