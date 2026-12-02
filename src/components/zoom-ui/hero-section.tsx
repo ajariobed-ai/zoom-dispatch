@@ -16,10 +16,6 @@ export function HeroSection() {
         />
       </div>
       <div className="zoom-wrap zh-hero-content">
-        <span className="zh-badge zh-badge-lime">
-          <span className="zh-badge-dot" aria-hidden="true" />
-          Ring Road · Benin City
-        </span>
         <h1 id="hero-heading" className="zh-hero-title">
           Fast, dependable parcel dispatch in <span>Benin City</span>.
         </h1>
