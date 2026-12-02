@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Vendor sign-up" };
 
 export default async function VendorSignupPage() {
   const user = await getUser();
-  if (!user) redirect("/?account=sign-up&profile=vendor");
+  if (!user) redirect("/account-access?mode=sign-up&profile=vendor");
   if (await getProfile() !== "vendor") redirect("/account");
   if (await getVendorApplication(user.id)) redirect("/vendors/account");
 

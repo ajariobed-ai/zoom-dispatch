@@ -1,4 +1,3 @@
-import { AccountArrival, type AccountQuery } from "@/components/account-arrival";
 import type { Metadata } from "next";
 import { HomepageView } from "@/components/zoom-ui";
 
@@ -22,6 +21,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<AccountQuery> }) {
-  return <><HomepageView /><AccountArrival query={await searchParams} /></>;
+export default function HomePage() {
+  return <HomepageView />;
 }

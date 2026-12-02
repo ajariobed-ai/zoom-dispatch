@@ -1,0 +1,18 @@
+.account-page { min-height: calc(100svh - 4.5rem); display: grid; place-items: center; padding: clamp(1.25rem, 5vw, 3.5rem) 1.25rem; color: white; background: radial-gradient(ellipse at 80% 0%, #29485e 0, #102539 46%, #0b1b2b 100%); }
+.account-page-panel { width: min(58rem, 100%); padding: clamp(1.25rem, 4vw, 2.5rem); border: 1px solid #ffffff26; border-radius: 1.5rem; background: rgb(10 29 47 / 82%); box-shadow: 0 1.5rem 4rem #07162650; }
+.account-page h1 { color: #fff; }
+.account-access-switch { display: inline-flex; gap: .25rem; padding: .25rem; border: 1px solid #ffffff24; border-radius: .75rem; background: #071a2a; }
+.account-access-switch a { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; min-width: 6.25rem; padding: .4rem 1rem; border-radius: .55rem; color: #e6eef4; font-weight: 700; text-decoration: none; }
+.account-access-switch a[aria-current="page"] { color: #102539; background: #d7f36a; }
+.account-page .text-link, .account-page-back { color: #d7f36a; }
+.account-page-back { display: block; margin-top: 1rem; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+.account-page .form-card { margin-top: 1.5rem; padding: 0; border: 0; background: transparent; color: white; }
+.account-page .form-card p { color: #e0eaf0; }
+.account-page .form-card .error-summary { padding: .8rem; border-radius: .5rem; background: #592e36; color: #fff2ef; }
+.account-page .field label { color: white; }
+.account-page .field input { border-color: #7890a1; background: #142e47; color: white; }
+.account-page :is(input, button, a):focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.account-page .button { color: #102539; }
+@media (max-width: 40rem) {
+  .account-page-panel { padding: 1.1rem; border-radius: 1rem; }
+}

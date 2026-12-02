@@ -1,5 +1,3 @@
-import { AccountArrival, type AccountQuery } from "@/components/account-arrival";
-import { AccountTrigger } from "@/components/account-popup";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { randomUUID } from "node:crypto";
@@ -11,7 +9,7 @@ import { BookingForm } from "./booking-form";
 
 export const metadata = { title: "Send a parcel" };
 
-export default async function SendParcel({ searchParams }: { searchParams: Promise<AccountQuery> }) {
+export default async function SendParcel() {
   const profile = await getProfile();
   if (profile === "rider" || profile === "rider-disabled") redirect("/rider");
   const testCheckout = (profile === "client" || profile === "vendor") && paystackTestRequested();
@@ -32,9 +30,8 @@ export default async function SendParcel({ searchParams }: { searchParams: Promi
     </section>}
     {profile ? <BookingForm id={randomUUID()} testCheckout={testCheckout} /> : <div className="form-card">
       <p><Link className="text-link" href="/pricing">View pricing</Link></p>
-      <AccountTrigger className="button" booking>Sign in to request a rider</AccountTrigger>
-      <AccountTrigger className="text-link" mode="sign-up" profile="client" booking>Create a customer account</AccountTrigger>
-      <AccountArrival query={await searchParams} booking />
+      <Link className="button" href="/sign-in?profile=client&next=send">Sign in to request a rider</Link>
+      <Link className="text-link" href="/sign-up?profile=client&next=send">Create a customer account</Link>
     </div>}
     {!profile && (
       <p className="my-4"><Link className="text-link" href="/vendors/signup">Arrange vendor batch pickup</Link></p>

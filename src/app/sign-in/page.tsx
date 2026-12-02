@@ -5,10 +5,12 @@ import type { AccountQuery } from "@/components/account-arrival";
 export default async function SignInPage({searchParams}: {searchParams: Promise<AccountQuery>}) {
   const {profile, next, created} = await searchParams;
   if (profile === "admin") redirect("/owner/login");
+  const user = await getUser();
   const booking = next === "send";
-  if (await getUser()) redirect(booking ? "/send" : "/account");
-  const query = new URLSearchParams({account: "sign-in"});
+  if (user) redirect(booking ? "/send" : "/account");
+  const query = new URLSearchParams({mode: "sign-in"});
   if (profile === "client" || profile === "vendor") query.set("profile", profile);
   if (created === "1") query.set("created", created);
-  redirect((booking ? "/send?" : "/?") + query);
+  if (booking) query.set("next", "send");
+  redirect("/account-access?" + query);
 }
