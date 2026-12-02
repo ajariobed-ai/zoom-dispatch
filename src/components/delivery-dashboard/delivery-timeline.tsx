@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { statusLabels } from "@/lib/dispatch";
 import type { DeliveryHistory } from "@/lib/account-deliveries";
-import { DeliveryStatus, DeliverySupport, type DeliveryListPath } from "./delivery-list";
+import { DeliveryStatus, DeliverySupport, TestPaymentNotice, type DeliveryListPath } from "./delivery-list";
 import styles from "./dashboard.module.css";
 
 const recordedDate = new Intl.DateTimeFormat("en-NG", {
@@ -16,7 +16,8 @@ export function DeliveryTimeline({ delivery, path }: { delivery: DeliveryHistory
         <h1 id="delivery-timeline-heading">Delivery timeline</h1>
         <p className={styles.deliveryCode}>{delivery.order_code}</p>
         <p>Drop-off: {delivery.dropoff_area || "Area unavailable"}</p>
-        <DeliveryStatus status={delivery.status} />
+        <DeliveryStatus status={delivery.status} testPaid={delivery.test_paid} dispatchReady={delivery.dispatch_ready} />
+        {delivery.test_paid && <TestPaymentNotice />}
         <section className={styles.timeline} aria-labelledby="delivery-history-heading">
           <h2 id="delivery-history-heading">Recorded stages</h2>
           {delivery.history.length ? (

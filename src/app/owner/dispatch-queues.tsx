@@ -4,7 +4,7 @@ import { statusLabels } from "@/lib/dispatch";
 import type { OwnerComplaint, OrderSummary } from "@/lib/owner-data";
 import { AdvanceOrderButton } from "./advance-order-button";
 
-type QueueOrder = Pick<OrderSummary, "id" | "order_code" | "status" | "dropoff_area">;
+type QueueOrder = Pick<OrderSummary, "id" | "order_code" | "status" | "dropoff_area"> & { test_paid: boolean };
 
 export function DispatchQueues({ activeOrders, failedOrders, complaints }: {
   activeOrders: QueueOrder[];
@@ -46,8 +46,14 @@ export function DispatchQueues({ activeOrders, failedOrders, complaints }: {
               <div>
                 <Link className="text-link owner-code" href={`/owner/orders/${order.id}`}>{order.order_code}</Link>
                 <p className="text-sm">{statusLabels[order.status]}{order.dropoff_area && ` · ${order.dropoff_area}`}</p>
+                {order.test_paid && <p className="text-sm font-semibold text-amber-800">
+                  Paystack test payment · No money collected.
+                  {process.env.VERCEL_ENV === "production" && " Test booking · Do not dispatch."}
+                </p>}
               </div>
-              {order.status === "order_received" ? (
+              {order.test_paid && process.env.VERCEL_ENV === "production" ? (
+                <span className="text-sm font-semibold text-amber-800">Test only</span>
+              ) : order.status === "order_received" ? (
                 <Link className="button owner-secondary" href={`/owner/orders/${order.id}`}>Assign rider</Link>
               ) : (
                 <AdvanceOrderButton key={order.status} id={order.id} code={order.order_code} status={order.status} />

@@ -59,7 +59,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
               <div><dt>Parcel</dt><dd>{booking.parcel}</dd></div>
               <div><dt>{booking.price_locked ? "Price" : "Starting price"}</dt><dd>{naira(booking.starting_fee)}</dd></div>
               {!booking.price_locked && <div><dt>Delivery fee</dt><dd>{naira(booking.agreed_fee)}</dd></div>}
-              {booking.test_amount !== null && <div><dt>Paystack test amount paid</dt><dd>{naira(booking.test_amount)}</dd></div>}
+              {booking.test_amount !== null && <div><dt>Paystack test payment · no money collected</dt><dd>{naira(booking.test_amount)}</dd></div>}
             </>}
             <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
             <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>

@@ -288,6 +288,7 @@ a.deliveryDetails:hover { background: var(--paper); }
 a.deliveryDetails .deliveryCode { text-decoration: underline; text-underline-offset: .16em; }
 .deliveryArea { color: var(--muted); font-size: .91rem; overflow-wrap: anywhere; }
 .deliveryDetails .badge { margin-top: .2rem; }
+.testPaymentNote { color: #694b00; font-size: .875rem; font-weight: 650; overflow-wrap: anywhere; }
 
 .deliveryMetadata {
   grid-column: 1 / -1;
@@ -371,4 +372,6 @@ a.deliveryDetails .deliveryCode { text-decoration: underline; text-underline-off
     align-items: center;
     gap: .6rem;
   }
+
+  .testPaymentNote { grid-column: 1 / -1; }
 }

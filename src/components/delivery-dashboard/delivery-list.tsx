@@ -17,10 +17,22 @@ export function DeliveryMetrics({ dashboard }: { dashboard: { active: number; de
   );
 }
 
-export function DeliveryStatus({ status, testPaid }: { status: AccountDelivery["status"]; testPaid?: boolean }) {
-  const label = status === "order_received" && testPaid ? "Pending dispatch"
+export function DeliveryStatus({ status, testPaid, dispatchReady }: {
+  status: AccountDelivery["status"];
+  testPaid?: boolean;
+  dispatchReady?: boolean;
+}) {
+  const label = status === "order_received" && testPaid && process.env.VERCEL_ENV === "production" ? "Test only · not dispatched"
+    : status === "order_received" && testPaid ? "Pending dispatch"
+    : status === "order_received" && dispatchReady ? "Ready for dispatch"
     : status === "pending" ? "Pickup pending" : status === "declined" ? "Declined" : statusLabels[status];
   return <span className={styles.badge} data-status={status}>{label}</span>;
+}
+
+export function TestPaymentNotice() {
+  return <p className={styles.testPaymentNote}>
+    Paystack test payment confirmed · No real money collected.
+  </p>;
 }
 
 export function DeliverySupport({ orderCode }: { orderCode: string | null }) {
@@ -53,12 +65,12 @@ export function DeliveryList<T extends AccountDelivery>({ deliveries, emptyMessa
   return (
     <ul className={styles.deliveryList}>
       {deliveries.map((delivery) => {
-        const { id, order_code: code, dropoff_area: area, status } = delivery;
+        const { id, order_code: code, dropoff_area: area, status, dispatch_ready: dispatchReady } = delivery;
         const details = (
           <>
             <span className={styles.deliveryCode}>{code ?? "Pickup request"}</span>
             <span className={styles.deliveryArea}>{area ? `Drop-off: ${area}` : "Drop-off area unavailable"}</span>
-            <DeliveryStatus status={status} testPaid={delivery.test_paid} />
+            <DeliveryStatus status={status} testPaid={delivery.test_paid} dispatchReady={dispatchReady} />
           </>
         );
 
@@ -71,6 +83,7 @@ export function DeliveryList<T extends AccountDelivery>({ deliveries, emptyMessa
             ) : (
               <div className={styles.deliveryDetails}>{details}</div>
             )}
+            {delivery.test_paid && <TestPaymentNotice />}
             <DeliverySupport orderCode={code} />
             {renderDetails && <div className={styles.deliveryMetadata}>{renderDetails(delivery)}</div>}
           </li>

@@ -1,4 +1,5 @@
 import { FaqSection } from "@/components/zoom-ui/faq-section";
+import { paystackTestRequested } from "@/lib/paystack";
 
 export const metadata = {
   title: "Frequently asked questions",
@@ -6,5 +7,6 @@ export const metadata = {
 };
 
 export default function FaqPage() {
-  return <FaqSection />;
+  const testCheckout = paystackTestRequested();
+  return <FaqSection testCheckout={testCheckout} productionTestCheckout={testCheckout && process.env.VERCEL_ENV === "production"} />;
 }

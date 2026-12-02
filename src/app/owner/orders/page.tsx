@@ -34,6 +34,10 @@ export default async function OwnerOrdersPage({ searchParams }: { searchParams: 
               <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
               <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
             </dl>
+            {order.test_paid && <p className="mt-3 font-semibold text-amber-800">
+              Paystack test payment confirmed · No real money collected.
+              {process.env.VERCEL_ENV === "production" && " Test booking · Do not dispatch."}
+            </p>}
           </article>
         ))}
       </div>

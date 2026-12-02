@@ -10,7 +10,10 @@ interface FaqItem {
   answer: React.ReactNode;
 }
 
-export function FaqSection() {
+export function FaqSection({ testCheckout, productionTestCheckout }: {
+  testCheckout: boolean;
+  productionTestCheckout: boolean;
+}) {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggle = (idx: number) => {
@@ -36,7 +39,7 @@ export function FaqSection() {
     {
       question: "How much will it cost?",
       answer:
-        <>See our <Link className="text-link" href="/pricing">Pricing page</Link> for starting prices. If your delivery costs more than the starting price, dispatch will contact you to agree on the fee before assigning a rider.</>,
+        <>Small parcels cost ₦1,500 and Large parcels cost ₦6,000. Confirm the size when you book. See our <Link className="text-link" href="/pricing">Pricing page</Link> for vendor batch pickup rates.</>,
     },
     {
       question: "How do I send a package?",
@@ -46,7 +49,9 @@ export function FaqSection() {
     {
       question: "Can I pay on delivery?",
       answer:
-        <>Contact dispatch before booking to confirm which payment options are available for your delivery. <DispatchContact /></>,
+        testCheckout
+          ? <>Online Paystack checkout is currently in test mode. No real money is collected.{productionTestCheckout && " Test bookings are not sent to riders."} Contact dispatch to arrange a real delivery and confirm payment options. <DispatchContact /></>
+          : <>Contact dispatch before booking to confirm which payment options are available for your delivery. <DispatchContact /></>,
     },
     {
       question: "Is my item safe if it is fragile or valuable?",
