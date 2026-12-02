@@ -1,12 +1,13 @@
 "use server";
 
-import { saveDispatchStatus, withDispatch } from "@/lib/rider-dispatch";
+import { completeDeliveryWithProof, saveDispatchStatus, withDispatch } from "@/lib/rider-dispatch";
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
+import { parseDeliveryProof } from "@/lib/delivery-proof";
 import { getDatabase } from "@/lib/db";
 import { addressSchema, nextStatuses, orderStatuses } from "@/lib/dispatch";
 
@@ -107,7 +108,7 @@ export async function updateOrderStatus(
   _state: OwnerActionState,
   form: FormData,
 ): Promise<OwnerActionState> {
-  await requireOwner();
+  const owner = await requireOwner();
   const result = statusChange.safeParse({
     id, previous, next: dataText(form, "status"), note: dataText(form, "note"), riderName: dataText(form, "riderName"),
   });
@@ -115,6 +116,12 @@ export async function updateOrderStatus(
     return { message: "Choose a valid next stage and keep the note under 500 characters." };
   }
   const { next, note, riderName } = result.data;
+  let proof = null;
+  if (next === "delivered") {
+    const parsed = await parseDeliveryProof(form);
+    if (!parsed.proof) return { message: parsed.error ?? "Add delivery proof before marking this order delivered." };
+    proof = parsed.proof;
+  }
   try {
     const updated = await withDispatch(async db => {
       if (next === "rider_assigned") {
@@ -124,12 +131,29 @@ export async function updateOrderStatus(
         `,[id,riderName]);
         if (guard.queued || guard.roster) return null;
       }
+      if (next === "delivered" && proof) {
+        return completeDeliveryWithProof(db, {
+          orderId: id,
+          previous: result.data.previous,
+          actorUserId: owner.id,
+          proof,
+          note,
+          riderName,
+        });
+      }
       return saveDispatchStatus(db,id,result.data.previous,next,note,riderName);
     });
     if (updated === null) return { message: "Use Rider dispatch to manage roster assignments and pending offers." };
     revalidatePath("/owner");
     revalidatePath("/owner/orders");
     revalidatePath(`/owner/orders/${id}`);
+    if (updated && next === "delivered") {
+      const { rows: [order] } = await getDatabase().query<{ order_code: string }>("SELECT order_code FROM orders WHERE id=$1", [id]);
+      if (order) {
+        revalidatePath(`/deliveries/${order.order_code}`);
+        revalidatePath(`/vendors/orders/${order.order_code}`);
+      }
+    }
     return updated ? {} : { message: "The order has changed. Check the current stage and try again." };
   } catch {
     return { message: "The order status couldn’t be saved. Please try again." };

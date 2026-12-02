@@ -2,6 +2,7 @@ import "server-only";
 import type { PoolClient } from "pg";
 import { getDatabase } from "./db";
 import { nextStatuses, type DispatchAddress, type OrderStatus } from "./dispatch";
+import type { DeliveryProofInput } from "./delivery-proof";
 
 export async function clientPilotEnabled(db: PoolClient | ReturnType<typeof getDatabase> = getDatabase()) {
   const {rows:[pilot]} = await db.query<{enabled:boolean}>("SELECT enabled FROM dispatch_pilot");
@@ -186,6 +187,7 @@ export async function manageDispatch(db: PoolClient, id: string, command: string
 }
 
 export async function saveDispatchStatus(db: PoolClient, id: string, previous: OrderStatus, next: OrderStatus, note?: string, name?: string) {
+  if (next === "delivered") return false;
   if (!nextStatuses[previous].includes(next)) return false;
   const result = await db.query(`WITH changed AS (
     UPDATE orders SET status=$3,rider_name=CASE WHEN EXISTS (
@@ -197,11 +199,66 @@ export async function saveDispatchStatus(db: PoolClient, id: string, previous: O
   ) INSERT INTO status_updates(order_id,status,note) SELECT id,status,$4 FROM changed`,
   [id,previous,next,note || null,name || null,process.env.VERCEL_ENV === "production"]);
   if (!result.rowCount) return false;
-  if (next === "failed" || next === "delivered" || (next === "rider_assigned" && previous === "order_received")) {
+  if (next === "failed" || (next === "rider_assigned" && previous === "order_received")) {
     await closeJobs(db,"order_id",id,next === "rider_assigned" ? "withdrawn" : "completed");
     await db.query("UPDATE dispatch_queue SET waiting=false WHERE order_id=$1",[id]);
     await refreshDispatch(db);
   }
+  return true;
+}
+
+export async function completeDeliveryWithProof(db: PoolClient, options: {
+  orderId: string;
+  previous: OrderStatus;
+  actorUserId: string;
+  proof: DeliveryProofInput;
+  note?: string;
+  riderName?: string;
+  riderJob?: { id: string; riderId: string };
+}) {
+  const { orderId, previous, actorUserId, proof, note, riderName, riderJob } = options;
+  if (!nextStatuses[previous].includes("delivered")) return false;
+  const { rows: [order] } = await db.query<{ status: OrderStatus; test_paid: boolean }>(`
+    SELECT o.status, EXISTS (
+      SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id
+    ) AS test_paid
+    FROM orders o WHERE o.id=$1 FOR UPDATE
+  `, [orderId]);
+  if (!order) return false;
+
+  if (riderJob) {
+    const { rows: [job] } = await db.query<{ state: string }>(`
+      SELECT state FROM rider_jobs WHERE id=$1 AND order_id=$2 AND rider_id=$3 FOR UPDATE
+    `, [riderJob.id, orderId, riderJob.riderId]);
+    if (!job) return false;
+    if (order.status === "delivered" && job.state === "completed") {
+      const { rowCount } = await db.query(`SELECT 1 FROM delivery_proofs WHERE order_id=$1 AND recorded_by=$2`, [orderId, actorUserId]);
+      return rowCount === 1;
+    }
+    if (job.state !== "accepted") return false;
+  }
+
+  if (order.status !== previous || (process.env.VERCEL_ENV === "production" && order.test_paid)) return false;
+  const { rowCount: inserted } = await db.query(`
+    INSERT INTO delivery_proofs (order_id, method, media_type, image_data, recipient_name, recorded_by)
+    VALUES ($1, $2, $3, $4, $5, $6)
+    ON CONFLICT (order_id) DO NOTHING
+  `, [orderId, proof.method, proof.mediaType, proof.image, proof.recipientName, actorUserId]);
+  if (inserted !== 1) return false;
+
+  const { rowCount: changed } = await db.query(`
+    WITH updated AS (
+      UPDATE orders SET status='delivered', rider_name=CASE WHEN EXISTS (
+        SELECT 1 FROM rider_jobs WHERE order_id=$1 AND state='accepted'
+      ) THEN rider_name ELSE COALESCE($3,rider_name) END
+      WHERE id=$1 AND status=$2 RETURNING id,status
+    ) INSERT INTO status_updates(order_id,status,note)
+      SELECT id,status,$4 FROM updated
+  `, [orderId, previous, riderName || null, note || null]);
+  if (changed !== 1) throw new Error("Delivery changed while proof was being saved");
+  await closeJobs(db, "order_id", orderId, "completed");
+  await db.query("UPDATE dispatch_queue SET waiting=false WHERE order_id=$1", [orderId]);
+  await refreshDispatch(db);
   return true;
 }
 
@@ -264,6 +321,6 @@ export async function changeRiderJob(db: PoolClient, riderId: string, jobId: str
     await refreshDispatch(db);
     return true;
   }
-  return ["picked_up","on_the_way","delivered"].includes(command) &&
+  return ["picked_up","on_the_way"].includes(command) &&
     await saveDispatchStatus(db,job.order_id,job.status,command as OrderStatus);
 }

@@ -2,9 +2,11 @@
 
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/auth";
+import { parseDeliveryProof } from "@/lib/delivery-proof";
 import { activateRider } from "@/lib/rider-invitations";
-import { changeRiderJob, checkIn, readRider, withDispatch } from "@/lib/rider-dispatch";
+import { changeRiderJob, checkIn, completeDeliveryWithProof, readRider, withDispatch } from "@/lib/rider-dispatch";
 
 export async function finishInvite(_message: string, form: FormData) {
   let message;
@@ -20,7 +22,7 @@ export async function finishInvite(_message: string, form: FormData) {
 export async function updateRider(command: unknown, jobId?: unknown) {
   const user = await getUser();
   if (!user) return { error: "Sign in to continue." };
-  const action = z.enum(["heartbeat","online","offline","decline","accept","picked_up","on_the_way","delivered"]).safeParse(command);
+  const action = z.enum(["heartbeat","online","offline","decline","accept","picked_up","on_the_way"]).safeParse(command);
   if (!action.success) return { error: "Choose a rider action." };
   try {
     return await withDispatch(async db => {
@@ -36,5 +38,46 @@ export async function updateRider(command: unknown, jobId?: unknown) {
     });
   } catch {
     return { error: "Dispatch is temporarily unavailable. Try again." };
+  }
+}
+
+export async function completeRiderDelivery(jobId: string, form: FormData) {
+  const user = await getUser();
+  if (!user) return { error: "Sign in to continue." };
+  if (!z.uuid().safeParse(jobId).success) return { error: "Choose your current job." };
+  try {
+    const current = await withDispatch(async db => {
+      const { rows: [rider] } = await readRider(db, user.id);
+      if (!rider) return null;
+      const { rows: [job] } = await db.query<{ order_id: string; order_code: string; status: string; state: string }>(`
+        SELECT j.order_id,o.order_code,o.status,j.state FROM rider_jobs j JOIN orders o ON o.id=j.order_id
+        WHERE j.id=$1 AND j.rider_id=$2 AND j.state IN ('accepted','completed')
+      `, [jobId, rider.id]);
+      return job?.status === "on_the_way" || (job?.status === "delivered" && job.state === "completed")
+        ? { riderId: rider.id, ...job } : null;
+    });
+    if (!current) return { error: "This is not your active delivery. Check the latest job details." };
+    const parsed = await parseDeliveryProof(form);
+    if (!parsed.proof) return { error: parsed.error ?? "Add delivery proof to continue." };
+    const saved = await withDispatch(async db => {
+      const { rows: [rider] } = await readRider(db, user.id);
+      if (!rider || rider.id !== current.riderId) return false;
+      return completeDeliveryWithProof(db, {
+        orderId: current.order_id,
+        previous: "on_the_way",
+        actorUserId: user.id,
+        proof: parsed.proof!,
+        riderJob: { id: jobId, riderId: rider.id },
+      });
+    });
+    if (!saved) return { error: "This delivery changed before it could be saved. Refresh and check its latest stage." };
+    revalidatePath("/owner");
+    revalidatePath("/owner/orders");
+    revalidatePath(`/owner/orders/${current.order_id}`);
+    revalidatePath(`/deliveries/${current.order_code}`);
+    revalidatePath(`/vendors/orders/${current.order_code}`);
+    return {};
+  } catch {
+    return { error: "Delivery proof couldn’t be saved. The delivery is still open; try again." };
   }
 }

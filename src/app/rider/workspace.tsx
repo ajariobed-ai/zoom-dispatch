@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addressSummary, statusLabels, type DispatchAddress } from "@/lib/dispatch";
 import type { RiderJob } from "@/lib/rider-dispatch";
-import { updateRider } from "./actions";
+import { completeRiderDelivery, updateRider } from "./actions";
 
 function Stop({ title, address }: {title:string;address:DispatchAddress}) {
   return <div>
@@ -22,6 +22,9 @@ export function RiderWorkspace({ name, online, job }: {
   const changingJob = useRef(false);
   const [pending,setPending] = useState(false);
   const [error,setError] = useState("");
+  const [proofMethod,setProofMethod] = useState<"recipient_confirmation"|"photo">("recipient_confirmation");
+  const [recipientName,setRecipientName] = useState("");
+  const photoInput = useRef<HTMLInputElement>(null);
   const [now,setNow] = useState<number|null>(null);
   const run = useCallback(async (command: string, id?: string) => {
     const heartbeat = command === "heartbeat";
@@ -35,7 +38,17 @@ export function RiderWorkspace({ name, online, job }: {
     const next = (async () => {
       await previous;
       try {
-        const result = await updateRider(command,id);
+        let result;
+        if (command === "delivered" && id) {
+          const form = new FormData();
+          form.set("method",proofMethod);
+          form.set("recipientName",recipientName);
+          const photo = photoInput.current?.files?.[0];
+          if (photo) form.set("photo",photo);
+          result = await completeRiderDelivery(id,form);
+        } else {
+          result = await updateRider(command,id);
+        }
         if (result.error) setError(result.error);
         else if (heartbeat) setError(old => old === "Connection lost. Retrying…" ? "" : old);
         router.refresh();
@@ -50,7 +63,7 @@ export function RiderWorkspace({ name, online, job }: {
       changingJob.current = false;
       setPending(false);
     }
-  },[router]);
+  },[proofMethod,recipientName,router]);
   useEffect(() => {
     void run("heartbeat");
     const timer = setInterval(() => void run("heartbeat"),15000);
@@ -95,7 +108,29 @@ export function RiderWorkspace({ name, online, job }: {
       {job.dropoff && <Stop title="Drop-off" address={job.dropoff} />}
       {job.recipient && <p><strong>Recipient</strong> {job.recipient}</p>}
       {job.parcel && <p><strong>Parcel</strong> {job.parcel}</p>}
-      {next && <button className="button" onClick={() => void run(next,job.id)} disabled={pending}>Mark {statusLabels[next].toLowerCase()}</button>}
+      {next === "delivered" && <fieldset className="field">
+        <legend className="font-bold">Proof of delivery (required)</legend>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="rider-proof-method" value="recipient_confirmation" checked={proofMethod === "recipient_confirmation"} onChange={() => setProofMethod("recipient_confirmation")} />
+          Recipient handoff confirmed
+        </label>
+        {proofMethod === "recipient_confirmation" && <div className="field">
+          <label htmlFor="rider-recipient-name">Recipient name (optional)</label>
+          <input id="rider-recipient-name" value={recipientName} maxLength={100} onChange={event => setRecipientName(event.target.value)} />
+        </div>}
+        <label className="flex items-center gap-2">
+          <input type="radio" name="rider-proof-method" value="photo" checked={proofMethod === "photo"} onChange={() => setProofMethod("photo")} />
+          Delivery photo
+        </label>
+        {proofMethod === "photo" && <div className="field">
+          <label htmlFor="rider-proof-photo">Photo (JPEG, PNG, or WebP; up to 750 KiB)</label>
+          <input ref={photoInput} id="rider-proof-photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+        </div>}
+        <button className="button" type="button" onClick={() => void run("delivered",job.id)} disabled={pending}>
+          {pending ? "Saving proof…" : "Mark delivered"}
+        </button>
+      </fieldset>}
+      {next && next !== "delivered" && <button className="button" onClick={() => void run(next,job.id)} disabled={pending}>Mark {statusLabels[next].toLowerCase()}</button>}
     </section>}
   </section>;
 }
