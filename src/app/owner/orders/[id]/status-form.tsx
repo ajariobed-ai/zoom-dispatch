@@ -8,6 +8,7 @@ export function OrderStatusForm({ id, status, riderName, rosterDispatch }: { id:
   const [state, action, pending] = useActionState(updateOrderStatus.bind(null, id, status), {} as OwnerActionState);
   const choices = nextStatuses[status].filter(option => !rosterDispatch || option !== "rider_assigned");
   const [selected, setSelected] = useState(choices[0]);
+  const [proofMethod, setProofMethod] = useState<"recipient_confirmation" | "photo">("recipient_confirmation");
   const [rider, setRider] = useState(riderName);
   const [note, setNote] = useState("");
 
@@ -24,6 +25,25 @@ export function OrderStatusForm({ id, status, riderName, rosterDispatch }: { id:
         <label htmlFor="order-rider">Rider name (optional)</label>
         <input id="order-rider" name="riderName" maxLength={100} value={rider} onChange={(event) => setRider(event.target.value)} />
       </div>}
+      {selected === "delivered" && <fieldset className="field">
+        <legend className="font-bold">Proof of delivery (required)</legend>
+        <label className="flex items-center gap-2">
+          <input type="radio" name="method" value="recipient_confirmation" checked={proofMethod === "recipient_confirmation"} onChange={() => setProofMethod("recipient_confirmation")} />
+          Recipient handoff confirmed
+        </label>
+        {proofMethod === "recipient_confirmation" && <div className="field">
+          <label htmlFor="delivery-recipient-name">Recipient name (optional)</label>
+          <input id="delivery-recipient-name" name="recipientName" maxLength={100} />
+        </div>}
+        <label className="flex items-center gap-2">
+          <input type="radio" name="method" value="photo" checked={proofMethod === "photo"} onChange={() => setProofMethod("photo")} />
+          Delivery photo
+        </label>
+        {proofMethod === "photo" && <div className="field">
+          <label htmlFor="delivery-proof-photo">Photo (JPEG, PNG, or WebP; up to 750 KiB)</label>
+          <input id="delivery-proof-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
+        </div>}
+      </fieldset>}
       <div className="field">
         <label htmlFor="order-note">Private note (optional)</label>
         <textarea id="order-note" name="note" rows={2} maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} />

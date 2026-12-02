@@ -119,6 +119,7 @@ export type DeliveryHistory = {
   test_paid: boolean;
   dispatch_ready: boolean;
   history: { id: string; status: OrderStatus; recorded_at: string }[];
+  proof: { method: "photo" | "recipient_confirmation"; recipient_name: string | null; recorded_at: string } | null;
 };
 
 export async function getDeliveryTimeline(userId: string, orderCode: string, profile: DeliveryProfile) {
@@ -132,6 +133,8 @@ export async function getDeliveryTimeline(userId: string, orderCode: string, pro
                          ORDER BY u.created_at, u.id)
         FROM status_updates u WHERE u.order_id = o.id
       ), '[]'::jsonb) AS history
+      ,(SELECT jsonb_build_object('method', p.method, 'recipient_name', p.recipient_name, 'recorded_at', p.recorded_at)
+        FROM delivery_proofs p WHERE p.order_id=o.id) AS proof
     FROM orders o JOIN owned_orders owned ON owned.id = o.id
     WHERE o.order_code = $2
   `, [userId, orderCode]);

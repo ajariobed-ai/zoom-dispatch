@@ -12,6 +12,7 @@ import { OrderStatusForm } from "./status-form";
 import { FeeForm } from "./fee-form";
 import { RiderSummary } from "./rider-summary";
 import { DispatchForm } from "./dispatch-form";
+import { DeliveryProofView } from "@/components/delivery-proof-view";
 import { clientPilotEnabled, freeRiders, orderDispatch } from "@/lib/rider-dispatch";
 
 export const metadata: Metadata = { title: "Order details", robots: { index: false, follow: false } };
@@ -31,6 +32,9 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
     SELECT r.recipient,r.parcel,r.starting_fee,r.agreed_fee,r.price_locked,c.price AS test_amount
     FROM rider_requests r LEFT JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=$1
   `, [id]);
+  const { rows: [deliveryProof] } = await getDatabase().query<{
+    method: "photo" | "recipient_confirmation"; recipient_name: string | null; recorded_at: Date;
+  }>("SELECT method,recipient_name,recorded_at FROM delivery_proofs WHERE order_id=$1", [id]);
   const testOrder = process.env.VERCEL_ENV === "production" && booking?.test_amount != null;
   const pickup = addressSummary(order.pickup_address);
   const dropoff = addressSummary(order.dropoff_address);
@@ -78,6 +82,7 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
         <DispatchForm id={id} fee={booking?.agreed_fee ?? null} assigned={order.status === "rider_assigned"}
           waiting={dispatch.waiting} state={dispatch.state} offeredTo={dispatch.rider_name} canQueue={dispatch.client && pilot} riders={riders} />
       )}
+      <DeliveryProofView orderCode={order.order_code} proof={deliveryProof ?? null} />
       <section className="owner-card owner-history">
         <h2>Status history</h2>
         {history.length ? (

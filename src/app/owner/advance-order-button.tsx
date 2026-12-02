@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import Link from "next/link";
 import { nextStatuses, type OrderStatus } from "@/lib/dispatch";
 import { updateOrderStatus, type OwnerActionState } from "./actions";
 
@@ -15,6 +16,9 @@ export function AdvanceOrderButton({ id, code, status }: { id: string; code: str
   const next = nextStatuses[status][0];
   const label = actionLabels[next];
   if (!label) return null;
+  if (next === "delivered") {
+    return <Link className="button owner-secondary" href={`/owner/orders/${id}`}>Add proof to mark delivered<span className="sr-only"> for {code}</span></Link>;
+  }
 
   return (
     <form action={action} className="owner-list" aria-busy={pending}>
