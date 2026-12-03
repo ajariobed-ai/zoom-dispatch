@@ -14,7 +14,7 @@ const publicLinks = [
 ] as const;
 
 const vendorLinks = [
-  ["/vendors/account", "Home", "Home"],
+  ["/", "Home", "Home"],
   ["/vendors/pickups", "Pickups", "Pickups"],
   ["/vendors/orders", "Orders", "Orders"],
   ["/send", "Request", "Request"],
@@ -22,7 +22,7 @@ const vendorLinks = [
 ] as const;
 
 const clientLinks = [
-  ["/clients/account", "Home", "Home"],
+  ["/", "Home", "Home"],
   ["/deliveries", "Orders", "Orders"],
   ["/send", "Request", "Request"],
   ["/support", "Help", "Help"],
