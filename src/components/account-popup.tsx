@@ -9,6 +9,11 @@ import "./account-popup.css";
 
 type Options = { mode: Mode; profile?: Profile; booking?: boolean; created?: boolean };
 const PopupContext = createContext<((options: Options, trigger: HTMLElement | null) => void) | null>(null);
+const PopupVisibilityContext = createContext(false);
+
+export function useAccountPopupOpen() {
+  return useContext(PopupVisibilityContext);
+}
 
 export function AccountTrigger({ children, className, mode = "sign-in", profile, booking }: Partial<Options> & {children: ReactNode; className?: string}) {
   const open = useContext(PopupContext);
@@ -40,14 +45,16 @@ export function AccountPopupProvider({ children }: { children: ReactNode }) {
     trigger.current = element;
     setOptions(value);
   });
-  return <PopupContext.Provider value={open}>{children}
-    {options && <Popup initial={options} onClose={() => {
+  return <PopupVisibilityContext.Provider value={Boolean(options)}>
+    <PopupContext.Provider value={open}>{children}
+      {options && <Popup initial={options} onClose={() => {
       setOptions(null);
       const target = trigger.current?.getClientRects().length
         ? trigger.current : document.querySelector<HTMLElement>(".mobile-menu-toggle");
       target?.focus({preventScroll:true});
-    }} />}
-  </PopupContext.Provider>;
+      }} />}
+    </PopupContext.Provider>
+  </PopupVisibilityContext.Provider>;
 }
 
 function Popup({ initial, onClose }: {initial: Options; onClose: () => void}) {

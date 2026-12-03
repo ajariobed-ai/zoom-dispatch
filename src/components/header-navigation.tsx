@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AccountEntry } from "./account-popup";
+import { AccountEntry, useAccountPopupOpen } from "./account-popup";
 import "./header-navigation.css";
 
 const publicLinks = [
@@ -14,7 +14,6 @@ const publicLinks = [
 ] as const;
 
 const vendorLinks = [
-  ["/", "Home", "Home"],
   ["/vendors/pickups", "Pickups", "Pickups"],
   ["/vendors/orders", "Orders", "Orders"],
   ["/send", "Request", "Request"],
@@ -22,7 +21,6 @@ const vendorLinks = [
 ] as const;
 
 const clientLinks = [
-  ["/", "Home", "Home"],
   ["/deliveries", "Orders", "Orders"],
   ["/send", "Request", "Request"],
   ["/support", "Help", "Help"],
@@ -35,6 +33,7 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const accountPopupOpen = useAccountPopupOpen();
   const links = rider ? riderLinks : vendor ? vendorLinks : client ? clientLinks : publicLinks;
   const section = vendor && (pathname === "/deliveries" || pathname.startsWith("/vendors/orders/")) ? "/vendors/orders"
     : vendor && (pathname === "/send/batch" || pathname.startsWith("/vendors/pickups")) ? "/vendors/pickups"
@@ -75,6 +74,7 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
     </button>
     <div ref={panel} id="header-navigation" className="header-navigation" data-open={open}>
       <nav aria-label="Main navigation">
+        {pathname === "/" && !accountPopupOpen && <Link href="/" onClick={() => setOpen(false)} aria-current="page">Home</Link>}
         {links.map(([href, desktop, mobile]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}
             aria-current={(vendor || client || rider) && section === href ? pathname === href ? "page" : "location" : undefined}>
