@@ -1,23 +1,34 @@
 import "server-only";
-import { bookParcel, withBookingTransaction, type ParcelBooking } from "./book-parcel";
+import { bookParcel, vendorPickupRunBelongsTo, withBookingTransaction, type ParcelBooking } from "./book-parcel";
 import { getDatabase } from "./db";
 import { initializePaystack, paystackCheckoutUrl, verifyPaystack } from "./paystack";
 
 type Checkout = ParcelBooking & { booking_id: string | null };
 type Attempt = { reference: string; checkout_url: string | null };
-type CheckoutSummary = { price: number; booking_id: string | null; reference: string | null; can_resume: boolean };
+type CheckoutSummary = { price: number; booking_id: string | null; reference: string | null; can_resume: boolean; vendor_pickup_run_id: string | null };
 
 export async function saveCheckout(booking: ParcelBooking) {
-  const { id, user_id, category, price, pickup, dropoff, recipient, parcel } = booking;
-  await getDatabase().query(`
-    INSERT INTO parcel_checkouts (id,user_id,category,price,pickup,dropoff,recipient,parcel)
-    VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (id) DO NOTHING
-  `, [id,user_id,category,price,pickup,dropoff,recipient,parcel]);
+  const { id, user_id, category, price, pickup, dropoff, recipient, parcel, vendor_pickup_run_id } = booking;
+  await withBookingTransaction(async db => {
+    if (vendor_pickup_run_id && !await vendorPickupRunBelongsTo(db, vendor_pickup_run_id, user_id, true)) {
+      throw new Error("The selected vendor pickup run is no longer available.");
+    }
+    await db.query(`
+      INSERT INTO parcel_checkouts (id,user_id,category,price,pickup,dropoff,recipient,parcel,vendor_pickup_run_id)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::uuid) ON CONFLICT (id) DO NOTHING
+    `, [id,user_id,category,price,pickup,dropoff,recipient,parcel,vendor_pickup_run_id ?? null]);
+    const { rows: [saved] } = await db.query<{ user_id: string; vendor_pickup_run_id: string | null }>(
+      "SELECT user_id,vendor_pickup_run_id FROM parcel_checkouts WHERE id=$1 FOR UPDATE", [id],
+    );
+    if (!saved || saved.user_id !== user_id || saved.vendor_pickup_run_id !== (vendor_pickup_run_id ?? null)) {
+      throw new Error("Checkout details do not match the submitted pickup run.");
+    }
+  });
 }
 
 export async function getCheckout(id: string, userId: string) {
   const { rows: [checkout] } = await getDatabase().query<CheckoutSummary>(`
-    SELECT c.price, c.booking_id, a.reference, a.checkout_url IS NOT NULL AS can_resume
+    SELECT c.price, c.booking_id, c.vendor_pickup_run_id, a.reference, a.checkout_url IS NOT NULL AS can_resume
     FROM parcel_checkouts c
     LEFT JOIN parcel_checkout_attempts a ON a.checkout_id=c.id AND a.closed_at IS NULL
     WHERE c.id=$1 AND c.user_id=$2
@@ -36,9 +47,10 @@ export async function getUnpaidCheckouts(userId: string) {
 export async function openCheckout(id: string, userId: string, email: string) {
   // Reserve the reference before calling Paystack so an ambiguous timeout can retry the same reference.
   await withBookingTransaction(async db => {
-    const { rows: [checkout] } = await db.query<{ booking_id: string | null }>(
-      "SELECT booking_id FROM parcel_checkouts WHERE id=$1 AND user_id=$2 FOR UPDATE", [id,userId]);
-    if (!checkout || checkout.booking_id) return;
+    const { rows: [checkout] } = await db.query<{ booking_id: string | null; vendor_pickup_run_id: string | null }>(
+      "SELECT booking_id,vendor_pickup_run_id FROM parcel_checkouts WHERE id=$1 AND user_id=$2 FOR UPDATE", [id,userId]);
+    if (!checkout) return;
+    if (checkout.booking_id) return checkout.vendor_pickup_run_id ? `/vendors/pickups/runs/${checkout.vendor_pickup_run_id}` : "/deliveries";
     await db.query(`
       INSERT INTO parcel_checkout_attempts (checkout_id) VALUES ($1)
       ON CONFLICT (checkout_id) WHERE closed_at IS NULL DO NOTHING
@@ -49,7 +61,7 @@ export async function openCheckout(id: string, userId: string, email: string) {
     const { rows: [checkout] } = await db.query<Checkout>(
       "SELECT * FROM parcel_checkouts WHERE id=$1 AND user_id=$2 FOR UPDATE", [id,userId]);
     if (!checkout) throw new Error("Checkout unavailable.");
-    if (checkout.booking_id) return "/deliveries";
+    if (checkout.booking_id) return checkout.vendor_pickup_run_id ? `/vendors/pickups/runs/${checkout.vendor_pickup_run_id}` : "/deliveries";
     const { rows: [attempt] } = await db.query<Attempt>(`
       SELECT reference, checkout_url FROM parcel_checkout_attempts
       WHERE checkout_id=$1 AND closed_at IS NULL

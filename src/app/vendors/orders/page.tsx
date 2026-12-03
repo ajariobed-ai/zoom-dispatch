@@ -20,7 +20,10 @@ export default async function VendorOrders({ searchParams }: { searchParams: Pro
       <div className={styles.panel}>
         <div className={styles.panelHeading}>
           <h1 id="vendor-orders-heading">Orders</h1>
-          <Link className="button" href="/send">Request pickup</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link className="button button-secondary" href="/vendors/pickups">Review pickup runs</Link>
+            <Link className="button" href="/send">Request pickup</Link>
+          </div>
         </div>
         <DeliveryList deliveries={deliveries.slice(0, deliveryPageSize)} path="/vendors/orders"
           renderDetails={delivery => delivery.fixed_price !== null ? <p>Price: {naira(delivery.fixed_price)}</p> : null}

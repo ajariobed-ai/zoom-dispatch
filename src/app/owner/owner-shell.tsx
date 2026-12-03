@@ -4,6 +4,7 @@ const sections = [
   ["/owner", "Overview"],
   ["/owner/customers", "Customers"],
   ["/owner/vendors", "Vendors"],
+  ["/owner/vendor-pickups", "Vendor pickups"],
   ["/owner/orders", "Orders"],
   ["/owner/riders", "Riders"],
   ["/owner/complaints", "Complaints"],
