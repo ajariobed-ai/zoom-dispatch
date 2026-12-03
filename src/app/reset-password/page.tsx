@@ -52,10 +52,10 @@ export default function ResetPasswordPage() {
       <form className="form-card" onSubmit={submit} method="post">
         <div className="field-grid">
           <div className="field"><label htmlFor="new-password">New password</label>
-            <input type="password" name="password" id="new-password" autoComplete="new-password" minLength={12} maxLength={128} required aria-describedby="password-hint" />
-            <p id="password-hint">Use at least 12 characters.</p></div>
+            <input type="password" name="password" id="new-password" autoComplete="new-password" minLength={8} maxLength={128} required aria-describedby="password-hint" />
+            <p id="password-hint">Use at least 8 characters.</p></div>
           <div className="field"><label htmlFor="confirm-password">Confirm new password</label>
-            <input type="password" name="confirm" id="confirm-password" autoComplete="new-password" minLength={12} maxLength={128} required /></div>
+            <input type="password" name="confirm" id="confirm-password" autoComplete="new-password" minLength={8} maxLength={128} required /></div>
         </div>
         {error && <p role="alert" className="error-summary">{error}</p>}
         <button className="button" disabled={pending}>Update password</button>

@@ -55,7 +55,7 @@ const inviteLookup = `SELECT id,name,email FROM dispatch_riders
 
 export async function activateRider(token: string, password: string) {
   if (!/^[\w-]{43}$/.test(token)) return "This invite is invalid or expired. Ask dispatch for a fresh link.";
-  if (password.length < 12 || password.length > 128) return "Use a password with 12 to 128 characters.";
+  if (password.length < 8 || password.length > 128) return "Use a password with 8 to 128 characters.";
   const digest = hash(token);
   if (!(await getDatabase().query(inviteLookup, [digest])).rowCount) {
     return "This invite is invalid or expired. Ask dispatch for a fresh link.";

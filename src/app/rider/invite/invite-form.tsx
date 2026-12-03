@@ -18,9 +18,9 @@ export function InviteForm() {
     <input type="hidden" name="token" value={token ?? ""} />
     <div className="field">
       <label htmlFor="rider-password">Password</label>
-      <input id="rider-password" name="password" type="password" autoComplete="new-password" minLength={12}
+      <input id="rider-password" name="password" type="password" autoComplete="new-password" minLength={8}
         maxLength={128} aria-describedby="rider-password-hint" required />
-      <p id="rider-password-hint">Use at least 12 characters.</p>
+      <p id="rider-password-hint">Use at least 8 characters.</p>
     </div>
     <button type="submit" className="button" disabled={!token || pending}>{pending ? "Setting up…" : "Set password"}</button>
   </form>;
