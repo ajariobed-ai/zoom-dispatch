@@ -45,7 +45,7 @@ export function createAuth(database, { allowProvisioning = false } = {}) {
           await sendAccountResetEmail(data, profile);
         }
       },
-      minPasswordLength: 12,
+      minPasswordLength: 8,
     },
     databaseHooks: {
       session: {

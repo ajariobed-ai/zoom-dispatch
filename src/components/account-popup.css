@@ -24,6 +24,7 @@ body:has(.account-popup[open]) { overflow: hidden; }
   }
 }
 .account-popup .field input { background: #102539; color: white; }
+.account-popup .password-visibility-toggle { color: white; }
 .account-popup .form-card p { color: #e0eaf0; }
 .account-popup .form-card .error-summary { background: #592e36; color: #fff2ef; }
 .account-popup .text-link { color: #d7f36a; }

@@ -10,6 +10,8 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
   useEffect(() => setReady(true), []);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  useEffect(() => setShowPassword(false), [mode, recover]);
 
   const [verificationEmail, setVerificationEmail] = useState("");
   const [notice, setNotice] = useState("");
@@ -115,9 +117,25 @@ export function AccountAuthForm({ mode, accountType = "vendor", selectedProfile,
         </div>
         {!recover && <div className="field">
           <label htmlFor="password">Password</label>
-          <input id="password" name="password" type="password" autoComplete={signingUp ? "new-password" : "current-password"}
-            minLength={signingUp ? 12 : undefined} maxLength={128} aria-describedby={signingUp ? "account-password-hint" : undefined} required />
-          {signingUp && <p id="account-password-hint">Use at least 12 characters.</p>}
+          <div className="password-input-wrap">
+            <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={signingUp ? "new-password" : "current-password"}
+              minLength={signingUp ? 8 : undefined} maxLength={128} aria-describedby={signingUp ? "account-password-hint" : undefined} required />
+            <button className="password-visibility-toggle" type="button" aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-controls="password" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)}>
+              {showPassword ? (
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8" />
+                  <path d="M9.9 5.2A10.8 10.8 0 0112 5c5 0 8.3 4.1 9 7a9.7 9.7 0 01-3.1 4.8M6.2 6.2C3.9 7.7 2.5 10 2 12c.7 2.9 4 7 10 7 1 0 2-.2 2.9-.5" />
+                </svg>
+              ) : (
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M2 12s3.3-7 10-7 10 7 10 7-3.3 7-10 7-10-7-10-7z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              )}
+            </button>
+          </div>
+          {signingUp && <p id="account-password-hint">Use at least 8 characters.</p>}
           {!signingUp && (selectedProfile === "client" || selectedProfile === "vendor") && <button type="button" className="text-link w-fit" onClick={() => {setError(""); setRecover(true);}}>Forgot password?</button>}
         </div>}
       </div>
