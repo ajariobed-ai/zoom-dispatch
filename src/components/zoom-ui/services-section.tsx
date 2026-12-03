@@ -52,7 +52,6 @@ export function ServicesSection() {
           <p className="text-sm sm:text-base text-slate-600 mt-2">
             Whether you run an active social commerce brand or need a single package delivered across town, Zoom Dispatch delivers with accountability.
           </p>
-          <Link className="text-link mt-4 inline-block" href="/pricing">View pricing</Link>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-6">
