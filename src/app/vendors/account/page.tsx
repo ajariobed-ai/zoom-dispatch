@@ -16,8 +16,8 @@ const applicationStates = {
   },
   approved: {
     label: "Approved",
-    description: "Your business is approved for vendor pickups. Contact dispatch to arrange your pickup schedule.",
-    action: { label: "Arrange vendor pickups", href: "/send/batch" },
+    description: "Your business is approved. Set weekly pickup days, request individual pickup runs, and review their deliveries here.",
+    action: { label: "Manage vendor pickups", href: "/vendors/pickups" },
   },
   rejected: {
     label: "Not approved",

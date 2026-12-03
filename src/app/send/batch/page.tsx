@@ -1,32 +1,31 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { DispatchContact } from "@/components/dispatch-contact";
+import { notFound, redirect } from "next/navigation";
+import { z } from "zod";
 import { getProfile } from "@/lib/auth";
+import { getVendorApplication, requireVendorAccount } from "@/lib/vendor-account";
+import { getVendorPickupSchedule } from "@/lib/vendor-pickups";
+import { VendorScheduleForm } from "./schedule-form";
 
-export const metadata: Metadata = { title: "Batch and recurring pickups" };
+export const metadata: Metadata = { title: "Recurring vendor pickups" };
 
-export default async function BatchPickupPage() {
+export default async function BatchPickupPage({ searchParams }: { searchParams: Promise<{ edit?: string | string[] }> }) {
   if (await getProfile() === "client") redirect("/send");
-  return (
-    <section className="wrap form-page form-page-narrow">
-      <div className="form-intro">
-        <h1>Batch and recurring pickups</h1>
-        <p>Arrange one pickup for several parcels going to the same drop-off, or set up regular pickups for your business.</p>
-      </div>
-      <div className="form-card">
-        <h2>Arrange your pickup with dispatch</h2>
-        <p className="mt-2">Have these details ready so dispatch can confirm availability and give you a quote.</p>
-        <ul className="my-4 list-disc space-y-2 pl-5">
-          <li>How many parcels you’re sending and their approximate sizes.</li>
-          <li>The pickup and shared drop-off addresses, with nearby landmarks.</li>
-          <li>Your preferred pickup date, or the days you need recurring pickups.</li>
-        </ul>
-        <div className="flex flex-wrap gap-2">
-          <DispatchContact className="button" />
-        </div>
-      </div>
-      <Link className="text-link mt-4 inline-block" href="/send">Back to Send a parcel</Link>
-    </section>
-  );
+  const user = await requireVendorAccount();
+  const application = await getVendorApplication(user.id);
+  if (application?.status !== "approved") redirect("/vendors/account");
+  const query = await searchParams;
+  const editId = typeof query.edit === "string" ? query.edit : null;
+  if (editId && !z.uuid().safeParse(editId).success) notFound();
+  const schedule = editId ? await getVendorPickupSchedule(user.id,editId) : null;
+  if (editId && (!schedule || schedule.status === "cancelled")) notFound();
+
+  return <section className="wrap form-page form-page-narrow">
+    <div className="form-intro">
+      <h1>{schedule ? "Update recurring pickups" : "Request recurring pickups"}</h1>
+      <p>Choose weekly pickup days and a window. Dispatch will review the schedule before it becomes available for pickup requests.</p>
+    </div>
+    <VendorScheduleForm schedule={schedule} />
+    <Link className="text-link mt-4 inline-block" href="/vendors/pickups">Back to vendor pickups</Link>
+  </section>;
 }

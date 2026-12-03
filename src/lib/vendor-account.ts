@@ -17,8 +17,9 @@ export async function getVendorApplication(userId: string) {
     pickup_area: string;
     instagram: string | null;
     status: "new" | "approved" | "rejected";
+    weekly_deliveries: number;
   }>(
-    "SELECT business_name, pickup_area, instagram, status FROM vendors WHERE account_user_id = $1",
+    "SELECT business_name, pickup_area, instagram, status, weekly_deliveries FROM vendors WHERE account_user_id = $1",
     [userId],
   );
   return rows[0] ?? null;

@@ -15,6 +15,7 @@ const publicLinks = [
 
 const vendorLinks = [
   ["/vendors/account", "Home", "Home"],
+  ["/vendors/pickups", "Pickups", "Pickups"],
   ["/vendors/orders", "Orders", "Orders"],
   ["/send", "Request", "Request"],
   ["/support", "Help", "Help"],
@@ -36,8 +37,8 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
   const pathname = usePathname();
   const links = rider ? riderLinks : vendor ? vendorLinks : client ? clientLinks : publicLinks;
   const section = vendor && (pathname === "/deliveries" || pathname.startsWith("/vendors/orders/")) ? "/vendors/orders"
+    : vendor && (pathname === "/send/batch" || pathname.startsWith("/vendors/pickups")) ? "/vendors/pickups"
     : vendor && pathname === "/vendors/signup" ? "/vendors/account"
-    : vendor && pathname === "/send/batch" ? "/send"
     : client && pathname.startsWith("/deliveries/") ? "/deliveries" : pathname;
 
   useEffect(() => {
