@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { deliveryPrices, naira, parcelPrices, parcelSizes } from "@/lib/delivery-prices";
-import { orderStatuses, statusLabels } from "@/lib/dispatch";
 
 export const metadata = {
   title: "Pricing",
@@ -42,15 +41,6 @@ export default function PricingPage() {
       <div className="my-6 grid gap-2">
         <p>Planning a delivery with several stops? <a className="text-link" href="https://wa.me/2349114053936">Chat with dispatch on WhatsApp.</a></p>
       </div>
-      <section className="owner-card mt-8" aria-labelledby="delivery-stages">
-        <h2 id="delivery-stages" className="mb-3 text-2xl font-bold">Delivery stages</h2>
-        <p>When you book a parcel, you receive a tracking code in My deliveries. Share it with your recipient so you can both follow its progress.</p>
-        <ol className="my-5 flex list-inside list-decimal flex-col gap-2 font-semibold lg:flex-row lg:gap-6">
-          {orderStatuses.filter(stage => stage !== "failed").map(stage => <li key={stage}>{statusLabels[stage]}</li>)}
-        </ol>
-        <Link className="text-link" href="/track">Track a parcel</Link>
-        <p className="mt-3">If tracking shows <strong>{statusLabels.failed}</strong>, <Link className="text-link" href="/support">contact dispatch support</Link> for the next step.</p>
-      </section>
     </div>
   );
 }
