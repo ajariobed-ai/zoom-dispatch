@@ -37,6 +37,8 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
   const pathname = usePathname();
   const accountPopupOpen = useAccountPopupOpen();
   const showHome = publicContentPaths.has(pathname) && !accountPopupOpen;
+  const homeHref = signedIn && client ? "/clients/account"
+    : signedIn && vendor ? "/vendors/account" : "/";
   const links = rider ? riderLinks : vendor ? vendorLinks : client ? clientLinks : publicLinks;
   const section = vendor && (pathname === "/deliveries" || pathname.startsWith("/vendors/orders/")) ? "/vendors/orders"
     : vendor && (pathname === "/send/batch" || pathname.startsWith("/vendors/pickups")) ? "/vendors/pickups"
@@ -77,7 +79,7 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
     </button>
     <div ref={panel} id="header-navigation" className="header-navigation" data-open={open}>
       <nav aria-label="Main navigation">
-        {showHome && <Link href="/" onClick={() => setOpen(false)} aria-current={pathname === "/" ? "page" : undefined}>Home</Link>}
+        {showHome && <Link href={homeHref} onClick={() => setOpen(false)} aria-current={pathname === homeHref ? "page" : undefined}>Home</Link>}
         {links.map(([href, desktop, mobile]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}
             aria-current={(vendor || client || rider) && section === href ? pathname === href ? "page" : "location" : undefined}>
