@@ -2,43 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isGoogleMapsPin, parseCoordinatePin, statusLabels, type DispatchAddress } from "@/lib/dispatch";
+import { statusLabels, type DispatchAddress } from "@/lib/dispatch";
 import type { RiderJob, RiderStats } from "@/lib/rider-dispatch";
 import { completeRiderDelivery, completeRiderPickup, updateRider } from "./actions";
 import styles from "./rider-workspace.module.css";
 
 function directionsHref(address: DispatchAddress) {
-  const pin = address.locationPin?.trim() ?? "";
-  if (pin && isGoogleMapsPin(pin)) {
-    let coordinates = parseCoordinatePin(pin);
-    let linkedDestination = "";
-    if (!coordinates) {
-      try {
-        const mapUrl = new URL(pin);
-        const embeddedCoordinates = pin.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ??
-          mapUrl.pathname.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
-        if (embeddedCoordinates) coordinates = parseCoordinatePin(`${embeddedCoordinates[1]},${embeddedCoordinates[2]}`);
-        linkedDestination = mapUrl.searchParams.get("query") ?? mapUrl.searchParams.get("q") ??
-          mapUrl.pathname.match(/\/maps\/place\/([^/]+)/)?.[1]?.replaceAll("+", " ") ?? "";
-      } catch { /* The validated short Google link can still be opened directly below. */ }
-      if (!coordinates && !linkedDestination) return pin;
-    }
-    const destination = coordinates ? `${coordinates.latitude},${coordinates.longitude}` : decodeURIComponent(linkedDestination);
-    const query = new URLSearchParams({ api: "1", destination, travelmode: "two-wheeler", dir_action: "navigate" });
-    return `https://www.google.com/maps/dir/?${query}`;
-  }
-  const destination = [address.street, address.area, address.landmark, address.landmarkDescription].filter(Boolean).join(", ");
+  const destination = [address.street, address.area, address.landmark].filter(Boolean).join(", ");
   const query = new URLSearchParams({ api: "1", destination, travelmode: "two-wheeler", dir_action: "navigate" });
   return `https://www.google.com/maps/dir/?${query}`;
 }
 
 function Stop({ title, address, current }: { title:string; address:DispatchAddress; current:boolean }) {
-  const hasPin = Boolean(address.locationPin && isGoogleMapsPin(address.locationPin));
-  const readableAddress = [`${address.street}, ${address.area}`, `Landmark: ${address.landmark}${address.landmarkDescription ? ` (${address.landmarkDescription})` : ""}`, `Contact: ${address.phone}`].join("\n");
+  const readableAddress = [`${address.street}, ${address.area}`, `Landmark: ${address.landmark}`, address.landmarkDescription ? `Directions: ${address.landmarkDescription}` : "", `Contact: ${address.phone}`].filter(Boolean).join("\n");
   return <article className={`${styles.stop} ${current ? styles.currentStop : ""}`}>
     <div className={styles.stopHeading}><span className={styles.stopDot} aria-hidden="true"/><h3>{title}</h3>{current && <span className={styles.currentLabel}>Next stop</span>}</div>
     <p className={styles.address}>{readableAddress}</p>
-    {!hasPin && <p className={styles.pinNote}>No map pin saved. Directions will use the street, area, and landmark.</p>}
+    {!address.landmarkDescription && <p className={styles.directionsNote}>Detailed directions aren’t saved for this older delivery. Use the street and landmark above.</p>}
     <div className={styles.stopActions}><a className="button" href={directionsHref(address)} target="_blank" rel="noopener noreferrer">Navigate to {title.toLowerCase()}</a>
       {address.phone && <a className="text-link" href={"tel:" + address.phone}>Call contact</a>}</div>
   </article>;

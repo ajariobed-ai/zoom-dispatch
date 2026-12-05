@@ -16,7 +16,7 @@ const text = (form: FormData, name: string) => {
   return typeof value === "string" ? value : "";
 };
 
-const addressFields = ["area", "otherArea", "street", "landmark", "landmarkDescription", "phone", "locationPin"] as const;
+const addressFields = ["area", "otherArea", "street", "landmark", "landmarkDescription", "phone"] as const;
 
 function parseAddress(form: FormData, prefix: string) {
   return addressSchema.safeParse(Object.fromEntries(addressFields.map(field => [field,

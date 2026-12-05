@@ -56,7 +56,7 @@
 .currentStop .stopDot { background: #7b9225; box-shadow: 0 0 0 4px #d7f36a66; }
 .currentLabel { margin-left: auto; border-color: #d9e49c; background: #eff7c7; color: #35420e; }
 .address { white-space: pre-line; overflow-wrap: anywhere; color: var(--muted); }
-.pinNote { margin-block: .3rem .7rem; color: #566c7d; font-size: .86rem; }
+.directionsNote { margin-block: .3rem .7rem; color: #566c7d; font-size: .86rem; }
 .stopActions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; }
 .stopActions .button { min-height: 2.7rem; }
 .parcelInfo { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; padding-block: .7rem 1rem; }

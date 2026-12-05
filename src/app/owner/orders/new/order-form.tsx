@@ -7,9 +7,8 @@ import { createOrder, type OwnerActionState } from "../../actions";
 const addressInputs = [
   { name: "street", label: "Street and house number", maxLength: 200, required: true },
   { name: "landmark", label: "Nearest landmark", maxLength: 150, required: true },
-  { name: "landmarkDescription", label: "Landmark directions (optional)", maxLength: 250 },
+  { name: "landmarkDescription", label: "Detailed directions for the rider", maxLength: 250, minLength: 10, required: true },
   { name: "phone", label: "Contact phone at this address", type: "tel", maxLength: 25, required: true },
-  { name: "locationPin", label: "Google Maps pin or latitude, longitude", maxLength: 300, required: true },
 ] as const;
 
 export function OrderForm({ id, vendors }: { id: string; vendors: { id: string; business_name: string }[] }) {
@@ -52,6 +51,7 @@ export function OrderForm({ id, vendors }: { id: string; vendors: { id: string; 
         {(["pickup", "dropoff"] as const).map((prefix) => (
           <fieldset key={prefix} className="owner-card owner-list">
             <legend>{prefix === "pickup" ? "Pickup address" : "Drop-off address"}</legend>
+            <p>Enter clear written directions for the rider. No map pin is needed.</p>
             <div className="field">
               <label htmlFor={`${prefix}.area`}>Area</label>
               <select {...bind(`${prefix}.area`)} required>
@@ -77,6 +77,7 @@ export function OrderForm({ id, vendors }: { id: string; vendors: { id: string; 
                 </div>
               );
             })}
+            <p className="text-sm">Include nearby turns, a gate or sign, or details that help the rider find the exact entrance.</p>
           </fieldset>
         ))}
       </div>

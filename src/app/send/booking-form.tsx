@@ -16,7 +16,7 @@ export function BookingForm({ id, testCheckout, pickupRunId = null, pickupAddres
   // React resets uncontrolled fields when a form action returns, including validation errors.
   const [values, setValues] = useState<Record<string,string>>(() => {
     const initial: Record<string,string> = {};
-    if (pickupAddress?.locationPin) initial["pickup.locationPin"] = pickupAddress.locationPin;
+    if (pickupAddress?.landmarkDescription) initial["pickup.landmarkDescription"] = pickupAddress.landmarkDescription;
     return initial;
   });
   const [size, setSize] = useState<(typeof parcelSizes)[number] | null>(null);
@@ -26,7 +26,7 @@ export function BookingForm({ id, testCheckout, pickupRunId = null, pickupAddres
     area: pickupAreaIsListed ? pickupAddress.area : "Other area", otherArea: pickupAreaIsListed ? "" : pickupAddress.area,
     street: pickupAddress.street,
     landmark: pickupAddress.landmark, landmarkDescription: pickupAddress.landmarkDescription,
-    phone: pickupAddress.phone, locationPin: pickupAddress.locationPin,
+    phone: pickupAddress.phone,
   } : null;
   function field(name: string, label: string, max: number, phone = false) {
     return <label className="field" key={name}>{label}
@@ -37,6 +37,13 @@ export function BookingForm({ id, testCheckout, pickupRunId = null, pickupAddres
         }} />
     </label>;
   }
+  function directionsField(name: string, label: string) {
+    return <label className="field" key={name}>{label}
+      <textarea name={name} required minLength={10} maxLength={250} rows={3} value={values[name] ?? ""}
+        onChange={e => setValues({ ...values, [name]: e.target.value })} />
+      <span className="text-sm">Include nearby turns, a gate or sign, or details that help the rider find the exact entrance.</span>
+    </label>;
+  }
   return <form className="form-card" action={submit}>
     <label className="field">Delivery service<select name="category" value={category} onChange={e => setCategory(e.target.value === "city" ? "city" : "ring")}>
       {(["ring","city"] as const).map(key => <option key={key} value={key}>{deliveryPrices[key].service}</option>)}
@@ -44,26 +51,29 @@ export function BookingForm({ id, testCheckout, pickupRunId = null, pickupAddres
     {pickupRunId && pickupAddress ? <fieldset className="field-grid">
       <legend className="font-bold">Pickup for this run</legend>
       <p className="whitespace-pre-line">{addressSummary(pickupAddress)}</p>
-      {runPickupFields && (["area","otherArea","street","landmark","landmarkDescription","phone"] as const).map(name => (
+      <p>Give the rider clear written directions to this pickup. No map pin is needed.</p>
+      {runPickupFields && (["area","otherArea","street","landmark","phone"] as const).map(name => (
         <input key={name} type="hidden" name={`pickup.${name}`} value={runPickupFields[name]} />
       ))}
-      {field("pickup.locationPin", "Google Maps pin for this pickup", 300)}
+      {directionsField("pickup.landmarkDescription", "Directions for this pickup run")}
     </fieldset> : <fieldset className="field-grid">
       <legend className="font-bold">Pickup</legend>
+      <p>Give the rider clear written directions to the pickup. No map pin is needed.</p>
       {field("pickup.street", "Street and house number", 200)}
       {field("pickup.area", "Area", 100)}
       {field("pickup.landmark", "Nearest landmark", 150)}
+      {directionsField("pickup.landmarkDescription", "Detailed directions for the rider")}
       {field("pickup.phone", "Contact phone", 25, true)}
-      {field("pickup.locationPin", "Google Maps pin or latitude, longitude", 300)}
     </fieldset>}
     <fieldset className="field-grid">
       <legend className="font-bold">Drop-off</legend>
+      <p>Give the rider clear written directions to the recipient. No map pin is needed.</p>
       {field("recipient", "Recipient’s name", 100)}
       {field("dropoff.street", "Street and house number", 200)}
       {field("dropoff.area", "Area", 100)}
       {field("dropoff.landmark", "Nearest landmark", 150)}
+      {directionsField("dropoff.landmarkDescription", "Detailed directions for the rider")}
       {field("dropoff.phone", "Contact phone", 25, true)}
-      {field("dropoff.locationPin", "Google Maps pin or latitude, longitude", 300)}
     </fieldset>
     {field("parcel","Parcel description",300)}
     <fieldset className="my-4 grid gap-2" aria-describedby="parcel-quote">
