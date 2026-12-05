@@ -7,14 +7,14 @@ import type { RiderJob, RiderStats } from "@/lib/rider-dispatch";
 import { completeRiderDelivery, completeRiderPickup, updateRider } from "./actions";
 import styles from "./rider-workspace.module.css";
 
-const pickupUploadLimit = 750 * 1024;
-const pickupOriginalLimit = 20 * 1024 * 1024;
+const proofUploadLimit = 750 * 1024;
+const proofOriginalLimit = 20 * 1024 * 1024;
 
-async function preparePickupPhoto(file: File) {
-  if (file.size > pickupOriginalLimit) {
+async function prepareProofPhoto(file: File) {
+  if (file.size > proofOriginalLimit) {
     throw new Error("Choose a photo smaller than 20 MB.");
   }
-  if (file.size <= pickupUploadLimit) return file;
+  if (file.size <= proofUploadLimit) return file;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
     throw new Error("Choose a JPEG, PNG, or WebP photo.");
   }
@@ -41,8 +41,8 @@ async function preparePickupPhoto(file: File) {
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       for (const quality of [0.82, 0.72, 0.62, 0.52]) {
         const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
-        if (blob?.type === "image/webp" && blob.size <= pickupUploadLimit) {
-          const baseName = file.name.replace(/\.[^.]+$/, "") || "pickup-photo";
+        if (blob?.type === "image/webp" && blob.size <= proofUploadLimit) {
+          const baseName = file.name.replace(/\.[^.]+$/, "") || "delivery-proof";
           return new File([blob], `${baseName}.webp`, { type: "image/webp", lastModified: Date.now() });
         }
       }
@@ -100,19 +100,27 @@ export function RiderWorkspace({ name, online, job, stats, readOnly = false }: {
             setError("Choose a pickup photo before continuing.");
             return;
           }
-          const uploadPhoto = await preparePickupPhoto(photo);
+          const uploadPhoto = await prepareProofPhoto(photo);
           const form = new FormData();
           form.set("photo", uploadPhoto);
           result = await completeRiderPickup(id,form);
         } else if (command === "delivered" && id) {
           const form = new FormData(); form.set("method",proofMethod); form.set("recipientName",recipientName);
-          const photo = photoInput.current?.files?.[0]; if (photo) form.set("photo",photo);
+          if (proofMethod === "photo") {
+            const photo = photoInput.current?.files?.[0];
+            if (!photo) {
+              setError("Choose a delivery photo before continuing.");
+              return;
+            }
+            form.set("photo", await prepareProofPhoto(photo));
+          }
           result = await completeRiderDelivery(id,form);
         } else result = await updateRider(command,id);
         if (result.error) setError(result.error);
         else if (heartbeat) setError(old => old === "Connection lost. Retrying…" ? "" : old);
         else {
           if (command === "picked_up" && pickupPhotoInput.current) pickupPhotoInput.current.value = "";
+          if (command === "delivered" && photoInput.current) photoInput.current.value = "";
           router.refresh();
         }
       } catch (cause) {
@@ -170,7 +178,7 @@ export function RiderWorkspace({ name, online, job, stats, readOnly = false }: {
           <label><input type="radio" name="rider-proof-method" value="recipient_confirmation" checked={proofMethod === "recipient_confirmation"} onChange={() => setProofMethod("recipient_confirmation")}/>Recipient handoff confirmed</label>
           {proofMethod === "recipient_confirmation" && <div className="field"><label htmlFor="rider-recipient-name">Recipient name (optional)</label><input id="rider-recipient-name" value={recipientName} maxLength={100} onChange={event => setRecipientName(event.target.value)}/></div>}
           <label><input type="radio" name="rider-proof-method" value="photo" checked={proofMethod === "photo"} onChange={() => setProofMethod("photo")}/>Delivery photo</label>
-          {proofMethod === "photo" && <div className="field"><label htmlFor="rider-proof-photo">Photo (JPEG, PNG, or WebP; up to 750 KiB)</label><input ref={photoInput} id="rider-proof-photo" type="file" accept="image/jpeg,image/png,image/webp" required disabled={readOnly}/></div>}
+          {proofMethod === "photo" && <div className="field"><label htmlFor="rider-proof-photo">Photo (JPEG, PNG, or WebP; up to 20 MB)</label><input ref={photoInput} id="rider-proof-photo" type="file" accept="image/jpeg,image/png,image/webp" required disabled={readOnly}/><small>Large photos are resized on your device before upload.</small></div>}
           <button className="button" type="button" onClick={() => void run("delivered",job.id)} disabled={pending || readOnly}>{pending ? "Saving proof…" : "Mark delivered"}</button>
         </fieldset>}
         {next === "picked_up" && <fieldset className={styles.proof}><legend>Pickup photo (required)</legend><p>Photograph the parcel at handoff before carrying it.</p>
