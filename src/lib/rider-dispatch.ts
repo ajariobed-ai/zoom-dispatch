@@ -2,7 +2,7 @@ import "server-only";
 import type { PoolClient } from "pg";
 import { getDatabase } from "./db";
 import { nextStatuses, type DispatchAddress, type OrderStatus } from "./dispatch";
-import type { DeliveryProofInput } from "./delivery-proof";
+import type { DeliveryProofInput, PrivatePhoto } from "./delivery-proof";
 
 export async function clientPilotEnabled(db: PoolClient | ReturnType<typeof getDatabase> = getDatabase()) {
   const {rows:[pilot]} = await db.query<{enabled:boolean}>("SELECT enabled FROM dispatch_pilot");
@@ -259,6 +259,50 @@ export async function completeDeliveryWithProof(db: PoolClient, options: {
   await closeJobs(db, "order_id", orderId, "completed");
   await db.query("UPDATE dispatch_queue SET waiting=false WHERE order_id=$1", [orderId]);
   await refreshDispatch(db);
+  return true;
+}
+
+export async function completePickupWithProof(db: PoolClient, options: {
+  orderId: string;
+  actorUserId: string;
+  photo: PrivatePhoto;
+  note?: string;
+  riderName?: string;
+  riderJob?: { id: string; riderId: string };
+}) {
+  const { orderId, actorUserId, photo, note, riderName, riderJob } = options;
+  const { rows: [order] } = await db.query<{ status: OrderStatus }>(
+    "SELECT status FROM orders WHERE id=$1 FOR UPDATE", [orderId],
+  );
+  if (!order) return false;
+
+  if (riderJob) {
+    const { rows: [job] } = await db.query<{ state: string }>(`
+      SELECT state FROM rider_jobs WHERE id=$1 AND order_id=$2 AND rider_id=$3 FOR UPDATE
+    `, [riderJob.id, orderId, riderJob.riderId]);
+    if (!job || job.state !== "accepted") return false;
+  }
+  if (order.status === "picked_up") {
+    const { rowCount } = await db.query(`SELECT 1 FROM pickup_photo_proofs WHERE order_id=$1 AND recorded_by=$2`, [orderId, actorUserId]);
+    return rowCount === 1;
+  }
+  if (order.status !== "rider_assigned" || !nextStatuses.rider_assigned.includes("picked_up")) return false;
+
+  const { rowCount: inserted } = await db.query(`
+    INSERT INTO pickup_photo_proofs (order_id,media_type,image_data,recorded_by)
+    VALUES ($1,$2,$3,$4) ON CONFLICT (order_id) DO NOTHING
+  `, [orderId, photo.mediaType, photo.image, actorUserId]);
+  if (inserted !== 1) return false;
+  const { rowCount: changed } = await db.query(`
+    WITH updated AS (
+      UPDATE orders SET status='picked_up', rider_name=CASE WHEN EXISTS (
+        SELECT 1 FROM rider_jobs WHERE order_id=$1 AND state='accepted'
+      ) THEN rider_name ELSE COALESCE($2,rider_name) END
+      WHERE id=$1 AND status='rider_assigned' RETURNING id,status
+    ) INSERT INTO status_updates(order_id,status,note)
+      SELECT id,status,$3 FROM updated
+  `, [orderId, riderName || null, note || null]);
+  if (changed !== 1) throw new Error("Pickup changed while proof was being saved");
   return true;
 }
 

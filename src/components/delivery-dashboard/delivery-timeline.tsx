@@ -4,6 +4,7 @@ import type { DeliveryHistory } from "@/lib/account-deliveries";
 import { DeliveryStatus, DeliverySupport, TestPaymentNotice, type DeliveryListPath } from "./delivery-list";
 import styles from "./dashboard.module.css";
 import { DeliveryProofView } from "@/components/delivery-proof-view";
+import { PickupProofView } from "@/components/pickup-proof-view";
 
 const recordedDate = new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos",
@@ -20,6 +21,7 @@ export function DeliveryTimeline({ delivery, path }: { delivery: DeliveryHistory
         <DeliveryStatus status={delivery.status} testPaid={delivery.test_paid} dispatchReady={delivery.dispatch_ready} />
         {delivery.test_paid && <TestPaymentNotice />}
         <DeliveryProofView orderCode={delivery.order_code} proof={delivery.proof} />
+        <PickupProofView orderCode={delivery.order_code} proof={delivery.pickup_proof} />
         <section className={styles.timeline} aria-labelledby="delivery-history-heading">
           <h2 id="delivery-history-heading">Recorded stages</h2>
           {delivery.history.length ? (

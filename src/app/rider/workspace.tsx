@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addressSummary, statusLabels, type DispatchAddress } from "@/lib/dispatch";
 import type { RiderJob } from "@/lib/rider-dispatch";
-import { completeRiderDelivery, updateRider } from "./actions";
+import { completeRiderDelivery, completeRiderPickup, updateRider } from "./actions";
 
 function Stop({ title, address }: {title:string;address:DispatchAddress}) {
   return <div>
@@ -25,6 +25,7 @@ export function RiderWorkspace({ name, online, job }: {
   const [proofMethod,setProofMethod] = useState<"recipient_confirmation"|"photo">("recipient_confirmation");
   const [recipientName,setRecipientName] = useState("");
   const photoInput = useRef<HTMLInputElement>(null);
+  const pickupPhotoInput = useRef<HTMLInputElement>(null);
   const [now,setNow] = useState<number|null>(null);
   const run = useCallback(async (command: string, id?: string) => {
     const heartbeat = command === "heartbeat";
@@ -39,7 +40,13 @@ export function RiderWorkspace({ name, online, job }: {
       await previous;
       try {
         let result;
-        if (command === "delivered" && id) {
+        if (command === "picked_up" && id) {
+          const form = new FormData();
+          const photo = pickupPhotoInput.current?.files?.[0];
+          if (photo) form.set("photo",photo);
+          result = await completeRiderPickup(id,form);
+          if (!result.error && pickupPhotoInput.current) pickupPhotoInput.current.value = "";
+        } else if (command === "delivered" && id) {
           const form = new FormData();
           form.set("method",proofMethod);
           form.set("recipientName",recipientName);
@@ -130,7 +137,16 @@ export function RiderWorkspace({ name, online, job }: {
           {pending ? "Saving proof…" : "Mark delivered"}
         </button>
       </fieldset>}
-      {next && next !== "delivered" && <button className="button" onClick={() => void run(next,job.id)} disabled={pending}>Mark {statusLabels[next].toLowerCase()}</button>}
+      {next === "picked_up" && <fieldset className="field">
+        <legend className="font-bold">Pickup photo (required)</legend>
+        <p>Photograph the parcel at handoff before carrying it.</p>
+        <label htmlFor="rider-pickup-photo">Photo (JPEG, PNG, or WebP; up to 750 KiB)</label>
+        <input ref={pickupPhotoInput} id="rider-pickup-photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required />
+        <button className="button" type="button" onClick={() => void run("picked_up",job.id)} disabled={pending}>
+          {pending ? "Saving pickup photo…" : "Save photo and mark picked up"}
+        </button>
+      </fieldset>}
+      {next === "on_the_way" && <button className="button" onClick={() => void run(next,job.id)} disabled={pending}>Mark {statusLabels[next].toLowerCase()}</button>}
     </section>}
   </section>;
 }
