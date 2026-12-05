@@ -6,7 +6,7 @@ import { updateOrderStatus, type OwnerActionState } from "../../actions";
 
 export function OrderStatusForm({ id, status, riderName, rosterDispatch }: { id: string; status: OrderStatus; riderName: string; rosterDispatch: boolean }) {
   const [state, action, pending] = useActionState(updateOrderStatus.bind(null, id, status), {} as OwnerActionState);
-  const choices = nextStatuses[status].filter(option => !rosterDispatch || option !== "rider_assigned");
+  const choices = nextStatuses[status].filter(option => option !== "picked_up" && (!rosterDispatch || option !== "rider_assigned"));
   const [selected, setSelected] = useState(choices[0]);
   const [proofMethod, setProofMethod] = useState<"recipient_confirmation" | "photo">("recipient_confirmation");
   const [rider, setRider] = useState(riderName);
@@ -25,12 +25,6 @@ export function OrderStatusForm({ id, status, riderName, rosterDispatch }: { id:
         <label htmlFor="order-rider">Rider name (optional)</label>
         <input id="order-rider" name="riderName" maxLength={100} value={rider} onChange={(event) => setRider(event.target.value)} />
       </div>}
-      {selected === "picked_up" && <fieldset className="field">
-        <legend className="font-bold">Pickup photo (required)</legend>
-        <p>Upload a photo of the parcel at handoff before marking it picked up.</p>
-        <label htmlFor="pickup-proof-photo">Photo (JPEG, PNG, or WebP; up to 750 KiB)</label>
-        <input id="pickup-proof-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" required />
-      </fieldset>}
       {selected === "delivered" && <fieldset className="field">
         <legend className="font-bold">Proof of delivery (required)</legend>
         <label className="flex items-center gap-2">

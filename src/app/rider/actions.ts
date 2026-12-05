@@ -97,23 +97,24 @@ export async function completeRiderPickup(jobId: string, form: FormData) {
   try {
     const result = await withDispatch(async db => {
       const { rows: [rider] } = await readRider(db, user.id);
-      if (!rider) return { saved: false, orderCode: null as string | null };
+      if (!rider) return { saved: false, orderCode: null as string | null, orderId: null as string | null };
       const { rows: [job] } = await db.query<{ order_id: string; order_code: string; status: string }>(`
         SELECT j.order_id,o.order_code,o.status FROM rider_jobs j JOIN orders o ON o.id=j.order_id
         WHERE j.id=$1 AND j.rider_id=$2 AND j.state='accepted'
       `, [jobId, rider.id]);
-      if (!job) return { saved: false, orderCode: null as string | null };
+      if (!job) return { saved: false, orderCode: null as string | null, orderId: null as string | null };
       const didSave = await completePickupWithProof(db, {
         orderId: job.order_id,
         actorUserId: user.id,
         photo: parsed.photo!,
         riderJob: { id: jobId, riderId: rider.id },
       });
-      return { saved: didSave, orderCode: didSave ? job.order_code : null };
+      return { saved: didSave, orderCode: didSave ? job.order_code : null, orderId: didSave ? job.order_id : null };
     });
-    if (!result.saved || !result.orderCode) return { error: "This job changed before the pickup photo could be saved. Refresh and check its latest stage." };
+    if (!result.saved || !result.orderCode || !result.orderId) return { error: "This job changed before the pickup photo could be saved. Refresh and check its latest stage." };
     revalidatePath("/owner");
     revalidatePath("/owner/orders");
+    revalidatePath(`/owner/orders/${result.orderId}`);
     revalidatePath("/rider");
     revalidatePath(`/deliveries/${result.orderCode}`);
     revalidatePath(`/vendors/orders/${result.orderCode}`);

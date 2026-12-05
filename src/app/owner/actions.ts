@@ -1,13 +1,13 @@
 "use server";
 
-import { completeDeliveryWithProof, completePickupWithProof, saveDispatchStatus, withDispatch } from "@/lib/rider-dispatch";
+import { completeDeliveryWithProof, saveDispatchStatus, withDispatch } from "@/lib/rider-dispatch";
 
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
-import { parseDeliveryProof, parsePrivatePhoto } from "@/lib/delivery-proof";
+import { parseDeliveryProof } from "@/lib/delivery-proof";
 import { getDatabase } from "@/lib/db";
 import { addressSchema, nextStatuses, orderStatuses } from "@/lib/dispatch";
 
@@ -116,17 +116,14 @@ export async function updateOrderStatus(
     return { message: "Choose a valid next stage and keep the note under 500 characters." };
   }
   const { next, note, riderName } = result.data;
+  if (next === "picked_up") {
+    return { message: "Only the assigned rider can upload pickup proof and mark this order picked up." };
+  }
   let proof = null;
-  let pickupPhoto = null;
   if (next === "delivered") {
     const parsed = await parseDeliveryProof(form);
     if (!parsed.proof) return { message: parsed.error ?? "Add delivery proof before marking this order delivered." };
     proof = parsed.proof;
-  }
-  if (next === "picked_up") {
-    const parsed = await parsePrivatePhoto(form);
-    if (!parsed.photo) return { message: parsed.error ?? "Add a pickup photo before marking this order picked up." };
-    pickupPhoto = parsed.photo;
   }
   try {
     const updated = await withDispatch(async db => {
@@ -147,16 +144,13 @@ export async function updateOrderStatus(
           riderName,
         });
       }
-      if (next === "picked_up" && pickupPhoto) {
-        return completePickupWithProof(db, { orderId: id, actorUserId: owner.id, photo: pickupPhoto, note, riderName });
-      }
       return saveDispatchStatus(db,id,result.data.previous,next,note,riderName);
     });
     if (updated === null) return { message: "Use Rider dispatch to manage roster assignments and pending offers." };
     revalidatePath("/owner");
     revalidatePath("/owner/orders");
     revalidatePath(`/owner/orders/${id}`);
-    if (updated && (next === "picked_up" || next === "delivered")) {
+    if (updated && next === "delivered") {
       const { rows: [order] } = await getDatabase().query<{ order_code: string }>("SELECT order_code FROM orders WHERE id=$1", [id]);
       if (order) {
         revalidatePath(`/deliveries/${order.order_code}`);
