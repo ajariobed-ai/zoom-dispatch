@@ -7,6 +7,52 @@ import type { RiderJob, RiderStats } from "@/lib/rider-dispatch";
 import { completeRiderDelivery, completeRiderPickup, updateRider } from "./actions";
 import styles from "./rider-workspace.module.css";
 
+const pickupUploadLimit = 750 * 1024;
+const pickupOriginalLimit = 20 * 1024 * 1024;
+
+async function preparePickupPhoto(file: File) {
+  if (file.size > pickupOriginalLimit) {
+    throw new Error("Choose a photo smaller than 20 MB.");
+  }
+  if (file.size <= pickupUploadLimit) return file;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    throw new Error("Choose a JPEG, PNG, or WebP photo.");
+  }
+
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    throw new Error("That photo couldn’t be opened. Choose another JPEG, PNG, or WebP image.");
+  }
+  try {
+    if (bitmap.width * bitmap.height > 40_000_000) {
+      throw new Error("This photo is too large to process. Choose a lower-resolution image.");
+    }
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("This browser couldn’t prepare the photo. Try another browser.");
+
+    for (const maxDimension of [1600, 1280, 1024, 800]) {
+      const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      for (const quality of [0.82, 0.72, 0.62, 0.52]) {
+        const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
+        if (blob?.type === "image/webp" && blob.size <= pickupUploadLimit) {
+          const baseName = file.name.replace(/\.[^.]+$/, "") || "pickup-photo";
+          return new File([blob], `${baseName}.webp`, { type: "image/webp", lastModified: Date.now() });
+        }
+      }
+    }
+  } finally {
+    bitmap.close();
+  }
+  throw new Error("The photo couldn’t be reduced enough to upload. Choose a smaller image.");
+}
+
 function directionsHref(address: DispatchAddress) {
   const destination = [address.street, address.area, address.landmark].filter(Boolean).join(", ");
   const query = new URLSearchParams({ api: "1", destination, travelmode: "two-wheeler", dir_action: "navigate" });
@@ -49,11 +95,15 @@ export function RiderWorkspace({ name, online, job, stats, readOnly = false }: {
       try {
         let result;
         if (command === "picked_up" && id) {
-          const form = new FormData();
           const photo = pickupPhotoInput.current?.files?.[0];
-          if (photo) form.set("photo",photo);
+          if (!photo) {
+            setError("Choose a pickup photo before continuing.");
+            return;
+          }
+          const uploadPhoto = await preparePickupPhoto(photo);
+          const form = new FormData();
+          form.set("photo", uploadPhoto);
           result = await completeRiderPickup(id,form);
-          if (!result.error && pickupPhotoInput.current) pickupPhotoInput.current.value = "";
         } else if (command === "delivered" && id) {
           const form = new FormData(); form.set("method",proofMethod); form.set("recipientName",recipientName);
           const photo = photoInput.current?.files?.[0]; if (photo) form.set("photo",photo);
@@ -61,8 +111,13 @@ export function RiderWorkspace({ name, online, job, stats, readOnly = false }: {
         } else result = await updateRider(command,id);
         if (result.error) setError(result.error);
         else if (heartbeat) setError(old => old === "Connection lost. Retrying…" ? "" : old);
-        router.refresh();
-      } catch { setError("Connection lost. Retrying…"); }
+        else {
+          if (command === "picked_up" && pickupPhotoInput.current) pickupPhotoInput.current.value = "";
+          router.refresh();
+        }
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "The photo couldn’t be saved. Check your connection and try again.");
+      }
     })();
     request.current = nextRequest; await nextRequest;
     if (request.current === nextRequest) request.current = null;
@@ -119,8 +174,8 @@ export function RiderWorkspace({ name, online, job, stats, readOnly = false }: {
           <button className="button" type="button" onClick={() => void run("delivered",job.id)} disabled={pending || readOnly}>{pending ? "Saving proof…" : "Mark delivered"}</button>
         </fieldset>}
         {next === "picked_up" && <fieldset className={styles.proof}><legend>Pickup photo (required)</legend><p>Photograph the parcel at handoff before carrying it.</p>
-          <div className="field"><label htmlFor="rider-pickup-photo">Photo (JPEG, PNG, or WebP; up to 750 KiB)</label><input ref={pickupPhotoInput} id="rider-pickup-photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required disabled={readOnly}/></div>
-          <button className="button" type="button" onClick={() => void run("picked_up",job.id)} disabled={pending || readOnly}>{pending ? "Saving pickup photo…" : "Save photo and mark picked up"}</button>
+          <div className="field"><label htmlFor="rider-pickup-photo">Photo (JPEG, PNG, or WebP; up to 20 MB)</label><input ref={pickupPhotoInput} id="rider-pickup-photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required disabled={readOnly}/><small>Large photos are resized on your device before upload.</small></div>
+          <button className="button" type="button" onClick={() => void run("picked_up",job.id)} disabled={pending || readOnly}>{pending ? "Preparing and saving photo…" : "Save photo and mark picked up"}</button>
         </fieldset>}
         {next === "on_the_way" && <button className="button" onClick={() => void run(next,job.id)} disabled={pending || readOnly}>Mark {statusLabels[next].toLowerCase()}</button>}
       </section>}
