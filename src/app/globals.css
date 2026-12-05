@@ -267,7 +267,8 @@ body:has(.dispatch-chat-launcher) .site-footer {
 .field-grid { display: grid; gap: .95rem; margin-bottom: 1.4rem; }
 .field { display: grid; gap: .32rem; }
 .field label { font-weight: 680; font-size: .95rem; }
-.field input { width: 100%; min-height: 2.85rem; border: 1px solid #879aab; border-radius: .4rem; padding: .6rem .7rem; color: var(--ink); }
+.field input:not([type="radio"]):not([type="checkbox"]) { width: 100%; min-height: 2.85rem; border: 1px solid #879aab; border-radius: .4rem; padding: .6rem .7rem; color: var(--ink); }
+.field input[type="radio"], .field input[type="checkbox"] { flex: 0 0 1.1rem; width: 1.1rem; height: 1.1rem; min-height: 1.1rem; margin: 0; padding: 0; accent-color: var(--navy); }
 .password-input-wrap { position: relative; }
 .password-input-wrap input { padding-inline-end: 3.25rem; }
 .password-visibility-toggle { position: absolute; inset-inline-end: .45rem; top: 50%; display: grid; width: 2.25rem; min-height: 2.25rem; place-items: center; transform: translateY(-50%); border: 0; border-radius: .35rem; background: transparent; color: var(--ink); cursor: pointer; }
