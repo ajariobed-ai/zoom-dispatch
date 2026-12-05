@@ -10,7 +10,6 @@ type AddressFields = {
   landmark: string;
   landmarkDescription: string;
   phone: string;
-  locationPin: string;
 };
 
 function defaults(address?: DispatchAddress): AddressFields {
@@ -23,7 +22,6 @@ function defaults(address?: DispatchAddress): AddressFields {
     landmark: address?.landmark ?? "",
     landmarkDescription: address?.landmarkDescription ?? "",
     phone: address?.phone ?? "",
-    locationPin: address?.locationPin ?? "",
   };
 }
 
@@ -39,6 +37,7 @@ export function PickupAddressFields({ address }: { address?: DispatchAddress }) 
   );
   return <fieldset className="field-grid">
     <legend className="font-bold">Pickup address</legend>
+    <p>Give the rider clear written directions to this pickup. No map pin is needed.</p>
     <div className="field">
       <label htmlFor="pickup.area">Area</label>
       <select id="pickup.area" name="pickup.area" value={values.area} required onChange={event => set("area",event.target.value)}>
@@ -53,8 +52,12 @@ export function PickupAddressFields({ address }: { address?: DispatchAddress }) 
     </div>}
     {input("street","Street and house number",200,true)}
     {input("landmark","Nearest landmark",150,true)}
-    {input("landmarkDescription","Landmark directions (optional)",250)}
+    <div className="field">
+      <label htmlFor="pickup.landmarkDescription">Detailed directions for the rider</label>
+      <textarea id="pickup.landmarkDescription" name="pickup.landmarkDescription" required minLength={10} maxLength={250} rows={3}
+        value={values.landmarkDescription} onChange={event => set("landmarkDescription",event.target.value)} />
+    </div>
+    <p className="text-sm">Include nearby turns, a gate or sign, or details that help the rider find the exact entrance.</p>
     {input("phone","Pickup contact phone",25,true,"tel")}
-    {input("locationPin","Google Maps pin or latitude, longitude",300,true)}
   </fieldset>;
 }

@@ -38,7 +38,7 @@ export async function reviewVendor(vendorId: string, _state: OwnerActionState, f
   }
 }
 
-const addressFields = ["area", "otherArea", "street", "landmark", "landmarkDescription", "phone", "locationPin"] as const;
+const addressFields = ["area", "otherArea", "street", "landmark", "landmarkDescription", "phone"] as const;
 const readAddress = (form: FormData, prefix: string) =>
   Object.fromEntries(addressFields.map((field) => [field, dataText(form, `${prefix}.${field}`)]));
 
