@@ -8,7 +8,10 @@ import { parseDeliveryProof, parsePrivatePhoto } from "@/lib/delivery-proof";
 import { activateRider } from "@/lib/rider-invitations";
 import { changeRiderJob, checkIn, completeDeliveryWithProof, completePickupWithProof, readRider, withDispatch } from "@/lib/rider-dispatch";
 
+const readOnlyPreview = process.env.NODE_ENV !== "production" && process.env.RIDER_READ_ONLY_PREVIEW === "1";
+
 export async function finishInvite(_message: string, form: FormData) {
+  if (readOnlyPreview) return "Rider invitations are disabled in the read-only preview.";
   let message;
   try {
     message = await activateRider(String(form.get("token") ?? ""), String(form.get("password") ?? ""));
@@ -20,6 +23,7 @@ export async function finishInvite(_message: string, form: FormData) {
 }
 
 export async function updateRider(command: unknown, jobId?: unknown) {
+  if (readOnlyPreview) return { error: "Rider actions are disabled in the read-only preview." };
   const user = await getUser();
   if (!user) return { error: "Sign in to continue." };
   const action = z.enum(["heartbeat","online","offline","decline","accept","on_the_way"]).safeParse(command);
@@ -42,6 +46,7 @@ export async function updateRider(command: unknown, jobId?: unknown) {
 }
 
 export async function completeRiderDelivery(jobId: string, form: FormData) {
+  if (readOnlyPreview) return { error: "Proof submissions are disabled in the read-only preview." };
   const user = await getUser();
   if (!user) return { error: "Sign in to continue." };
   if (!z.uuid().safeParse(jobId).success) return { error: "Choose your current job." };
@@ -83,6 +88,7 @@ export async function completeRiderDelivery(jobId: string, form: FormData) {
 }
 
 export async function completeRiderPickup(jobId: string, form: FormData) {
+  if (readOnlyPreview) return { error: "Proof submissions are disabled in the read-only preview." };
   const user = await getUser();
   if (!user) return { error: "Sign in to continue." };
   if (!z.uuid().safeParse(jobId).success) return { error: "Choose your current job." };

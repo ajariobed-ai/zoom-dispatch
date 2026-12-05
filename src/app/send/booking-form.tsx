@@ -14,7 +14,11 @@ export function BookingForm({ id, testCheckout, pickupRunId = null, pickupAddres
   const [category, setCategory] = useState<"ring" | "city">("ring");
   const [error, submit, pending] = useActionState(submitRequest.bind(null, id, pickupRunId), "");
   // React resets uncontrolled fields when a form action returns, including validation errors.
-  const [values, setValues] = useState<Record<string,string>>({});
+  const [values, setValues] = useState<Record<string,string>>(() => {
+    const initial: Record<string,string> = {};
+    if (pickupAddress?.locationPin) initial["pickup.locationPin"] = pickupAddress.locationPin;
+    return initial;
+  });
   const [size, setSize] = useState<(typeof parcelSizes)[number] | null>(null);
   const suggestion = suggestParcelSize(values.parcel ?? "");
   const pickupAreaIsListed = pickupAddress ? addressAreas.includes(pickupAddress.area as (typeof addressAreas)[number]) : false;
@@ -40,15 +44,17 @@ export function BookingForm({ id, testCheckout, pickupRunId = null, pickupAddres
     {pickupRunId && pickupAddress ? <fieldset className="field-grid">
       <legend className="font-bold">Pickup for this run</legend>
       <p className="whitespace-pre-line">{addressSummary(pickupAddress)}</p>
-      {runPickupFields && (["area","otherArea","street","landmark","landmarkDescription","phone","locationPin"] as const).map(name => (
+      {runPickupFields && (["area","otherArea","street","landmark","landmarkDescription","phone"] as const).map(name => (
         <input key={name} type="hidden" name={`pickup.${name}`} value={runPickupFields[name]} />
       ))}
+      {field("pickup.locationPin", "Google Maps pin for this pickup", 300)}
     </fieldset> : <fieldset className="field-grid">
       <legend className="font-bold">Pickup</legend>
       {field("pickup.street", "Street and house number", 200)}
       {field("pickup.area", "Area", 100)}
       {field("pickup.landmark", "Nearest landmark", 150)}
       {field("pickup.phone", "Contact phone", 25, true)}
+      {field("pickup.locationPin", "Google Maps pin or latitude, longitude", 300)}
     </fieldset>}
     <fieldset className="field-grid">
       <legend className="font-bold">Drop-off</legend>
@@ -57,6 +63,7 @@ export function BookingForm({ id, testCheckout, pickupRunId = null, pickupAddres
       {field("dropoff.area", "Area", 100)}
       {field("dropoff.landmark", "Nearest landmark", 150)}
       {field("dropoff.phone", "Contact phone", 25, true)}
+      {field("dropoff.locationPin", "Google Maps pin or latitude, longitude", 300)}
     </fieldset>
     {field("parcel","Parcel description",300)}
     <fieldset className="my-4 grid gap-2" aria-describedby="parcel-quote">
