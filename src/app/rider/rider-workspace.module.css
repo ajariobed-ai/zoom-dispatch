@@ -1,0 +1,88 @@
+.dashboard { max-width: 68rem; padding-block: clamp(2rem, 5vw, 4rem) 5rem; }
+.readOnlyNotice { margin: 0 0 1.25rem; padding: .8rem 1rem; border: 1px solid #e2d48c; border-radius: .7rem; background: #fff9de; color: #4d431a; font-size: .9rem; }
+.intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(17rem, .72fr); align-items: end; gap: 2rem; margin-bottom: 2rem; }
+.intro h1 { margin: 0 0 .55rem; font-size: clamp(2rem, 4vw, 3.3rem); color: var(--navy-deep); }
+.intro > div:first-child > p:last-child { margin: 0; color: var(--muted); }
+.eyebrow { margin: 0 0 .45rem; color: #53697b; font-size: .76rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+.availability { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--white); box-shadow: 0 8px 24px #0b1b2b0a; }
+.availability > div { display: grid; grid-template-columns: .6rem 1fr; align-items: center; column-gap: .55rem; }
+.availability strong { color: var(--navy-deep); }
+.availability small { grid-column: 2; color: var(--muted); font-size: .82rem; }
+.onlineDot, .stopDot { width: .58rem; height: .58rem; border-radius: 50%; background: #9aa7b1; }
+.online { background: #75a83a; box-shadow: 0 0 0 4px #d7f36a66; }
+.statsPanel { padding: clamp(1rem, 2.4vw, 1.6rem); border: 1px solid var(--line); border-radius: 1rem; background: #fff; box-shadow: 0 12px 30px #0b1b2b0b; }
+.statsHeader, .sectionHeading { display: flex; justify-content: space-between; align-items: end; gap: 1rem; }
+.statsHeader h2, .sectionHeading h2 { margin: 0; color: var(--navy-deep); font-size: clamp(1.35rem, 2.3vw, 1.8rem); }
+.periods { display: flex; gap: .25rem; padding: .25rem; border-radius: .65rem; background: #f1f4f6; }
+.periods button { min-height: 2.5rem; padding: .4rem .8rem; border: 0; border-radius: .45rem; background: transparent; color: var(--muted); font: inherit; font-size: .88rem; cursor: pointer; }
+.periods button[aria-pressed="true"] { background: var(--navy-deep); color: #fff; font-weight: 700; }
+.periods button:focus-visible { outline: 3px solid #3b83de; outline-offset: 2px; }
+.statGrid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .85rem; margin-top: 1.2rem; }
+.statCard { display: flex; align-items: flex-start; gap: .9rem; min-height: 8rem; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; background: #f9fafb; }
+.statCard > div { min-width: 0; }
+.statIcon { display: grid; flex: 0 0 2.5rem; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: .7rem; background: var(--lime); color: var(--navy-deep); font-size: 1.25rem; font-weight: 900; }
+.statCard strong { display: block; color: var(--navy-deep); font-size: 1.8rem; line-height: 1; }
+.statCard h3 { margin: .5rem 0 .15rem; font-size: .98rem; }
+.statCard p { margin: 0; color: var(--muted); font-size: .83rem; }
+.jobSection { margin-top: 2.3rem; }
+.sectionHeading { margin-bottom: 1rem; }
+.jobState, .offerBadge, .currentLabel { display: inline-flex; align-items: center; padding: .3rem .65rem; border: 1px solid #c7d3dc; border-radius: 99px; background: #fff; color: var(--navy); font-size: .78rem; font-weight: 750; }
+.jobCard, .emptyCard { border: 1px solid var(--line); border-radius: 1rem; background: #fff; box-shadow: 0 12px 30px #0b1b2b0b; }
+.emptyCard { display: grid; justify-items: center; padding: clamp(2rem, 6vw, 4rem) 1.2rem; text-align: center; }
+.emptyIcon { display: grid; width: 3.25rem; height: 3.25rem; place-items: center; border-radius: 50%; background: #eef3d8; color: var(--navy); font-size: 2rem; }
+.emptyCard h3 { margin: 1rem 0 .3rem; font-size: 1.25rem; }
+.emptyCard p { margin: 0; color: var(--muted); }
+.emptyLine { width: min(100%, 14rem); height: .25rem; margin-top: 1.8rem; border-radius: 1rem; background: linear-gradient(90deg, var(--lime) 0 38%, #e8edf0 38%); }
+.offerCard { padding: clamp(1rem, 3vw, 1.6rem); }
+.offerTop, .assignedHeader { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.offerTop h3 { margin: 0; font-size: 1.4rem; }
+.offerBadge { border-color: #e6d89b; background: #fff9de; color: #594a15; }
+.offerRoute { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 1rem; margin-block: 1.5rem; padding: 1rem; border-radius: .8rem; background: #f5f7f8; }
+.offerRoute > div { display: grid; grid-template-columns: .65rem 1fr; align-items: center; gap: .2rem .55rem; min-width: 0; }
+.offerRoute .stopDot { grid-row: span 2; background: #98ad33; }
+.offerRoute small { color: var(--muted); }
+.offerRoute strong { overflow-wrap: anywhere; }
+.expiry { margin: 0 0 1rem; color: var(--muted); }
+.jobActions { display: flex; flex-wrap: wrap; gap: .7rem; }
+.assignedCard { padding: clamp(1rem, 3vw, 1.6rem); }
+.assignedHeader { margin-bottom: .6rem; }
+.assignedHeader .eyebrow { margin-bottom: .2rem; }
+.assignedHeader .owner-code { color: var(--navy-deep); font-size: 1.1rem; }
+.stop { padding: 1.2rem 0; border-bottom: 1px solid var(--line); }
+.currentStop { margin-inline: -.75rem; padding-inline: .75rem; border-radius: .7rem; background: #f8fbe9; }
+.stopHeading { display: flex; align-items: center; gap: .55rem; }
+.stopHeading h3 { margin: 0; font-size: 1.1rem; }
+.stopHeading .stopDot { background: #a1b52f; }
+.currentStop .stopDot { background: #7b9225; box-shadow: 0 0 0 4px #d7f36a66; }
+.currentLabel { margin-left: auto; border-color: #d9e49c; background: #eff7c7; color: #35420e; }
+.address { white-space: pre-line; overflow-wrap: anywhere; color: var(--muted); }
+.pinNote { margin-block: .3rem .7rem; color: #566c7d; font-size: .86rem; }
+.stopActions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; }
+.stopActions .button { min-height: 2.7rem; }
+.parcelInfo { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; padding-block: .7rem 1rem; }
+.parcelInfo p { display: grid; gap: .2rem; margin: 0; color: var(--muted); }
+.parcelInfo strong { color: var(--navy-deep); }
+.proof { display: grid; gap: .85rem; margin-top: .4rem; padding: 1rem; border: 1px solid var(--line); border-radius: .8rem; }
+.proof legend { padding-inline: .35rem; color: var(--navy-deep); font-weight: 750; }
+.proof > label { display: flex; align-items: center; gap: .55rem; min-height: 2.5rem; }
+.proof input[type="radio"] { width: 1.1rem; height: 1.1rem; accent-color: var(--navy); }
+.proof .field { display: grid; gap: .4rem; }
+@media (max-width: 44rem) {
+  .dashboard { padding-block: 1.5rem 4rem; }
+  .intro { grid-template-columns: 1fr; gap: 1rem; }
+  .availability { align-items: flex-start; flex-direction: column; }
+  .availability .button { width: 100%; }
+  .statsHeader { align-items: stretch; flex-direction: column; }
+  .periods { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .periods button { padding-inline: .35rem; }
+  .statGrid { grid-template-columns: 1fr; }
+  .statCard { min-height: auto; }
+  .offerRoute { gap: .5rem; padding: .75rem; }
+  .offerRoute strong { font-size: .9rem; }
+  .parcelInfo { grid-template-columns: 1fr; gap: .65rem; }
+  .currentStop { margin-inline: -.45rem; padding-inline: .45rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .jobCard, .emptyCard { animation: appear .24s ease-out both; }
+  @keyframes appear { from { opacity: .7; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+}

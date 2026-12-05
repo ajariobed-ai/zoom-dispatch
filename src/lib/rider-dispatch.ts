@@ -312,6 +312,34 @@ export type RiderJob = {
   recipient:string|null; parcel:string|null;
 };
 
+export type RiderStats = {
+  today: { completed: number; declined: number };
+  week: { completed: number; declined: number };
+  allTime: { completed: number; declined: number };
+};
+
+export async function readRiderStats(db: PoolClient | ReturnType<typeof getDatabase>, riderId: string): Promise<RiderStats> {
+  const { rows: [row] } = await db.query<{
+    today_completed: number; today_declined: number;
+    week_completed: number; week_declined: number;
+    all_completed: number; all_declined: number;
+  }>(`
+    SELECT
+      count(*) FILTER (WHERE state='completed' AND timezone('Africa/Lagos',ended_at)::date=timezone('Africa/Lagos',now())::date)::int AS today_completed,
+      count(*) FILTER (WHERE state='declined' AND timezone('Africa/Lagos',ended_at)::date=timezone('Africa/Lagos',now())::date)::int AS today_declined,
+      count(*) FILTER (WHERE state='completed' AND date_trunc('week',timezone('Africa/Lagos',ended_at))=date_trunc('week',timezone('Africa/Lagos',now())))::int AS week_completed,
+      count(*) FILTER (WHERE state='declined' AND date_trunc('week',timezone('Africa/Lagos',ended_at))=date_trunc('week',timezone('Africa/Lagos',now())))::int AS week_declined,
+      count(*) FILTER (WHERE state='completed')::int AS all_completed,
+      count(*) FILTER (WHERE state='declined')::int AS all_declined
+    FROM rider_jobs WHERE rider_id=$1
+  `, [riderId]);
+  return {
+    today: { completed: row.today_completed, declined: row.today_declined },
+    week: { completed: row.week_completed, declined: row.week_declined },
+    allTime: { completed: row.all_completed, declined: row.all_declined },
+  };
+}
+
 export function readRider(db: PoolClient | ReturnType<typeof getDatabase>, userId: string) {
   return db.query<{id:string; name:string; online:boolean}>(`SELECT r.id,r.name,(${online}) IS TRUE AS online
     FROM dispatch_riders r WHERE r.user_id=$1 AND r.enabled`,[userId]);

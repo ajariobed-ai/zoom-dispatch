@@ -9,7 +9,7 @@ const addressInputs = [
   { name: "landmark", label: "Nearest landmark", maxLength: 150, required: true },
   { name: "landmarkDescription", label: "Landmark directions (optional)", maxLength: 250 },
   { name: "phone", label: "Contact phone at this address", type: "tel", maxLength: 25, required: true },
-  { name: "locationPin", label: "Map link or coordinates (optional)", maxLength: 300 },
+  { name: "locationPin", label: "Google Maps pin or latitude, longitude", maxLength: 300, required: true },
 ] as const;
 
 export function OrderForm({ id, vendors }: { id: string; vendors: { id: string; business_name: string }[] }) {

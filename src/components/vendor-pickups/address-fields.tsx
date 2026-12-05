@@ -55,6 +55,6 @@ export function PickupAddressFields({ address }: { address?: DispatchAddress }) 
     {input("landmark","Nearest landmark",150,true)}
     {input("landmarkDescription","Landmark directions (optional)",250)}
     {input("phone","Pickup contact phone",25,true,"tel")}
-    {input("locationPin","Map link or coordinates (optional)",300)}
+    {input("locationPin","Google Maps pin or latitude, longitude",300,true)}
   </fieldset>;
 }

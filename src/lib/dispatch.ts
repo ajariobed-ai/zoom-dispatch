@@ -26,6 +26,34 @@ export const nextStatuses: Record<OrderStatus, readonly OrderStatus[]> = {
 
 export const addressAreas = ["Ring Road", "GRA", "Airport Road", "Ugbowo", "New Benin", "Ikpoba Hill", "Sakponba", "Ekenwan", "Other area"] as const;
 
+const coordinatePin = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/;
+
+export function parseCoordinatePin(value: string) {
+  const match = coordinatePin.exec(value.trim());
+  if (!match) return null;
+  const latitude = Number(match[1]);
+  const longitude = Number(match[2]);
+  return Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180 ? { latitude, longitude } : null;
+}
+
+export function isGoogleMapsPin(value: string) {
+  if (parseCoordinatePin(value)) return true;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    const googleDomain = /^(?:[a-z]{2,3}|com\.[a-z]{2}|co\.[a-z]{2})$/;
+    const suffix = host.match(/google\.(.+)$/)?.[1];
+    const trustedGoogleHost = Boolean(suffix && googleDomain.test(suffix));
+    return host === "maps.app.goo.gl" ||
+      (host === "goo.gl" && url.pathname.startsWith("/maps")) ||
+      (trustedGoogleHost && (/^maps\.google\./.test(host) || /^www\.google\./.test(host) || /^google\./.test(host)) &&
+        (url.pathname.startsWith("/maps") || host === "maps.google.com"));
+  } catch {
+    return false;
+  }
+}
+
 export const addressSchema = z.object({
   area: z.enum(addressAreas, { error: "Select an area." }),
   otherArea: z.string().trim().max(100),
@@ -34,12 +62,8 @@ export const addressSchema = z.object({
   landmarkDescription: z.string().trim().max(250),
   phone: z.string().trim().transform((value) => value.replace(/[\s()-]/g, ""))
     .pipe(z.string().regex(/^\+?\d{10,15}$/, "Enter a phone number with 10 to 15 digits.")),
-  locationPin: z.string().trim().max(300).refine((value) => {
-    if (!value) return true;
-    if (/^https:\/\/\S+$/i.test(value)) return URL.canParse(value);
-    const pair = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/.exec(value);
-    return pair !== null && Math.abs(Number(pair[1])) <= 90 && Math.abs(Number(pair[2])) <= 180;
-  }, "Enter an HTTPS map link or latitude and longitude."),
+  locationPin: z.string().trim().min(1, "Add a Google Maps pin or latitude and longitude.").max(300)
+    .refine(isGoogleMapsPin, "Enter a Google Maps link or valid latitude and longitude."),
 }).refine((address) => address.area !== "Other area" || address.otherArea.length >= 2, {
   path: ["otherArea"],
   message: "Enter the area name.",

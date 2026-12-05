@@ -29,7 +29,7 @@ export async function submitRequest(id: string, pickupRunId: string | null, _sta
       otherArea: runPickup ? form.get("pickup.otherArea") ?? "" : form.get(stop+".area"),
       street: form.get(stop+".street"), landmark: form.get(stop+".landmark"), phone: form.get(stop+".phone"),
       landmarkDescription: runPickup ? form.get("pickup.landmarkDescription") ?? "" : "",
-      locationPin: runPickup ? form.get("pickup.locationPin") ?? "" : "",
+      locationPin: form.get(stop+".locationPin"),
     });
   };
   const pickup = address("pickup"), dropoff = address("dropoff");
