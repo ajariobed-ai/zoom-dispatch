@@ -16,6 +16,7 @@ export function AdvanceOrderButton({ id, code, status }: { id: string; code: str
   const next = nextStatuses[status][0];
   const label = actionLabels[next];
   if (!label) return null;
+  if (next === "picked_up") return <p className="text-sm">Waiting for the rider to upload pickup proof.</p>;
   if (next === "delivered") {
     return <Link className="button owner-secondary" href={`/owner/orders/${id}`}>Add proof to mark delivered<span className="sr-only"> for {code}</span></Link>;
   }
