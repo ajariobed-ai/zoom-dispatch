@@ -28,12 +28,15 @@ const clientLinks = [
 
 const riderLinks = [["/rider", "Rider portal", "Rider portal"]] as const;
 
+const publicContentPaths = new Set(["/pricing", "/areas", "/track", "/faq", "/support", "/send"]);
+
 export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn: boolean; client: boolean; vendor: boolean; rider: boolean }) {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const accountPopupOpen = useAccountPopupOpen();
+  const showHome = publicContentPaths.has(pathname) && !accountPopupOpen;
   const links = rider ? riderLinks : vendor ? vendorLinks : client ? clientLinks : publicLinks;
   const section = vendor && (pathname === "/deliveries" || pathname.startsWith("/vendors/orders/")) ? "/vendors/orders"
     : vendor && (pathname === "/send/batch" || pathname.startsWith("/vendors/pickups")) ? "/vendors/pickups"
@@ -74,7 +77,7 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
     </button>
     <div ref={panel} id="header-navigation" className="header-navigation" data-open={open}>
       <nav aria-label="Main navigation">
-        {pathname === "/" && !accountPopupOpen && <Link href="/" onClick={() => setOpen(false)} aria-current="page">Home</Link>}
+        {showHome && <Link href="/" onClick={() => setOpen(false)} aria-current={pathname === "/" ? "page" : undefined}>Home</Link>}
         {links.map(([href, desktop, mobile]) => (
           <Link key={href} href={href} onClick={() => setOpen(false)}
             aria-current={(vendor || client || rider) && section === href ? pathname === href ? "page" : "location" : undefined}>
