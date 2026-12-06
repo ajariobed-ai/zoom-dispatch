@@ -26,13 +26,18 @@ export function OwnerShell({ active, children }: { active: (typeof sections)[num
 export const readPage = (page?: string | string[]) =>
   typeof page === "string" && /^[1-9]\d{0,6}$/.test(page) ? Number(page) : 1;
 
-export function OwnerPagination({ route, page, hasNext }: { route: string; page: number; hasNext: boolean }) {
+export function OwnerPagination({ route, page, hasNext, group }: { route: string; page: number; hasNext: boolean; group?: string }) {
   if (page === 1 && !hasNext) return null;
+  const pageHref = (value: number) => {
+    const query = new URLSearchParams({ page: String(value) });
+    if (group) query.set("group", group);
+    return `${route}?${query}`;
+  };
   return (
     <nav className="owner-actions" aria-label="List pagination">
-      {page > 1 && <Link className="text-link" href={`${route}?page=${page - 1}`}>Previous</Link>}
+      {page > 1 && <Link className="text-link" href={pageHref(page - 1)}>Previous</Link>}
       <span>Page {page}</span>
-      {hasNext && <Link className="text-link" href={`${route}?page=${page + 1}`}>Next</Link>}
+      {hasNext && <Link className="text-link" href={pageHref(page + 1)}>Next</Link>}
     </nav>
   );
 }

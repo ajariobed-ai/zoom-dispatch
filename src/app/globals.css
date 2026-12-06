@@ -293,6 +293,11 @@ body:has(.dispatch-chat-launcher) .site-footer {
 .owner-nav { display: flex; flex-wrap: wrap; gap: .35rem; }
 .owner-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .65rem; border-radius: .4rem; font-weight: 650; }
 .owner-nav a:hover, .owner-nav a[aria-current="page"] { background: #e4edf5; color: #153b5b; }
+.owner-order-groups { display: flex; gap: .45rem; margin-block: 0 1.25rem; overflow-x: auto; padding: .25rem .1rem .65rem; }
+.owner-order-groups a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: .5rem; min-height: 2.8rem; padding: .45rem .75rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-weight: 650; text-decoration: none; }
+.owner-order-groups a:hover, .owner-order-groups a[aria-current="page"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+.owner-order-count { display: inline-grid; min-width: 1.5rem; height: 1.5rem; place-items: center; padding-inline: .3rem; border-radius: 999px; background: #e5edf5; color: #173e60; font-size: .8rem; font-weight: 750; }
+.owner-order-groups a[aria-current="page"] .owner-order-count { background: var(--lime); color: var(--navy-deep); }
 .owner-heading { margin-block: .6rem 1rem; }
 .owner-heading h1 { font-size: clamp(1.8rem, 5vw, 3.15rem); }
 .owner-workspace h2 { font-size: 1.2rem; margin-bottom: .5rem; }
