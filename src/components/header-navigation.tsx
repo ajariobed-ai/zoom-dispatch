@@ -36,7 +36,14 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
   const panel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const accountPopupOpen = useAccountPopupOpen();
-  const showHome = publicContentPaths.has(pathname) && !accountPopupOpen;
+  const clientOrdersPage = client && (pathname === "/deliveries" || pathname.startsWith("/deliveries/"));
+  const vendorOrdersOrPickupsPage = vendor && (
+    pathname === "/deliveries" ||
+    pathname === "/send/batch" ||
+    pathname === "/vendors/orders" || pathname.startsWith("/vendors/orders/") ||
+    pathname === "/vendors/pickups" || pathname.startsWith("/vendors/pickups/")
+  );
+  const showHome = (publicContentPaths.has(pathname) || clientOrdersPage || vendorOrdersOrPickupsPage) && !accountPopupOpen;
   const homeHref = signedIn && client ? "/clients/account"
     : signedIn && vendor ? "/vendors/account" : "/";
   const links = rider ? riderLinks : vendor ? vendorLinks : client ? clientLinks : publicLinks;
