@@ -72,6 +72,40 @@
   }
 }
 
+.zo-insight-card {
+  min-height: 10rem;
+  gap: 1rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.zo-insight-card:focus-visible {
+  outline: 3px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+.zo-insight-count {
+  flex: 0 0 auto;
+  font-size: 2rem;
+  color: var(--zo-navy);
+}
+
+.zo-insight-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #075985;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.zo-insight-link span {
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
 /* Individual Metric Card */
 .zo-card {
   background-color: var(--zo-card);

@@ -50,14 +50,26 @@ export type OwnerComplaint = {
 };
 
 export type OwnerOverviewCounts = {
+  customerCount: number;
+  vendorCount: number;
   newVendorCount: number;
-  openOrderCount: number;
+  activePickupScheduleCount: number;
+  pendingPickupScheduleCount: number;
+  pendingPickupRunCount: number;
+  needsRiderCount: number;
+  inProgressOrderCount: number;
+  deliveredOrderCount: number;
+  failedOrderCount: number;
+  availableRiderCount: number;
+  busyRiderCount: number;
+  offlineRiderCount: number;
   openComplaintCount: number;
+  complaintCount: number;
 };
 
 export const pageSize = 30;
 
-export const ownerOrderGroups = ["needs-rider", "in-progress", "delivered", "failed", "test-bookings"] as const;
+export const ownerOrderGroups = ["needs-rider", "in-progress", "delivered", "failed"] as const;
 export type OwnerOrderGroup = (typeof ownerOrderGroups)[number];
 
 export const ownerOrderGroupLabels: Record<OwnerOrderGroup, string> = {
@@ -65,14 +77,38 @@ export const ownerOrderGroupLabels: Record<OwnerOrderGroup, string> = {
   "in-progress": "In progress",
   delivered: "Delivered",
   failed: "Failed",
-  "test-bookings": "Test bookings",
 };
 
 export async function getOverviewCounts(): Promise<OwnerOverviewCounts> {
   const { rows } = await getDatabase().query<OwnerOverviewCounts>(`
-    SELECT (SELECT count(*)::int FROM vendors WHERE status = 'new') AS "newVendorCount",
-           (SELECT count(*)::int FROM orders WHERE status NOT IN ('delivered', 'failed')) AS "openOrderCount",
-           (SELECT count(*)::int FROM complaints WHERE status = 'open') AS "openComplaintCount"
+    SELECT
+      (SELECT count(*)::int FROM "user" u
+        WHERE u."accountType" = 'customer'
+          AND NOT EXISTS (SELECT 1 FROM vendors v WHERE v.account_user_id = u.id)
+          AND NOT EXISTS (SELECT 1 FROM dispatch_riders r WHERE r.user_id = u.id)
+          AND NOT EXISTS (SELECT 1 FROM dispatch_owner_access a WHERE a.user_id = u.id)
+      ) AS "customerCount",
+      (SELECT count(*)::int FROM vendors) AS "vendorCount",
+      (SELECT count(*)::int FROM vendors WHERE status = 'new') AS "newVendorCount",
+      (SELECT count(*)::int FROM vendor_pickup_schedules WHERE status = 'active') AS "activePickupScheduleCount",
+      (SELECT count(*)::int FROM vendor_pickup_schedules WHERE status = 'pending') AS "pendingPickupScheduleCount",
+      (SELECT count(*)::int FROM vendor_pickup_runs WHERE status = 'pending') AS "pendingPickupRunCount",
+      (SELECT count(*)::int FROM orders WHERE status = 'order_received') AS "needsRiderCount",
+      (SELECT count(*)::int FROM orders WHERE status IN ('rider_assigned','picked_up','on_the_way')) AS "inProgressOrderCount",
+      (SELECT count(*)::int FROM orders WHERE status = 'delivered') AS "deliveredOrderCount",
+      (SELECT count(*)::int FROM orders WHERE status = 'failed') AS "failedOrderCount",
+      (SELECT count(*)::int FROM dispatch_riders r
+        WHERE r.enabled AND r.online AND r.user_id IS NOT NULL
+          AND r.heartbeat_at > clock_timestamp() - interval '90 seconds'
+          AND NOT EXISTS (SELECT 1 FROM rider_jobs j WHERE j.rider_id = r.id AND j.state IN ('offered','accepted'))
+      ) AS "availableRiderCount",
+      (SELECT count(DISTINCT r.id)::int FROM dispatch_riders r JOIN rider_jobs j ON j.rider_id = r.id AND j.state IN ('offered','accepted')
+      ) AS "busyRiderCount",
+      (SELECT count(*)::int FROM dispatch_riders r WHERE NOT (
+        r.enabled AND r.online AND r.user_id IS NOT NULL AND r.heartbeat_at > clock_timestamp() - interval '90 seconds'
+      )) AS "offlineRiderCount",
+      (SELECT count(*)::int FROM complaints WHERE status = 'open') AS "openComplaintCount",
+      (SELECT count(*)::int FROM complaints) AS "complaintCount"
   `);
   return rows[0];
 }
@@ -94,27 +130,20 @@ export async function getApprovedVendors() {
 export async function getOrderGroupCounts() {
   const { rows: [counts] } = await getDatabase().query<Record<OwnerOrderGroup, number>>(`
     SELECT
-      count(*) FILTER (WHERE NOT test_paid AND status='order_received')::int AS "needs-rider",
-      count(*) FILTER (WHERE NOT test_paid AND status IN ('rider_assigned','picked_up','on_the_way'))::int AS "in-progress",
-      count(*) FILTER (WHERE NOT test_paid AND status='delivered')::int AS delivered,
-      count(*) FILTER (WHERE NOT test_paid AND status='failed')::int AS failed,
-      count(*) FILTER (WHERE test_paid)::int AS "test-bookings"
-    FROM (
-      SELECT o.status, EXISTS (
-        SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id
-      ) AS test_paid
-      FROM orders o
-    ) classified_orders
+      count(*) FILTER (WHERE status='order_received')::int AS "needs-rider",
+      count(*) FILTER (WHERE status IN ('rider_assigned','picked_up','on_the_way'))::int AS "in-progress",
+      count(*) FILTER (WHERE status='delivered')::int AS delivered,
+      count(*) FILTER (WHERE status='failed')::int AS failed
+    FROM orders
   `);
   return counts;
 }
 
 export async function getOrderPage(page: number, group: OwnerOrderGroup) {
-  return (await getDatabase().query<OrderSummary & {dispatch_status:string|null; test_paid:boolean}>(`
+  return (await getDatabase().query<OrderSummary & {dispatch_status:string|null}>(`
     WITH classified_orders AS (
       SELECT o.id, o.order_code, v.business_name, o.pickup_address->>'area' AS pickup_area,
              o.dropoff_address->>'area' AS dropoff_area, o.rider_name, o.status, o.created_at,
-             EXISTS (SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id) AS test_paid,
              CASE WHEN o.status='order_received' AND q.waiting THEN
              CASE WHEN NOT p.enabled THEN 'Pilot paused'
                  WHEN j.id IS NOT NULL THEN 'Offer pending' ELSE 'Waiting for rider' END
@@ -124,14 +153,13 @@ export async function getOrderPage(page: number, group: OwnerOrderGroup) {
       LEFT JOIN dispatch_pilot p ON p.singleton
       LEFT JOIN rider_jobs j ON j.order_id=o.id AND j.state='offered' AND j.expires_at > clock_timestamp()
     )
-    SELECT id, order_code, business_name, pickup_area, dropoff_area, rider_name, status, created_at, test_paid, dispatch_status
+    SELECT id, order_code, business_name, pickup_area, dropoff_area, rider_name, status, created_at, dispatch_status
     FROM classified_orders
     WHERE CASE $3
-      WHEN 'needs-rider' THEN NOT test_paid AND status='order_received'
-      WHEN 'in-progress' THEN NOT test_paid AND status IN ('rider_assigned','picked_up','on_the_way')
-      WHEN 'delivered' THEN NOT test_paid AND status='delivered'
-      WHEN 'failed' THEN NOT test_paid AND status='failed'
-      WHEN 'test-bookings' THEN test_paid
+      WHEN 'needs-rider' THEN status='order_received'
+      WHEN 'in-progress' THEN status IN ('rider_assigned','picked_up','on_the_way')
+      WHEN 'delivered' THEN status='delivered'
+      WHEN 'failed' THEN status='failed'
       ELSE false
     END
     ORDER BY created_at DESC, id DESC LIMIT $1 OFFSET $2
@@ -139,9 +167,8 @@ export async function getOrderPage(page: number, group: OwnerOrderGroup) {
 }
 
 export async function getDashboardOrders(status: "active" | "failed") {
-  return (await getDatabase().query<Pick<OrderSummary, "id" | "order_code" | "status" | "dropoff_area"> & {test_paid:boolean}>(`
-    SELECT o.id, o.order_code, o.status, o.dropoff_address->>'area' AS dropoff_area,
-      EXISTS (SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id) AS test_paid
+  return (await getDatabase().query<Pick<OrderSummary, "id" | "order_code" | "status" | "dropoff_area">>(`
+    SELECT o.id, o.order_code, o.status, o.dropoff_address->>'area' AS dropoff_area
     FROM orders o
     WHERE CASE WHEN $1 = 'failed' THEN o.status = 'failed' ELSE o.status NOT IN ('delivered', 'failed') END
     ORDER BY o.created_at DESC, o.id DESC LIMIT 5

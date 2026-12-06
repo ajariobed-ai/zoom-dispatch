@@ -28,10 +28,10 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   if (!order) notFound();
 
   const { rows: [booking] } = await getDatabase().query<{
-    recipient: string; parcel: string; starting_fee: number; agreed_fee: number; price_locked: boolean; test_amount: number | null;
+    recipient: string; parcel: string; starting_fee: number; agreed_fee: number; price_locked: boolean;
   }>(`
-    SELECT r.recipient,r.parcel,r.starting_fee,r.agreed_fee,r.price_locked,c.price AS test_amount
-    FROM rider_requests r LEFT JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=$1
+    SELECT r.recipient,r.parcel,r.starting_fee,r.agreed_fee,r.price_locked
+    FROM rider_requests r WHERE r.order_id=$1
   `, [id]);
   const { rows: [deliveryProof] } = await getDatabase().query<{
     method: "photo" | "recipient_confirmation"; recipient_name: string | null; recorded_at: Date;
@@ -39,7 +39,6 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   const { rows: [pickupProof] } = await getDatabase().query<{ recorded_at: Date }>(
     "SELECT recorded_at FROM pickup_photo_proofs WHERE order_id=$1", [id],
   );
-  const testOrder = process.env.VERCEL_ENV === "production" && booking?.test_amount != null;
   const pickup = addressSummary(order.pickup_address);
   const dropoff = addressSummary(order.dropoff_address);
   const summary = [
@@ -67,22 +66,21 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
               <div><dt>Parcel</dt><dd>{booking.parcel}</dd></div>
               <div><dt>{booking.price_locked ? "Price" : "Starting price"}</dt><dd>{naira(booking.starting_fee)}</dd></div>
               {!booking.price_locked && <div><dt>Delivery fee</dt><dd>{naira(booking.agreed_fee)}</dd></div>}
-              {booking.test_amount !== null && <div><dt>Paystack test payment · no money collected</dt><dd>{naira(booking.test_amount)}</dd></div>}
             </>}
             <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
             <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
           </dl>
           {booking && !booking.price_locked && order.status === "order_received" && !dispatch?.waiting && <FeeForm key={booking.agreed_fee} id={order.id} starting={booking.starting_fee} current={booking.agreed_fee} />}
-          {testOrder ? <p>Test booking · Do not dispatch</p> : nextStatuses[order.status].length > 0 ? (
+          {nextStatuses[order.status].length > 0 ? (
             <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} rosterDispatch={Boolean(dispatch?.waiting || dispatch?.state === "accepted")} />
           ) : <p>This delivery is closed.</p>}
         </section>
-        {!testOrder && <section className="owner-card">
+        <section className="owner-card">
           <h2>Rider address summary</h2>
           <RiderSummary summary={summary} />
-        </section>}
+        </section>
       </div>
-      {!testOrder && dispatch && (order.status === "order_received" || order.status === "rider_assigned") && (
+      {dispatch && (order.status === "order_received" || order.status === "rider_assigned") && (
         <DispatchForm id={id} fee={booking?.agreed_fee ?? null} assigned={order.status === "rider_assigned"}
           waiting={dispatch.waiting} state={dispatch.state} offeredTo={dispatch.rider_name} canQueue={dispatch.client && pilot} riders={riders} />
       )}

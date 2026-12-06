@@ -20,7 +20,7 @@ export default async function OwnerPage() {
     <OwnerShell active="/owner">
       <OwnerDashboardOverview
         ownerEmail={owner.email}
-        stats={{ newVendorApplications: counts.newVendorCount, openOrders: counts.openOrderCount, openComplaints: counts.openComplaintCount }}
+        stats={counts}
       >
         <DispatchQueues activeOrders={activeOrders} failedOrders={failedOrders} complaints={complaints.filter((item) => item.status === "open").slice(0, 5)} />
       </OwnerDashboardOverview>
