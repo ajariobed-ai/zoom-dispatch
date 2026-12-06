@@ -21,6 +21,7 @@ export type TrackingState =
 export type TrackingViewProps = {
   code: string;
   state: TrackingState;
+  refreshNotice: string;
   onCodeChange: (code: string) => void;
   onSubmit: () => void;
 };

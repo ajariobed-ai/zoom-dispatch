@@ -5,6 +5,7 @@ import { deliveryPageSize, getVendorDeliveries, readDeliveryPage } from "@/lib/a
 import { DeliveryList } from "@/components/delivery-dashboard/delivery-list";
 import { naira } from "@/lib/delivery-prices";
 import styles from "@/components/delivery-dashboard/dashboard.module.css";
+import { RefreshActiveDeliveries } from "@/components/delivery-dashboard/refresh-active-deliveries";
 
 export const metadata: Metadata = { title: "Vendor orders", robots: { index: false, follow: false } };
 
@@ -17,6 +18,7 @@ export default async function VendorOrders({ searchParams }: { searchParams: Pro
 
   return (
     <section className={`wrap ${styles.dashboard}`} aria-labelledby="vendor-orders-heading">
+      <RefreshActiveDeliveries active={deliveries.slice(0, deliveryPageSize).some(delivery => delivery.status !== "delivered" && delivery.status !== "failed" && delivery.status !== "declined")} />
       <div className={styles.panel}>
         <div className={styles.panelHeading}>
           <h1 id="vendor-orders-heading">Orders</h1>

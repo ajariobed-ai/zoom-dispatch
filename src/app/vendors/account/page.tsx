@@ -5,6 +5,7 @@ import { getDeliveryDashboard } from "@/lib/account-deliveries";
 import { DeliveryList, DeliveryMetrics } from "@/components/delivery-dashboard/delivery-list";
 import { AccountAvatar } from "@/components/delivery-dashboard/account-avatar";
 import styles from "@/components/delivery-dashboard/dashboard.module.css";
+import { RefreshActiveDeliveries } from "@/components/delivery-dashboard/refresh-active-deliveries";
 
 export const metadata: Metadata = { title: "Vendor account", robots: { index: false, follow: false } };
 
@@ -42,6 +43,7 @@ export default async function VendorAccountPage() {
 
   return (
     <section className={`wrap ${styles.dashboard}`} aria-labelledby="vendor-account-heading">
+      <RefreshActiveDeliveries active={dashboard.active > 0} />
       <header className={styles.summary}>
         <div className={styles.summaryTop}>
           <div>

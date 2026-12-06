@@ -21,7 +21,7 @@ const stageDescriptions: Record<OrderStatus, string> = {
   failed: "The delivery could not be completed.",
 };
 
-export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingViewProps) {
+export function TrackingView({ code, state, refreshNotice, onCodeChange, onSubmit }: TrackingViewProps) {
   const isLoading = state.status === "loading";
   const isFound = state.status === "found";
   const isInvalidFormat = state.status === "invalid_format";
@@ -205,6 +205,8 @@ export function TrackingView({ code, state, onCodeChange, onSubmit }: TrackingVi
               <p className="mt-2 text-sm text-slate-700">
                 Last updated <time dateTime={state.result.lastUpdatedAt}>{trackingDate.format(new Date(state.result.lastUpdatedAt))} WAT</time>
               </p>
+              {refreshNotice && <p className="mt-2 text-xs text-amber-800" role="status">{refreshNotice}</p>}
+              {!refreshNotice && state.result.currentStatus !== "delivered" && state.result.currentStatus !== "failed" && <p className="mt-2 text-xs text-slate-500">This page checks for updates every 15 seconds while open.</p>}
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
                 <DispatchContact className="text-link" />
                 <Link href="/support" className="text-link">Report an issue</Link>

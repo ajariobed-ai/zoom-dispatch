@@ -14,5 +14,5 @@ export default async function VendorOrderTimeline({ params }: { params: Promise<
   const delivery = await getDeliveryTimeline(user.id, code, "vendor");
   if (!delivery) notFound();
 
-  return <DeliveryTimeline delivery={delivery} path="/vendors/orders" />;
+  return <DeliveryTimeline delivery={delivery} path="/vendors/orders" autoRefresh />;
 }

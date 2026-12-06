@@ -14,5 +14,5 @@ export default async function ClientOrderTimeline({ params }: { params: Promise<
   const delivery = await getDeliveryTimeline(user.id, code, "client");
   if (!delivery) notFound();
 
-  return <DeliveryTimeline delivery={delivery} path="/deliveries" />;
+  return <DeliveryTimeline delivery={delivery} path="/deliveries" autoRefresh />;
 }
