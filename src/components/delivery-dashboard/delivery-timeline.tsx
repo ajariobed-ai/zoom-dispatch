@@ -22,7 +22,7 @@ export function DeliveryTimeline({ delivery, path, autoRefresh = false }: { deli
         <p>Drop-off: {delivery.dropoff_area || "Area unavailable"}</p>
         <DeliveryStatus status={delivery.status} testPaid={delivery.test_paid} dispatchReady={delivery.dispatch_ready} />
         {delivery.test_paid && <TestPaymentNotice />}
-        <DeliveryProofView orderCode={delivery.order_code} proof={delivery.proof} />
+        <DeliveryProofView orderCode={delivery.order_code} proof={delivery.proof} showPhoto={false} />
         <PickupProofView orderCode={delivery.order_code} proof={delivery.pickup_proof} />
         <section className={styles.timeline} aria-labelledby="delivery-history-heading">
           <h2 id="delivery-history-heading">Recorded stages</h2>
