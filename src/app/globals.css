@@ -317,7 +317,6 @@ body:has(.dispatch-chat-launcher) .site-footer {
 .owner-workspace legend { padding-inline: .35rem; font-weight: 750; }
 .owner-workspace :is(select, textarea) { width: 100%; min-height: 2.85rem; border: 1px solid #879aab; border-radius: .4rem; background: white; padding: .6rem .7rem; color: var(--ink); }
 .owner-workspace textarea { resize: vertical; }
-.owner-workspace .owner-summary { font: inherit; overflow-wrap: anywhere; }
 .owner-workspace .field-error, .owner-message { color: #9c291f; }
 .owner-message { padding: .55rem .7rem; border-radius: .4rem; background: #fff0ee; }
 .owner-history { margin-top: .85rem; }
