@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AccountEntry, useAccountPopupOpen } from "./account-popup";
+import { ThemeToggle } from "./theme-toggle";
 import "./header-navigation.css";
 
 const publicLinks = [
@@ -88,6 +89,7 @@ export function HeaderNavigation({ signedIn, client, vendor, rider }: { signedIn
       aria-controls="header-navigation" onClick={() => setOpen(!open)}>
       <span aria-hidden="true">{open ? "✕" : "☰"}</span> {open ? "Close" : "Menu"}
     </button>
+    <ThemeToggle />
     <div ref={panel} id="header-navigation" className="header-navigation" data-open={open}>
       <nav aria-label="Main navigation">
         {showHome && <Link href={homeHref} onClick={() => setOpen(false)} aria-current={pathname === homeHref ? "page" : undefined}>Home</Link>}

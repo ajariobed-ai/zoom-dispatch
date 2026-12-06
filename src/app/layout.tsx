@@ -15,12 +15,25 @@ export const metadata: Metadata = {
   description: "Parcel pickup and delivery for businesses and customers in Benin City.",
 };
 
+const themeBootstrap = '(()=>{let saved=null;try{saved=localStorage.getItem("zoom-dispatch-theme")}catch{}const dark=saved==="dark"||(saved!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);const root=document.documentElement;root.dataset.theme=dark?"dark":"light";root.dataset.themeEnabled="true"})()';
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const [user, profile] = await Promise.all([getUser(), getProfile()]);
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
+        <script id="zoom-dispatch-theme-init" dangerouslySetInnerHTML={{ __html: themeBootstrap }} />
+        <svg className="theme-wave-definitions" aria-hidden="true" focusable="false" width="0" height="0">
+          <filter id="theme-wave-filter" x="-8%" y="-8%" width="116%" height="116%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.01" numOctaves="1" seed="7" result="waveNoise">
+              <animate id="theme-wave-frequency" attributeName="baseFrequency" values="0.012 0.01;0.028 0.018;0.012 0.01" dur="1.05s" begin="indefinite" fill="remove" />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="waveNoise" scale="9" xChannelSelector="R" yChannelSelector="G">
+              <animate id="theme-wave-scale" attributeName="scale" values="9;13;0" dur="1.05s" begin="indefinite" fill="remove" />
+            </feDisplacementMap>
+          </filter>
+        </svg>
         <AccountPopupProvider>
         <a className="skip-link" href="#main-content">Skip to content</a>
         <header className="site-header">

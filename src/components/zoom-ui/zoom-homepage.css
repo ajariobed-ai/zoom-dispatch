@@ -237,13 +237,13 @@
 
 .zh-btn-outline-dark {
   background-color: transparent;
-  color: var(--zh-navy);
+  color: var(--zh-ink);
   border: 1.5px solid var(--zh-border-strong);
 }
 
 .zh-btn-outline-dark:hover {
   background-color: rgba(16, 37, 57, 0.05);
-  border-color: var(--zh-navy);
+  border-color: var(--zh-ink);
 }
 
 .zh-btn-call {
