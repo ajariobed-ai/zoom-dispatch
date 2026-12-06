@@ -61,7 +61,7 @@
   font-size: 1rem;
   font-weight: 600;
   color: var(--zt-ink);
-  background-color: #ffffff;
+  background-color: var(--zt-card);
   border: 1.5px solid var(--zt-border-strong);
   border-radius: 0.625rem;
   box-sizing: border-box;
@@ -86,7 +86,7 @@
 }
 
 .zt-input:disabled {
-  background-color: #f1f5f9;
+  background-color: var(--zt-paper);
   color: #8898a6;
   cursor: not-allowed;
 }
@@ -131,13 +131,13 @@
 }
 
 .zt-btn-secondary {
-  background-color: #ffffff;
+  background-color: var(--zt-card);
   color: var(--zt-navy);
   border: 1.5px solid var(--zt-border-strong);
 }
 
 .zt-btn-secondary:hover {
-  background-color: #f8fafc;
+  background-color: var(--zt-paper);
   border-color: var(--zt-navy);
 }
 
@@ -174,7 +174,7 @@
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background-color: #ffffff;
+  background-color: var(--zt-card);
   border: 2px solid #94a3b8;
   display: flex;
   align-items: center;
@@ -209,7 +209,7 @@
   font-size: clamp(1rem, 3.5vw, 1.25rem);
   color: var(--zt-navy);
   letter-spacing: 0.04em;
-  background-color: #f1f5f9;
+  background-color: var(--zt-paper);
   padding: 0.35rem 0.75rem;
   border-radius: 0.5rem;
   border: 1px solid #cbd5e1;

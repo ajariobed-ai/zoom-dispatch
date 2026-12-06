@@ -12,7 +12,7 @@ export type Mode = "sign-in" | "sign-up";
 
 export function ProfilePicker({ selected, onSelect }: { selected: Profile; onSelect: (p: Profile) => void}) {
   return (
-      <fieldset className="mt-6 grid gap-3 sm:mt-9 md:grid-cols-2">
+      <fieldset className="account-profile-picker mt-6 grid gap-3 sm:mt-9 md:grid-cols-2">
         <legend className="sr-only">Account profile</legend>
         {profiles.map(profile => (
           <label key={profile.id} className="relative cursor-pointer">

@@ -196,9 +196,16 @@
 
 /* Quick Actions Box */
 .zo-actions-box {
-  background-color: #ffffff;
+  background-color: var(--zo-card);
   border: 1px solid var(--zo-border);
   border-radius: 1rem;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(16, 37, 57, 0.05);
 }
+
+html[data-theme-enabled="true"][data-theme="dark"] .zoom-owner .zo-zero-badge {
+  background-color: #273a4b;
+  color: var(--zo-ink);
+  border-color: var(--zo-border-strong);
+}
+html[data-theme-enabled="true"][data-theme="dark"] .zoom-owner .zo-insight-link { color: #a7d0ff; }
