@@ -2,15 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOwner } from "@/lib/auth";
 import { statusLabels } from "@/lib/dispatch";
-import { getOrderPage, pageSize } from "@/lib/owner-data";
+import { getOrderGroupCounts, getOrderPage, ownerOrderGroups, ownerOrderGroupLabels, pageSize, type OwnerOrderGroup } from "@/lib/owner-data";
 import { OwnerDate, OwnerPagination, OwnerShell, readPage } from "../owner-shell";
 
 export const metadata: Metadata = { title: "Orders", robots: { index: false, follow: false } };
 
-export default async function OwnerOrdersPage({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
+const groupFrom = (value?: string | string[]): OwnerOrderGroup =>
+  typeof value === "string" && ownerOrderGroups.includes(value as OwnerOrderGroup) ? value as OwnerOrderGroup : "needs-rider";
+
+const emptyMessages: Record<OwnerOrderGroup, string> = {
+  "needs-rider": "No real orders are waiting for a rider.",
+  "in-progress": "No deliveries are currently in progress.",
+  delivered: "No deliveries have been completed yet.",
+  failed: "No failed deliveries.",
+  "test-bookings": "No test bookings.",
+};
+
+export default async function OwnerOrdersPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; group?: string | string[] }> }) {
   await requireOwner();
-  const page = readPage((await searchParams).page);
-  const orders = await getOrderPage(page);
+  const params = await searchParams;
+  const page = readPage(params.page);
+  const group = groupFrom(params.group);
+  const [orders, counts] = await Promise.all([getOrderPage(page, group), getOrderGroupCounts()]);
 
   return (
     <OwnerShell active="/owner/orders">
@@ -18,7 +31,12 @@ export default async function OwnerOrdersPage({ searchParams }: { searchParams: 
         <h1>Orders</h1>
         <Link className="button" href="/owner/orders/new">Create order</Link>
       </div>
-      {orders.length === 0 && <p className="owner-card">{page === 1 ? "No orders yet." : "No orders on this page."}</p>}
+      <nav className="owner-order-groups" aria-label="Order groups">
+        {ownerOrderGroups.map(key => <Link key={key} href={`/owner/orders?group=${key}`} aria-current={group === key ? "page" : undefined}>
+          <span>{ownerOrderGroupLabels[key]}</span><span className="owner-order-count">{counts[key]}</span>
+        </Link>)}
+      </nav>
+      {orders.length === 0 && <p className="owner-card">{page === 1 ? emptyMessages[group] : "No orders on this page."}</p>}
       <div className="owner-list">
         {orders.slice(0, pageSize).map((order) => (
           <article className="owner-card" key={order.id}>
@@ -41,7 +59,7 @@ export default async function OwnerOrdersPage({ searchParams }: { searchParams: 
           </article>
         ))}
       </div>
-      <OwnerPagination route="/owner/orders" page={page} hasNext={orders.length > pageSize} />
+      <OwnerPagination route="/owner/orders" page={page} hasNext={orders.length > pageSize} group={group} />
     </OwnerShell>
   );
 }

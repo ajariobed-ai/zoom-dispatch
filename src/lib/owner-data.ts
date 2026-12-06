@@ -57,6 +57,17 @@ export type OwnerOverviewCounts = {
 
 export const pageSize = 30;
 
+export const ownerOrderGroups = ["needs-rider", "in-progress", "delivered", "failed", "test-bookings"] as const;
+export type OwnerOrderGroup = (typeof ownerOrderGroups)[number];
+
+export const ownerOrderGroupLabels: Record<OwnerOrderGroup, string> = {
+  "needs-rider": "Needs rider",
+  "in-progress": "In progress",
+  delivered: "Delivered",
+  failed: "Failed",
+  "test-bookings": "Test bookings",
+};
+
 export async function getOverviewCounts(): Promise<OwnerOverviewCounts> {
   const { rows } = await getDatabase().query<OwnerOverviewCounts>(`
     SELECT (SELECT count(*)::int FROM vendors WHERE status = 'new') AS "newVendorCount",
@@ -80,21 +91,51 @@ export async function getApprovedVendors() {
   )).rows;
 }
 
-export async function getOrderPage(page: number) {
+export async function getOrderGroupCounts() {
+  const { rows: [counts] } = await getDatabase().query<Record<OwnerOrderGroup, number>>(`
+    SELECT
+      count(*) FILTER (WHERE NOT test_paid AND status='order_received')::int AS "needs-rider",
+      count(*) FILTER (WHERE NOT test_paid AND status IN ('rider_assigned','picked_up','on_the_way'))::int AS "in-progress",
+      count(*) FILTER (WHERE NOT test_paid AND status='delivered')::int AS delivered,
+      count(*) FILTER (WHERE NOT test_paid AND status='failed')::int AS failed,
+      count(*) FILTER (WHERE test_paid)::int AS "test-bookings"
+    FROM (
+      SELECT o.status, EXISTS (
+        SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id
+      ) AS test_paid
+      FROM orders o
+    ) classified_orders
+  `);
+  return counts;
+}
+
+export async function getOrderPage(page: number, group: OwnerOrderGroup) {
   return (await getDatabase().query<OrderSummary & {dispatch_status:string|null; test_paid:boolean}>(`
-    SELECT o.id, o.order_code, v.business_name, o.pickup_address->>'area' AS pickup_area,
-           o.dropoff_address->>'area' AS dropoff_area, o.rider_name, o.status, o.created_at,
-           EXISTS (SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id) AS test_paid,
-           CASE WHEN o.status='order_received' AND q.waiting THEN
+    WITH classified_orders AS (
+      SELECT o.id, o.order_code, v.business_name, o.pickup_address->>'area' AS pickup_area,
+             o.dropoff_address->>'area' AS dropoff_area, o.rider_name, o.status, o.created_at,
+             EXISTS (SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id) AS test_paid,
+             CASE WHEN o.status='order_received' AND q.waiting THEN
              CASE WHEN NOT p.enabled THEN 'Pilot paused'
-               WHEN j.id IS NOT NULL THEN 'Offer pending' ELSE 'Waiting for rider' END
-           END AS dispatch_status
-    FROM orders o LEFT JOIN vendors v ON v.id = o.vendor_id
-    LEFT JOIN dispatch_queue q ON q.order_id=o.id
-    LEFT JOIN dispatch_pilot p ON p.singleton
-    LEFT JOIN rider_jobs j ON j.order_id=o.id AND j.state='offered' AND j.expires_at > clock_timestamp()
-    ORDER BY o.created_at DESC, o.id DESC LIMIT $1 OFFSET $2
-  `, [pageSize + 1, (page - 1) * pageSize])).rows;
+                 WHEN j.id IS NOT NULL THEN 'Offer pending' ELSE 'Waiting for rider' END
+             END AS dispatch_status
+      FROM orders o LEFT JOIN vendors v ON v.id = o.vendor_id
+      LEFT JOIN dispatch_queue q ON q.order_id=o.id
+      LEFT JOIN dispatch_pilot p ON p.singleton
+      LEFT JOIN rider_jobs j ON j.order_id=o.id AND j.state='offered' AND j.expires_at > clock_timestamp()
+    )
+    SELECT id, order_code, business_name, pickup_area, dropoff_area, rider_name, status, created_at, test_paid, dispatch_status
+    FROM classified_orders
+    WHERE CASE $3
+      WHEN 'needs-rider' THEN NOT test_paid AND status='order_received'
+      WHEN 'in-progress' THEN NOT test_paid AND status IN ('rider_assigned','picked_up','on_the_way')
+      WHEN 'delivered' THEN NOT test_paid AND status='delivered'
+      WHEN 'failed' THEN NOT test_paid AND status='failed'
+      WHEN 'test-bookings' THEN test_paid
+      ELSE false
+    END
+    ORDER BY created_at DESC, id DESC LIMIT $1 OFFSET $2
+  `, [pageSize + 1, (page - 1) * pageSize, group])).rows;
 }
 
 export async function getDashboardOrders(status: "active" | "failed") {
