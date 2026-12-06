@@ -11,11 +11,10 @@ const groupFrom = (value?: string | string[]): OwnerOrderGroup =>
   typeof value === "string" && ownerOrderGroups.includes(value as OwnerOrderGroup) ? value as OwnerOrderGroup : "needs-rider";
 
 const emptyMessages: Record<OwnerOrderGroup, string> = {
-  "needs-rider": "No real orders are waiting for a rider.",
+  "needs-rider": "No orders are waiting for a rider.",
   "in-progress": "No deliveries are currently in progress.",
   delivered: "No deliveries have been completed yet.",
   failed: "No failed deliveries.",
-  "test-bookings": "No test bookings.",
 };
 
 export default async function OwnerOrdersPage({ searchParams }: { searchParams: Promise<{ page?: string | string[]; group?: string | string[] }> }) {
@@ -52,10 +51,6 @@ export default async function OwnerOrdersPage({ searchParams }: { searchParams: 
               <div><dt>Rider</dt><dd>{order.rider_name ?? "Not assigned"}</dd></div>
               <div><dt>Created</dt><dd><OwnerDate value={order.created_at} /></dd></div>
             </dl>
-            {order.test_paid && <p className="mt-3 font-semibold text-amber-800">
-              Paystack test payment confirmed · No real money collected.
-              {process.env.VERCEL_ENV === "production" && " Test booking · Do not dispatch."}
-            </p>}
           </article>
         ))}
       </div>

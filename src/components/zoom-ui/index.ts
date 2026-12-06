@@ -10,7 +10,6 @@ export { VendorCtaSection } from "./vendor-cta-section";
 export { ContactStripSection } from "./contact-strip-section";
 export {
   OwnerDashboardOverview,
-  type OwnerOverviewStats,
   type OwnerDashboardOverviewProps,
 } from "./owner-dashboard-overview";
 export { TrackingView } from "./tracking-view";

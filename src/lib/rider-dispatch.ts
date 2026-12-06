@@ -135,19 +135,15 @@ async function recordAssignment(db: PoolClient, order: string, name: string) {
 
 export async function manageDispatch(db: PoolClient, id: string, command: string, riderId: string, confirmedFee: number | null) {
   await expireOffers(db);
-  const {rows:[order]} = await db.query<{status:OrderStatus; fee:number|null; client:boolean; waiting:boolean|null; live:string|null; test_paid:boolean}>(`
+  const {rows:[order]} = await db.query<{status:OrderStatus; fee:number|null; client:boolean; waiting:boolean|null; live:string|null}>(`
     SELECT o.status,b.agreed_fee AS fee,${clientBooking} AS client,
-      q.waiting,j.state AS live,
-      EXISTS (SELECT 1 FROM parcel_checkouts c WHERE c.booking_id=b.id) AS test_paid
+      q.waiting,j.state AS live
     FROM orders o LEFT JOIN rider_requests b ON b.order_id=o.id AND b.status='accepted'
     LEFT JOIN "user" u ON u.id=b.user_id LEFT JOIN dispatch_queue q ON q.order_id=o.id
     LEFT JOIN rider_jobs j ON j.order_id=o.id AND j.state IN ('offered','accepted')
     WHERE o.id=$1
   `,[id]);
   if (!order || !["order_received","rider_assigned"].includes(order.status)) return "This order can no longer be dispatched.";
-  if (process.env.VERCEL_ENV === "production" && order.test_paid && command !== "withdraw") {
-    return "Paystack test bookings are excluded from rider dispatch.";
-  }
   const feeConfirmed = order.fee !== null && order.fee === confirmedFee;
   if (command === "withdraw") {
     if (order.status !== "order_received" || !order.waiting) return "This order is no longer waiting for dispatch.";
@@ -218,11 +214,8 @@ export async function completeDeliveryWithProof(db: PoolClient, options: {
 }) {
   const { orderId, previous, actorUserId, proof, note, riderName, riderJob } = options;
   if (!nextStatuses[previous].includes("delivered")) return false;
-  const { rows: [order] } = await db.query<{ status: OrderStatus; test_paid: boolean }>(`
-    SELECT o.status, EXISTS (
-      SELECT 1 FROM rider_requests r JOIN parcel_checkouts c ON c.booking_id=r.id WHERE r.order_id=o.id
-    ) AS test_paid
-    FROM orders o WHERE o.id=$1 FOR UPDATE
+  const { rows: [order] } = await db.query<{ status: OrderStatus }>(`
+    SELECT status FROM orders WHERE id=$1 FOR UPDATE
   `, [orderId]);
   if (!order) return false;
 
@@ -238,7 +231,7 @@ export async function completeDeliveryWithProof(db: PoolClient, options: {
     if (job.state !== "accepted") return false;
   }
 
-  if (order.status !== previous || (process.env.VERCEL_ENV === "production" && order.test_paid)) return false;
+  if (order.status !== previous) return false;
   const { rowCount: inserted } = await db.query(`
     INSERT INTO delivery_proofs (order_id, method, media_type, image_data, recipient_name, recorded_by)
     VALUES ($1, $2, $3, $4, $5, $6)
