@@ -8,8 +8,13 @@ export type DeliveryProofSummary = {
   recorded_at: string | Date;
 };
 
-export function DeliveryProofView({ orderCode, proof }: { orderCode: string; proof: DeliveryProofSummary | null }) {
+export function DeliveryProofView({ orderCode, proof, showPhoto = true }: {
+  orderCode: string;
+  proof: DeliveryProofSummary | null;
+  showPhoto?: boolean;
+}) {
   if (!proof) return null;
+  if (proof.method === "photo" && !showPhoto) return null;
   const recordedAt = proof.recorded_at instanceof Date ? proof.recorded_at : new Date(proof.recorded_at);
   return <section className="owner-card" aria-labelledby="delivery-proof-heading">
     <h2 id="delivery-proof-heading">Proof of delivery</h2>
