@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getProfile, getUser } from "@/lib/auth";
 import { deliveryPageSize, getClientOrders, readDeliveryPage, type ClientDelivery } from "@/lib/account-deliveries";
 import { DeliveryList, DeliveryStatus } from "@/components/delivery-dashboard/delivery-list";
+import { RefreshActiveDeliveries } from "@/components/delivery-dashboard/refresh-active-deliveries";
 import styles from "@/components/delivery-dashboard/dashboard.module.css";
 import { getDatabase } from "@/lib/db";
 import type { OrderStatus } from "@/lib/dispatch";
@@ -34,6 +35,7 @@ export default async function Deliveries({ searchParams }: { searchParams: Promi
 
     return (
       <section className={`wrap ${styles.dashboard}`} aria-labelledby="client-orders-heading">
+        <RefreshActiveDeliveries active={deliveries.slice(0, deliveryPageSize).some(delivery => delivery.status !== "delivered" && delivery.status !== "failed" && delivery.status !== "declined")} />
         <div className={styles.panel}>
           <div className={styles.panelHeading}>
             <h1 id="client-orders-heading">My deliveries</h1>

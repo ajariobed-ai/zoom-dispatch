@@ -4,6 +4,7 @@ import { requireClientAccount } from "@/lib/auth";
 import { getDeliveryDashboard } from "@/lib/account-deliveries";
 import { AccountAvatar } from "@/components/delivery-dashboard/account-avatar";
 import { DeliveryList, DeliveryMetrics } from "@/components/delivery-dashboard/delivery-list";
+import { RefreshActiveDeliveries } from "@/components/delivery-dashboard/refresh-active-deliveries";
 import styles from "@/components/delivery-dashboard/dashboard.module.css";
 
 export const metadata: Metadata = { title: "Client dashboard", robots: { index: false, follow: false } };
@@ -14,6 +15,7 @@ export default async function ClientAccountPage() {
 
   return (
     <section className={`wrap ${styles.dashboard}`} aria-labelledby="client-account-heading">
+      <RefreshActiveDeliveries active={dashboard.active > 0} />
       <header className={styles.summary}>
         <div className={styles.summaryTop}>
           <div>

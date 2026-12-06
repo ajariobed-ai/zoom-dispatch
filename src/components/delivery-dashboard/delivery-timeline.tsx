@@ -5,14 +5,16 @@ import { DeliveryStatus, DeliverySupport, TestPaymentNotice, type DeliveryListPa
 import styles from "./dashboard.module.css";
 import { DeliveryProofView } from "@/components/delivery-proof-view";
 import { PickupProofView } from "@/components/pickup-proof-view";
+import { RefreshActiveDeliveries } from "./refresh-active-deliveries";
 
 const recordedDate = new Intl.DateTimeFormat("en-NG", {
   dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos",
 });
 
-export function DeliveryTimeline({ delivery, path }: { delivery: DeliveryHistory; path: DeliveryListPath }) {
+export function DeliveryTimeline({ delivery, path, autoRefresh = false }: { delivery: DeliveryHistory; path: DeliveryListPath; autoRefresh?: boolean }) {
   return (
     <section className={`wrap ${styles.dashboard}`} aria-labelledby="delivery-timeline-heading">
+      <RefreshActiveDeliveries active={autoRefresh && delivery.status !== "delivered" && delivery.status !== "failed"} />
       <div className={styles.panel}>
         <Link className={styles.panelLink} href={path}>Back to orders</Link>
         <h1 id="delivery-timeline-heading">Delivery timeline</h1>
