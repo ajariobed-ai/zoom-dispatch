@@ -189,11 +189,9 @@ export async function saveDispatchStatus(db: PoolClient, id: string, previous: O
     UPDATE orders SET status=$3,rider_name=CASE WHEN EXISTS (
       SELECT 1 FROM rider_jobs WHERE order_id=$1 AND state='accepted'
     ) THEN rider_name ELSE COALESCE($5,rider_name) END
-    WHERE id=$1 AND status=$2 AND NOT ($6::boolean AND EXISTS (
-      SELECT 1 FROM rider_requests b JOIN parcel_checkouts c ON c.booking_id=b.id WHERE b.order_id=$1
-    )) RETURNING id,status
+    WHERE id=$1 AND status=$2 RETURNING id,status
   ) INSERT INTO status_updates(order_id,status,note) SELECT id,status,$4 FROM changed`,
-  [id,previous,next,note || null,name || null,process.env.VERCEL_ENV === "production"]);
+  [id,previous,next,note || null,name || null]);
   if (!result.rowCount) return false;
   if (next === "failed" || (next === "rider_assigned" && previous === "order_received")) {
     await closeJobs(db,"order_id",id,next === "rider_assigned" ? "withdrawn" : "completed");
