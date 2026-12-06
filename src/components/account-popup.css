@@ -23,7 +23,20 @@ body:has(.account-popup[open]) { overflow: hidden; }
     backdrop-filter: blur(10px);
   }
 }
-.account-popup .field input { background: #102539; color: white; }
+.account-popup .field input:not([type="radio"]):not([type="checkbox"]) {
+  background: #102539;
+  color: #fff;
+  caret-color: #fff;
+}
+.account-popup .field input::placeholder { color: #c7d4df; opacity: 1; }
+.account-popup .field input:-webkit-autofill,
+.account-popup .field input:-webkit-autofill:hover,
+.account-popup .field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  -webkit-box-shadow: 0 0 0 1000px #102539 inset;
+  box-shadow: 0 0 0 1000px #102539 inset;
+}
 .account-popup .password-visibility-toggle { color: white; }
 .account-popup .form-card p { color: #e0eaf0; }
 .account-popup .form-card .error-summary { background: #592e36; color: #fff2ef; }
