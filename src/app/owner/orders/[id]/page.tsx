@@ -3,14 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireOwner } from "@/lib/auth";
-import { addressSummary, nextStatuses, statusLabels } from "@/lib/dispatch";
+import { nextStatuses, statusLabels } from "@/lib/dispatch";
 import { getDatabase } from "@/lib/db";
 import { naira } from "@/lib/delivery-prices";
 import { getOrder, getOrderHistory } from "@/lib/owner-data";
 import { OwnerDate, OwnerShell } from "../../owner-shell";
 import { OrderStatusForm } from "./status-form";
 import { FeeForm } from "./fee-form";
-import { RiderSummary } from "./rider-summary";
 import { DispatchForm } from "./dispatch-form";
 import { DeliveryProofView } from "@/components/delivery-proof-view";
 import { PickupProofView } from "@/components/pickup-proof-view";
@@ -39,16 +38,6 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
   const { rows: [pickupProof] } = await getDatabase().query<{ recorded_at: Date }>(
     "SELECT recorded_at FROM pickup_photo_proofs WHERE order_id=$1", [id],
   );
-  const pickup = addressSummary(order.pickup_address);
-  const dropoff = addressSummary(order.dropoff_address);
-  const summary = [
-    `Zoom Dispatch · ${order.order_code}`,
-    order.rider_name ? `Rider: ${order.rider_name}` : "",
-    booking ? `Recipient: ${booking.recipient} · Parcel: ${booking.parcel}` : "",
-    `PICKUP\n${pickup}`,
-    `DROP-OFF\n${dropoff}`,
-  ].filter(Boolean).join("\n\n");
-
   return (
     <OwnerShell active="/owner/orders">
       <Link className="text-link" href="/owner/orders">Back to orders</Link>
@@ -74,10 +63,6 @@ export default async function OrderDetailsPage({ params }: { params: Promise<{ i
           {nextStatuses[order.status].length > 0 ? (
             <OrderStatusForm key={order.status} id={order.id} status={order.status} riderName={order.rider_name ?? ""} rosterDispatch={Boolean(dispatch?.waiting || dispatch?.state === "accepted")} />
           ) : <p>This delivery is closed.</p>}
-        </section>
-        <section className="owner-card">
-          <h2>Rider address summary</h2>
-          <RiderSummary summary={summary} />
         </section>
       </div>
       {dispatch && (order.status === "order_received" || order.status === "rider_assigned") && (
