@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { getDatabase } from "./db";
 
 const limits = {
-  tracking: { count: 30, seconds: 300 },
+  tracking: { count: 120, seconds: 300 },
   complaint: { count: 10, seconds: 900 },
 } as const;
 
